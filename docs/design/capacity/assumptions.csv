@@ -1,0 +1,684 @@
+id,group,description,unit,v0,prior,design,e_class,source,rationale,di_adr,v1_design
+served_docs,corpus,Served (hot; value-tiered) web documents,docs,5e6,1e9,1e11,E1 (design) / E5,01_A7 F22; CL-008 (S-003),Design = Exa ~100B served (2026-08..2026-11-05). Prior = A6-135 (10^9 hot docs). v0 = meta-plan §3.5 (10^6–10^7),,
+tracked_urls,corpus,Tracked URLs in the frontier (not crawled; not served),URLs,1e7,2e10,2e12,E1 (design) / E5,01_A7 F22 (2T; 2026-10),Prior assumed at served x 20 (the design ratio) because A6 gives no tracked figure,,
+discovery_fetch_per_day,corpus,Successful fetches/day of URLs outside the served set (new URLs and admission re-tests),fetches/day,5e4,2.86e7,2.5e9,E5,this note,Exploration budget. Prior tuned so total attempts = 10^8/day (A6-135),,
+t0_share,tiers,Share of served docs in value tier T0 (head),fraction,0.02,0.02,0.02,E5,HD-12; 01_A7 F20,Exa discloses two mutually exclusive value-tiered indexes; we propose three. T2 share is derived as 1 - T0 - T1,,
+t1_share,tiers,Share of served docs in value tier T1 (torso),fraction,0.08,0.08,0.08,E5,HD-12,See t0_share,,
+refresh_days_t0,tiers,Mean refresh interval of a T0 doc (envelope; per-URL intervals value-optimal inside),days,1,1,1,E5,this note,Head pages are re-observed daily; news and feeds sit inside T0,CF-055 (wording only; acquisition-storage §3 row 2),
+refresh_days_t1,tiers,Mean refresh interval of a T1 doc (envelope; per-URL intervals value-optimal inside),days,7,7,7,E5,this note,Weekly,CF-055 (wording only; acquisition-storage §3 row 2),
+refresh_days_t2,tiers,Mean refresh interval of a T2 doc (envelope; per-URL intervals value-optimal inside),days,90,45,45,E5,this note,Tail. A6-026: one sweep of the whole served set must not be the refresh model,CF-055 (wording only; acquisition-storage §3 row 2),
+tier_touch_t0,tiers,Probability that one retrieval execution queries T0,probability,1,1,1,E5,01_A7 open question 3,Unknown whether Exa queries both value tiers on every query,,
+tier_touch_t1,tiers,Probability that one retrieval execution queries T1,probability,1,1,1,E5,this note,Always queried,,
+tier_touch_t2,tiers,Probability that one retrieval execution queries T2,probability,0.7,0.7,0.7,E5,this note,The router may skip the tail when T0+T1 suffice (lite; navigational),,
+attempts_per_success,fetch,Fetch attempts per successful fetch (errors; timeouts; retries; redirect hops),ratio,1.3,1.3,1.3,E4,18_C4 N1 (CC-MAIN-2026-47 measured ratio),Replaces the INACCESSIBLE-sourced 1.25; Mercator 1.17-1.23 brackets it,CF-207; DI-207; acquisition-storage §3 row 6 (ADR-054 input c),1.25
+fetch_latency_s,fetch,Mean wall time of a non-rendered fetch,s,1.0,1.0,1.0,E5,this note,Sets connection concurrency by Little's law (S-B2-20),,
+fetch_cpu_ms,fetch,CPU per fetch attempt (TLS; HTTP; decompression; robots check),ms,8,8,8,E5,this note,Sizing only,,
+fetch_conns_per_node,fetch,Concurrent outbound connections one fetch node sustains,connections,20000,20000,20000,E5,this note,Sizing only,,
+fetch_peak_factor,fetch,Peak-to-mean ratio of background fetch rate,ratio,1.3,1.3,1.3,E5,this note,The scheduler smooths crawl load,,
+html_transfer_bytes,fetch,Mean bytes transferred per successful non-rendered fetch,bytes,44000,44000,44000,E4,S-B2-01,Common Crawl Nov 2026: 87.78 TiB WARC (gzip) / 2.20e9 pages = 43.9 KB per capture. Almanac median HTML is 22 KB (S-B2-03),,
+per_host_max_rate,fetch,Maximum politeness rate per host,fetches/s/host,1,1,1,E5,this note,Hypothetical; C3 sets it. Gives a lower bound on concurrently active hosts,,
+render_fraction,render,Share of successful background fetches rendered in a browser,fraction,0.12,0.12,0.12,E5,A6-027,A6 used 20%. Render escalation is a cost lever (C5),,
+render_service_s,render,Mean wall time of one render under the D7 settle rule (planning basis),s,3.5,3.5,3.5,E5 (measured n=106),"19_C5 F9, N10",Planning basis only (measured-basis node count); provisioning uses render_service_s_provision,CF-063; DI-208; ADR-004 D6,6
+render_burst_factor,render,Render concurrency headroom over the Little's-law mean,ratio,1.5,1.5,1.5,E5,A6-027,A6 used x3 for bursts,,
+render_ctx_mem_gib,render,Memory per concurrent browser context,GiB,0.6,0.6,0.6,E5 (measured upper bound),19_C5 N12,Delta RSS per context 458-752 MB; RSS overcounts shared pages,CF-063; DI-208; ADR-004 D6,0.5
+render_ctx_vcpu,render,Average vCPU per concurrent browser context,vCPU,0.3,0.3,0.3,E5,this note,Not measured here; C5 measures,,
+render_extra_bytes,render,Extra bytes per render (subresources) before caching,bytes,800000,800000,800000,E4-anchored E5,S-B2-03,Almanac 2025 median mobile home page: 632 KB JS + 77 KB CSS + 22 KB HTML; images; fonts and media blocked,,
+render_subresource_cache_hit,render,Share of render subresource bytes served from a shared cache,fraction,0.5,0.5,0.5,E5,this note,Shared JS/CSS across hosts,,
+identical_refresh_fraction,observation,Share of refresh fetches whose payload is byte-identical to the stored copy (stored as a pointer),fraction,0.3,0.3,0.3,E5,INV-1,Only byte-identical payloads dedupe; near-duplicates are stored,,
+raw_payload_bytes,observation,Stored compressed raw payload per payload-bearing observation,bytes,44000,44000,44000,E4,S-B2-01,Same anchor as html_transfer_bytes (WARC gzip per capture),,
+obs_meta_bytes,observation,Metadata per observation row (URL; ids; clocks; status; simhash; pointers),bytes,400,400,400,E5,this note,Columnar; compressed,,
+history_retention_days,observation,Retention of payload-bearing crawl-history rows,days,30,180,180,E5,01_A7 F20,Exa keeps ~700B rows since ~2026-04 and has started pruning. Policy lever (q-candidate),,
+history_hot_days,observation,Days a history row stays in the standard storage class before moving to the cold class,days,30,30,30,E5,this note,Snapshot and replay read mostly recent history,,
+vendor_rows_per_day,observation,Vendor and partner rows delivered per day,rows/day,1e3,2e7,2e8,E5,04_A4 F22,People updates are 5e7/week (E1) for one feed,,
+vendor_row_bytes,observation,Raw bytes per vendor row,bytes,1000,1000,1000,E5,this note,Sizing only,,
+snapshot_index_bytes,observation,Version-index entry per stored version (URL hash; observedAt; pointer),bytes,40,40,40,E5,03_A3 F30; 04_A4 F15,Snapshot C2 (Q-32),,
+external_archive_versions,observation,Versions imported from external archives into the version index,versions,0,0,0,E5,04_A4 F15,Exa's >400B snapshots over two decades predate its own crawl history; not modelled,,
+parse_cpu_ms,processing,CPU per doc for parse; boilerplate removal; Markdown; language id; simhash,ms,25,25,25,E5,this note,D-stream measures,,
+cpu_util,processing,Target utilisation for CPU fleets,fraction,0.6,0.6,0.6,E5,this note,Headroom for skew and failover,,
+admit_rate,processing,Share of discovery fetches admitted to the served set,fraction,0.2,0.2,0.2,E5,D3,Corpus selection is first-class (HD-12),,
+change_fraction,processing,Share of refreshed served docs that changed enough to re-embed and re-extract,fraction,0.25,0.25,0.25,E5,04_A4 F16,Simhash-gated re-embedding is disclosed (E1); the share is ours,,
+text_bytes_per_doc,text,Mean extracted Markdown bytes per served doc (uncompressed),bytes,6000,6000,6000,E5 on E4,S-B2-05; S-B2-06; S-B2-01,FineWeb sample-10BT: 50.2 GB in memory / 14.87M rows = 3.4 KB per row (cleaned main text). CC Nov 2026 WET: 6.03 TiB gzip / 2.2e9 = 3.0 KB compressed per page,,
+bytes_per_token,text,Bytes of English web text per model token,bytes/token,4.5,4.5,4.5,E5 on E4,S-B2-06,FineWeb sample-10BT: ~10B gpt2 tokens / 14.87M rows = 672 tokens per row at ~3.4 KB per row (incl. metadata columns),,
+content_compression,text,Compression ratio of stored Markdown,ratio,3.0,3.0,3.0,E5,this note,General-purpose compression of English text,,
+content_extras_bytes,text,Compressed extras per doc (links; images; metadata; entity links),bytes,1500,1500,1500,E5,this note,extras.links etc. (B1 §4.2),,
+unique_terms_per_doc,lexical,Distinct indexed terms per doc (= postings per doc),postings/doc,450,450,450,E5,this note,For ~1.3k-token docs,,
+bytes_per_posting,lexical,Bytes per posting (doc-id gap + term frequency),bytes,2.0,2.0,2.0,E5 on E1,04_A4 F5,Exa's delta+varint doc ids average 1.3 B (E1 lens); plus tf,,
+lex_dict_overhead,lexical,Dictionary and skip-data overhead factor on postings,ratio,1.1,1.1,1.1,E5,this note,Block-max metadata etc.,,
+position_bytes_per_token,lexical,Bytes per position entry where positions are indexed,bytes,1.5,1.5,1.5,E5,this note,Phrase queries (QC-02 identifiers),,
+positions_t0,lexical,Index positions in T0 (1 = yes),flag,1,1,1,E5,12_B4 routing table,Exact-identifier and phrase classes lean on the head,,
+positions_t1,lexical,Index positions in T1,flag,0,0,0,E5,this note,Lever,,
+positions_t2,lexical,Index positions in T2,flag,0,0,0,E5,this note,Lever,,
+lex_ram_t0,lexical,T0 postings resident in RAM (1) or on NVMe (0),flag,1,1,1,E5,01_A7 F21,Exa's BM25 is in memory (E1),,
+lex_ram_t1,lexical,T1 postings resident in RAM,flag,1,1,1,E5,this note,Lever,,
+lex_ram_t2,lexical,T2 postings resident in RAM,flag,0,0,0,E5,this note,Tail postings on NVMe with block-max pruning; sensitivity toggles it,,
+code_bits,vector,Bits of the in-RAM candidate-generation code per vector,bits,1024,1024,1024,E5 on E4,S-B2-08; S-B2-12,Binary quantization of a 1024-d off-the-shelf MRL model (dims 32–1024). Binary keeps ~92% (no rescore) / ~96% (rescore) of retrieval quality in the HF study,,
+vec_overhead_bytes,vector,Per-vector id and routing overhead,bytes,8,8,8,E4,S-B2-13,FAISS: RaBitQ costs (d/8 + 8) bytes per vector,,
+rescore_dims,vector,Dimensions of the rescoring vector,dims,1024,1024,1024,E4,S-B2-08,Qwen3-Embedding-0.6B output dimension,,
+rescore_bytes_per_dim,vector,Bytes per dimension of the rescoring vector,bytes,1,1,1,E4,S-B2-12,int8 scalar quantization,,
+vectors_per_doc_t0,vector,Indexed vectors per T0 doc (doc + passages),vectors/doc,4,4,4,E5,12_B4 QC-03,Passage-level dense candidates for factual lookup only in the head,,
+vectors_per_doc_t1,vector,Indexed vectors per T1 doc,vectors/doc,1,1,1,E5,01_A7 F21,Doc-level vectors (Exa's served vectors are per page; E1 lens),,
+vectors_per_doc_t2,vector,Indexed vectors per T2 doc,vectors/doc,1,1,1,E5,this note,Doc-level,,
+rescore_ram_t0,vector,T0 rescoring vectors in RAM (1) or on NVMe (0),flag,1,1,1,E5,this note,Lever,,
+rescore_ram_t1,vector,T1 rescoring vectors in RAM,flag,0,0,0,E5,this note,Lever,,
+rescore_ram_t2,vector,T2 rescoring vectors in RAM,flag,0,0,0,E5,this note,Lever,,
+metadata_ram_bytes,vector,Per-doc filter columns; filter postings; ids; ranking features in RAM,bytes,96,96,96,E5,03_A3 F7,Domain; path prefix; publishedDate; language; category,,
+rescore_reads_per_shard_query,vector,NVMe 4 KiB reads per shard-query for rescoring,reads,50,50,50,E5,this note,Over-fetch per shard,,
+lex_ssd_reads_per_shard_query,vector,NVMe 4 KiB reads per shard-query for NVMe-resident postings,reads,250,250,250,E5,35_G1 (range 100-600),OQ-314 measures; ssd_iops_util_t2 follows,DI-407; CF-162; ADR-014 §6,64
+ram_node_gib,nodes,RAM-tier serving node memory (c3-highmem-8 / c3-highmem-176),GiB,64,1408,1408,E4,S-X6-02,"GCP price table shape (retrieved 2026-11-30T18:42:04Z). Nearest GCP shape to v2's r7i.48xlarge (192 vCPU, 1,536 GiB): -8% vCPU and RAM at the same vCPU:GiB ratio",ADR-075,
+ram_node_vcpu,nodes,RAM-tier serving node vCPUs,vCPU,8,176,176,E4,S-X6-02,c3-highmem-176 (retrieved 2026-11-30T18:42:04Z),ADR-075,
+ram_node_usd_h,nodes,RAM-tier node on-demand price (us-central1),USD/h,0.529232,11.643104,11.643104,E4,S-X6-02,c3-highmem-176 $11.643104/h; us-east4 identical (retrieved 2026-11-30T18:42:04Z). v2 (AWS): $12.7008. Per GiB equal to v2 within 0.01%,ADR-075,
+ssd_node_gib,nodes,NVMe-tier index node memory (c4-highmem-8-lssd / c4-highmem-192-lssd),GiB,62,1488,1488,E4,S-X6-02; S-X6-20,Titanium SSD bundled. Chosen for T2's RAM:NVMe need (21.1 TB : 182.9 TB per replica); i4i's 1:29 ratio has no GCP equivalent at its price,ADR-075,
+ssd_node_tb,nodes,NVMe-tier index node Titanium SSD (decimal TB),TB,0.402653184,12.88490189,12.88490189,E4,S-X6-20,"12,000 GiB = 32 x 375 GiB (c4-highmem-192-lssd); v0 375 GiB",ADR-075,
+ssd_node_vcpu,nodes,NVMe-tier node vCPUs,vCPU,8,192,192,E4,S-X6-20,c4-highmem-192-lssd,ADR-075,
+ssd_node_iops,nodes,NVMe-tier node random read IOPS,IOPS,150000,4800000,4800000,E4,S-X6-18,"Titanium SSD table: 4,800,000 read IOPS at 32 x 375 GiB; 150,000 at one disk (retrieved 2026-11-30T18:47:03Z)",ADR-075,
+ssd_node_usd_h,nodes,NVMe-tier index node on-demand price (us-central1),USD/h,0.603547781,15.14268099,15.14268099,E4,S-X6-02,c4-highmem-192-lssd $15.142680986/h; us-east4 identical (retrieved 2026-11-30T18:42:04Z). v2 (AWS) i4i.32xlarge: $10.9824,ADR-075,
+dense_node_tb,nodes,"Storage-dense NVMe node Titanium SSD (KV, content cache; c4-highmem-8-lssd / z4m-highmem-48)",TB,0.402653184,45.09715661,45.09715661,E4,S-X6-03; S-X6-19,"z4m-highmem-48: 48 vCPU, 366 GiB, 42,000 GiB Titanium SSD (3 x 14,000 GiB), 3,900,000 read IOPS (retrieved 2026-11-30T18:47:03Z)",ADR-075,(new)
+dense_node_usd_h,nodes,Storage-dense NVMe node on-demand price (us-central1),USD/h,0.603547781,9.861329918,9.861329918,E4,S-X6-03,"z4m-highmem-48 $9.861329918/h; us-east4 identical (retrieved 2026-11-30T18:42:04Z). A new class: GCP has no shape with i4i's RAM, NVMe and price together",ADR-075,(new)
+cpu_node_vcpu,nodes,CPU fleet node vCPUs (c3-highcpu-8 / c3-highcpu-176),vCPU,8,176,176,E4,S-X6-02,Same per-vCPU list price as c4-highcpu-192; Spot 0.354 vs 0.599 (S-X6-06),ADR-075,
+cpu_node_gib,nodes,CPU fleet node memory,GiB,16,352,352,E4,S-X6-02,c3-highcpu-176,ADR-075,
+cpu_node_usd_h,nodes,CPU fleet node on-demand price,USD/h,0.340208,7.484576,7.484576,E4,S-X6-02,c3-highcpu-176 $7.484576/h; us-east4 identical (retrieved 2026-11-30T18:42:04Z). v2 (AWS) c7i.48xlarge: $8.568,ADR-075,
+node_ram_usable,nodes,Usable share of node RAM for index data,fraction,0.7,0.7,0.7,E5,this note,OS; query working set; segment merges; rebuild headroom,,
+node_ssd_usable,nodes,Usable share of node NVMe for index data,fraction,0.7,0.7,0.7,E5,this note,Merge and rebuild headroom,,
+gpu_usd_h,nodes,"Price per GPU-hour (v0: g2-standard-4, one L4; prior/design: a3-highgpu-8g / 8, H100 80 GB)",USD/GPU-h,0.706832276,11.06125001,11.06125001,E4,S-X6-01,"a3-highgpu-8g $88.490000119/h in us-central1 (retrieved 2026-11-30T18:42:04Z); us-east4 not on the page (UNVERIFIED, assumed equal). v2 (AWS) p5.48xlarge: $6.88/GPU-h",ADR-075,
+gpu_peak_flops,nodes,GPU dense BF16 peak (H100 SXM),FLOP/s,9.89e14,9.89e14,9.89e14,E4,S-B2-07,NVIDIA lists 1979 TFLOPS BF16 with sparsity; dense is half. v0 compute fractions also use this figure,,
+cpu_ms_shard_t0,serving,CPU per shard-query on a T0 shard (lexical WAND + ANN probe + filters),ms,20,20,20,E5,this note,G1/G3 measure,,
+cpu_ms_shard_t1,serving,CPU per shard-query on a T1 shard,ms,10,10,10,E5,this note,No positions,,
+cpu_ms_shard_t2,serving,CPU per shard-query on a T2 shard,ms,15,15,15,E5,this note,NVMe-resident postings cost CPU for decode,,
+shard_cpu_util,serving,Target CPU utilisation of a serving node at peak,fraction,0.5,0.5,0.5,E5,this note,Latency-sensitive,,
+shard_on_time_p,serving,Probability a single shard answers within its own p99,probability,0.99,0.99,0.99,definition,this note,By definition of p99,,
+gateway_cpu_ms,serving,Gateway + fusion + serialization CPU per retrieval execution,ms,5,5,5,E5,this note,Sizing only,,
+regions_read,region,Read (serving) regions: home us-central1 plus the second US region us-east4,regions,1,2,2,E5,"ADR-074 (Q-43(a), (c)); ADR-056; ADR-048",Two US regions keep the region-loss posture (ADR-056) and the cross-region removal quorum (ADR-048). Exa's EU replica (04_A4 F18; CL-041) is evidence only and not adopted (Q-43(c)),ADR-074,
+region_share_primary,region,Share of traffic served by the primary region,fraction,1,0.85,0.85,E5,ADR-074 (X7),"Second-region share = the team-affinity routing weight to us-east4 (ADR-074): 15% keeps its replicas, caches and model pools warm and its failover paths exercised. A routing parameter, not a geographic split; value unchanged from the v1 EU-share assumption",ADR-074,
+min_replicas_primary,region,Minimum full index replicas in the primary region,replicas,1,3,3,E5,HD-10,N+1 with one replica in rolling rebuild,,
+min_replicas_secondary,region,Minimum full index replicas in each secondary region,replicas,0,2,2,E5,HD-10,N+1,,
+inter_region_usd_gib,region,"Inter-region transfer price, home (us-central1) to the second region (us-east4)",USD/GiB,0.02,0.02,0.02,E4,S-X6-09,VM-to-VM between regions within North America $0.02 per GiB (retrieved 2026-11-30T18:41:45Z). Inter-zone $0.01/GiB is not modelled,ADR-075; ADR-074,
+gke_cluster_usd_h,price,"Managed Kubernetes cluster management fee (GKE, per cluster)",USD/h,0.1,0.1,0.1,E4,S-X6-10,"Flat $0.10 per cluster per hour, any mode or size; Standard mode avoids Autopilot's GPU premium (retrieved 2026-11-30T18:41:45Z)",ADR-075,(new)
+gke_clusters_per_region,region,"GKE clusters per serving region (serving, write and batch, platform)",clusters,1,3,3,E5,this note,One cluster per failure-isolation unit; the fee is ≈ $73 per cluster-month,ADR-075,(new)
+bt_node_usd_h,price,Managed wide-column KV node price (Bigtable Enterprise),USD/node-h,0.65,0.65,0.65,E4,S-X6-11,"$0.65 per node-hour; 1-year CUD $0.52, 3-year $0.39 (retrieved 2026-11-30T18:41:45Z)",ADR-075,(new)
+bt_node_r1_mult,price,Bigtable 1-year CUD multiplier,ratio,0.8,0.8,0.8,E4,S-X6-11,$0.52 / $0.65,ADR-075,(new)
+bt_node_r3_mult,price,Bigtable 3-year CUD multiplier,ratio,0.6,0.6,0.6,E4,S-X6-11,$0.39 / $0.65,ADR-075,(new)
+bt_ssd_usd_gib_mo,price,"Bigtable SSD storage, per copy (cluster)",USD/GiB-month,0.17,0.17,0.17,E4,S-X6-11,$0.000232877 per GiB-hour = $0.170 per GiB-month; billed per cluster copy (retrieved 2026-11-30T18:41:45Z),ADR-075,(new)
+bt_node_ssd_tib,nodes,Bigtable SSD storage limit per node,TiB,5,5,5,E4,S-X6-13,5 TB (binary) per node without tiered storage (retrieved 2026-11-30T18:48:29Z),ADR-075,(new)
+bt_storage_target,frontier,Bigtable storage-utilisation target,fraction,0.7,0.7,0.7,E4,S-X6-12; S-X6-13,"70% for throughput, 60% for latency (retrieved 2026-11-30T18:48:29Z)",ADR-075,(new)
+bt_cpu_target,frontier,Bigtable CPU-utilisation target,fraction,0.7,0.7,0.7,E5 on E4,S-X6-12,Between the documented 90% (throughput) and 60% (latency) goals,ADR-075,(new)
+bt_reads_per_node,nodes,Bigtable SSD node read throughput (1 KB rows),rows/s,17000,17000,17000,E4,S-X6-12,"Up to 17,000 rows/s per node (retrieved 2026-11-30T18:48:29Z)",ADR-075,(new)
+bt_writes_per_node,nodes,Bigtable SSD node write throughput (1 KB rows),rows/s,14000,14000,14000,E4,S-X6-12,"Up to 14,000 rows/s per node (retrieved 2026-11-30T18:48:29Z)",ADR-075,(new)
+bt_clusters,frontier,Bigtable clusters holding crawl state (zone-redundant pair; single-cluster routing for conditional writes),clusters,2,2,2,E5,this note,Matches TiKV's zone-loss survival; replication within a region is not charged (S-X6-11),ADR-075,(new)
+bt_cas_write_factor,frontier,Write-cost factor for fenced (conditional) writes on Bigtable,ratio,2,2,2,E5,this note,UNVERIFIED: read-modify-write throughput was not read; 2 = one read plus one write,ADR-075,(new)
+kv_lookups_per_attempt,frontier,Crawl-state exact lookups per fetch attempt,lookups/attempt,3.1653,3.1653,3.1653,E5,60_X3 N4,"3.5×10⁵ lookups/s ÷ v1's 110,574 attempts/s",ADR-075,(new)
+kv_writes_per_attempt,frontier,Crawl-state writes per fetch attempt,writes/attempt,1.8088,1.8088,1.8088,E5,60_X3 N4,"2×10⁵ writes/s ÷ v1's 110,574 attempts/s",ADR-075,(new)
+ext_req_per_s,load,External API requests per second (all endpoints; average),req/s,5,2000,4000,E5 (anchored E1),04_A4 F9; CL-042; A6-106,Exa ~2B req/month = ~770 req/s (2026-10). Design = ~5x that; inside §3.5's 10^3–10^4. Prior = A6-106 (2k avg),,
+peak_factor,load,Peak-to-mean ratio of interactive load,ratio,3,5,2.5,E5,A6-106,Prior 10k/2k = 5. Exa peak unknown,,
+result_cache_hit,load,Share of lite/auto/answer requests served from the exact-normalised result cache,fraction,0.05,0.05,0.05,E5,41_H2 DD5,Exact-repeat hit under a release-bound key and a 600 s cap; K1 measures,DI-320; ADR-033,0.1
+mix_lite,mix,Share of external requests: Search lite (+ legacy instant/fast),fraction,0.25,0.25,0.25,E5,12_B4 OQ-B4-1,No Exa mix exists (unknown). A8: SDK and MCP defaults favour auto with highlights or text,,
+mix_auto,mix,Share: Search auto (+ legacy neural/keyword/hybrid),fraction,0.45,0.45,0.45,E5,09_A8 F5; REQ-A8-05,Dominant agent workload: auto + highlights + objective,,
+mix_deep_lite,mix,Share: Search deep-lite,fraction,0.03,0.03,0.03,E5,this note,Synchronous bounded loop,,
+mix_deep,mix,Share: Search deep (+ deep-reasoning),fraction,0.01,0.01,0.01,E5,this note,Synchronous bounded loop,,
+mix_answer,mix,Share: Answer,fraction,0.04,0.04,0.04,E5,this note,Shares the search rate class,,
+mix_contents,mix,Share: Contents,fraction,0.20,0.20,0.20,E5,this note,Verification loops call Contents,,
+mix_find_similar,mix,Share: Find Similar (deprecated),fraction,0.005,0.005,0.005,E5,this note,Deprecated C1,,
+mix_agent_start,mix,Share: Agent run starts,fraction,0.0005,0.0005,0.0005,E5,this note,= 2 starts/s at the design point,,
+mix_websets,mix,Share: Websets mutations (polling excluded),fraction,0.0045,0.0045,0.0045,E5,B1 D7,Polling is exempt from QPS,,
+mix_monitors_api,mix,Share: Monitors API calls,fraction,0.0005,0.0005,0.0005,E5,this note,Runs are counted separately,,
+searches_deep_lite,mix,Internal retrieval executions per deep-lite request,executions,5,5,5,E5,B1 §4.1,additionalQueries 1–10,,
+searches_deep,mix,Internal retrieval executions per deep request,executions,15,15,15,E5,B1 §4.1,Larger budget,,
+highlight_frac_lite,mix,Share of lite requests asking for highlights,fraction,0.5,0.5,0.5,E5,09_A8 F5,MCP sends highlights,,
+highlight_frac_auto,mix,Share of auto requests asking for highlights,fraction,0.6,0.6,0.6,E5,09_A8 F5,MCP/agents highlights-first; SDK text-first,,
+highlight_frac_answer,mix,Share of Answer requests using highlights internally,fraction,1,1,1,E5,04_A4 F6,Highlights are the substrate of Answer (E1),,
+highlight_frac_deep,mix,Share of deep-lite/deep requests using highlights on final results,fraction,1,1,1,E5,04_A4 F6,Substrate of Deep (E1),,
+results_per_search,mix,Results returned per search,results,10,10,10,E2,B1 §4.1,numResults default 10,,
+agent_searches_per_run,jobs,Mean retrieval executions per Agent run (all efforts),executions,40,40,40,E5,B1 §4.5,I2/I4 own effort budgets,,
+agent_duration_s,jobs,Mean Agent run duration,s,180,180,180,E5,03_A3 F24,Ultra ~30 min is a small share,,
+agent_tokens_per_run,jobs,Mean LLM tokens per Agent run (in + out),tokens,250000,250000,250000,E5,this note,Priced by K4,,
+websets_active,jobs,Concurrently active Websets searches,searches,1,1000,1000,E5,meta-plan §3.5,"10^3 concurrent, growing to 10^4",,
+websets_searches_per_s_each,jobs,Retrieval executions per second per active Webset search,exec/s,0.2,0.2,0.2,E5,this note,I3 owns,,
+monitors_active,jobs,Active Search Monitors + Websets monitors,monitors,10,1e5,1e6,E5,this note,No Exa figure,,
+monitor_period_h,jobs,Mean monitor period,h,24,24,24,E5,B1 §4.7,Period >= 1 h (E2),,
+monitor_judge_tokens,jobs,LLM tokens per non-empty monitor run (judge + compose; 2 calls),tokens,6000,6000,6000,E5,this note,Priced by K4,ADR-045 §7 (applies to non-empty runs only; value unchanged),
+contents_urls_per_req,contents,Mean URLs per Contents request,URLs,5,5,5,E5,B1 §4.2,1–100 allowed,,
+contents_cache_hit,contents,Share of Contents URLs served from the content store (no live fetch),fraction,0.85,0.85,0.85,E5,B1 D10,Default is cache-then-live,,
+live_fetch_latency_s,contents,Mean live-fetch wall time,s,2.0,2.0,2.0,E5,B1 D10,Bounded by livecrawlTimeout T (default 10 s; E2),,
+live_search_fraction,contents,Share of auto/deep searches with maxAgeHours set,fraction,0.05,0.05,0.05,E5,B1 D10,Search is cache-only by default (E2),,
+live_results_per_search,contents,Results live-fetched per such search,URLs,5,5,5,E5,this note,Sizing only,,
+summary_fraction,contents,Share of Contents URLs with a summary,fraction,0.05,0.05,0.05,E5,B1 §4.2,One LLM call per page,,
+summary_tokens,contents,LLM tokens per summary,tokens,2000,2000,2000,E5,this note,Priced by K4,,
+cands_light_lite,readpath,Light-reranker candidates per lite execution,candidates,20,20,20,E5,12_B4 routing table,Lite has no heavy stage,,
+cands_light_auto,readpath,Light-reranker candidates per full execution (auto; answer; deep; jobs),candidates,50,50,50,E1-anchored E5,04_A4 F3; CL-037,Exa reranks ~50 candidates to pick 10 from the content cache (E1),,
+cands_heavy_auto,readpath,Heavy-reranker candidates per full execution,candidates,15,15,15,E5,04_A4 F3,Cascade; Exa uses different transformer sizes at different depths (E1 lens),,
+tokens_light_pair,readpath,Tokens per light-reranker (query; passage) pair,tokens,256,256,256,E5,S-B2-11,MiniLM cross-encoders take <= 512 positions,,
+tokens_heavy_pair,readpath,Tokens per heavy-reranker pair,tokens,256,256,256,E5,this note,Best passage per candidate,,
+query_tokens,readpath,Tokens per query embedding,tokens,52,52,52,E5 on E4,26_E3 D4; 40_H1,Instruction tokens stay in query_tokens (ADR-018); the dual-encode factor is retired (DI-317),DI-248; DI-317; DI-420; ADR-019 §2; ADR-018 §1,32
+content_cache_hit,readpath,Hit rate of the NVMe/RAM cache in front of the object-store content store,fraction,0.8,0.8,0.8,E5,this note,Zipfian result popularity,,
+content_cache_fraction,readpath,Cache size as a share of the content store,fraction,0.05,0.05,0.05,E5,this note,Lever,,
+content_class_zonal,readpath,Content store class: 0 = standard object storage; 1 = zonal high-performance class (GCS Rapid),flag,0,0,0,E5,S-X6-08,Exa reads Nebula from a standard or a single-zone express object class (E1 lens; 01_A7 F20); the GCP form is Rapid storage,ADR-075,
+read_mfu_heavy,readpath,Achieved fraction of peak FLOPs for heavy reranker and query encoder,fraction,0.25,0.25,0.25,E5,this note,Micro-batched latency-bound inference,,
+read_mfu_light,readpath,Achieved fraction of peak FLOPs for the light cross-encoder,fraction,0.10,0.10,0.10,E5,S-B2-11,Tiny models run at low MFU; card reports 1800 docs/s for MiniLM-L6 on a V100,,
+read_gpu_headroom,readpath,Max GPU busy fraction at peak (provisioning target),fraction,0.6,0.6,0.6,E5,this note,Tail latency headroom,,
+gpu_min_primary,readpath,Minimum read-path GPUs in the primary region,GPUs,1,16,16,E5,this note,Isolation per model and failure domain,,
+gpu_min_secondary,readpath,Minimum read-path GPUs in each secondary region,GPUs,0,8,8,E5,ADR-074; INV-10 (region-bound execution),"A request never crosses regions (INV-10 as amended by ADR-074), so the second region runs its own encoders, rerankers and highlights",ADR-074,
+emb_layers,models,Embedding / heavy-reranker model layers (Qwen3-Embedding-0.6B; Qwen3-Reranker-0.6B),layers,28,28,28,E4,S-B2-09; S-B2-10,config.json,,
+emb_hidden,models,Hidden size,dims,1024,1024,1024,E4,S-B2-09,config.json,,
+emb_heads,models,Attention heads,heads,16,16,16,E4,S-B2-09,config.json,,
+emb_kv_heads,models,KV heads,heads,8,8,8,E4,S-B2-09,config.json,,
+emb_head_dim,models,Head dimension,dims,128,128,128,E4,S-B2-09,config.json,,
+emb_inter,models,MLP intermediate size,dims,3072,3072,3072,E4,S-B2-09,config.json,,
+emb_max_seq,models,Max sequence length,tokens,32768,32768,32768,E4,S-B2-08; S-B2-09,Card says 32k context,,
+light_layers,models,Light cross-encoder layers (ms-marco-MiniLM-L6-v2),layers,6,6,6,E4,S-B2-11,config.json,,
+light_hidden,models,Light cross-encoder hidden size,dims,384,384,384,E4,S-B2-11,config.json,,
+light_inter,models,Light cross-encoder intermediate size,dims,1536,1536,1536,E4,S-B2-11,config.json. English-only (MS MARCO): a multilingual light model is a quality risk (Q-31),,
+mfu_write,gpu,Achieved fraction of peak FLOPs for batch embedding,fraction,0.25,0.25,0.25,E5,this note,Large offline batches; padding waste,,
+t0_embed_passes,gpu,Embedding passes per T0 doc (doc vector + passage vectors),passes,2,2,2,E5,this note,Passages cover the doc once,,
+t1_embed_passes,gpu,Embedding passes per T1 doc,passes,1,1,1,E5,this note,Doc vector,,
+t2_embed_passes,gpu,Embedding passes per T2 doc,passes,1,1,1,E5,this note,Doc vector,,
+backfill_fleet_a,gpu,Backfill fleet size A (lens: Exa's disclosed burst),GPUs,4000,4000,4000,E1 (lens only),04_A4 F8; CL-039,Exa ran a dual-write embedding backfill on up to 4000 GPUs (E1),,
+backfill_fleet_b,gpu,Backfill fleet size B,GPUs,512,512,512,E5,this note,A steady fleet,,
+ke_extract_fraction,ke,Share of processed docs sent to model-based claim extraction,fraction,0.10,0.10,0.10,E5,12_B4 D8,Selective by entity type after CPU gating,,
+ke_extract_params,ke,Parameters of the off-the-shelf extraction model,params,1.5e9,1.5e9,1.5e9,E5,HD-9,Off-the-shelf small LLM or NER+RE model,,
+ke_output_tokens,ke,Output tokens per extracted doc,tokens,200,200,200,E5,this note,Structured claims,,
+mfu_extract,ke,Achieved fraction of peak FLOPs for extraction (prefill + decode),fraction,0.15,0.15,0.15,E5,this note,Decode is memory-bound,,
+claims_per_doc,ke,Claims emitted per extracted doc,claims/doc,10,10,10,E5,A6-084,A6 used 8 claims per observation,,
+claims_per_vendor_row,ke,Claims per vendor row,claims/row,5,5,5,E5,this note,Sizing only,,
+entities,ke,Canonical entities (people; companies; places; publications; products),entities,1e4,3e8,3e9,E5 on E1,01_A7 F7–F13; 04_A4 F11,E1 vertical counts (conflicting): people 300M+/1B+; companies 30M+/70M+; places 211M; publications ~350M/500M; products 1.27B,,
+claims_per_entity,ke,Distinct claims per entity (all sources),claims/entity,100,100,100,E5,CL-002 (E3),"Gives 3e11 at design: inside the E3 ""hundreds of billions""",,
+evidence_per_claim,ke,"Per-source claim rows per statement (renamed population, ADR-021)",rows/claim,2,2,2,E5,INV-5,Attribution,ADR-021 item 3 (description only),
+evidence_bytes,ke,Bytes per evidence row,bytes,48,48,48,E5,this note,Observation id; span; extractor version,,
+entity_change_fraction_day,ke,Share of entities with a new revision per day,fraction/day,0.01,0.01,0.01,E5,this note,Sizing only,,
+revision_bytes,ke,Bytes per materialised entity revision,bytes,2000,2000,2000,E5,this note,Sizing only,,
+revision_retention_days,ke,Retention of entity revisions,days,365,365,365,E5,HD-6,Bitemporal history,,
+relation_fraction,ke,Share of claims that are entity-to-entity relations (graph edges),fraction,0.2,0.2,0.2,E5,this note,Sizing only,,
+edge_bytes,ke,Adjacency bytes per edge direction,bytes,16,16,16,E5,this note,Two directions stored,,
+entity_vector_bytes,ke,Entity vector bytes (int8 1024-d),bytes,1024,1024,1024,E5 on E4,S-B2-12,Entity discovery (QC-10),,
+entity_fts_bytes,ke,Name/alias full-text bytes per entity,bytes,300,300,300,E5,this note,Sizing only,,
+claim_index_bytes,ke,Hot claim index bytes per claim (predicate/value postings),bytes,24,24,24,E5,this note,Sizing only,,
+ke_qps,ke,KE query engine queries per second (average),queries/s,1,20000,3000,E3-anchored E5,CL-003; A6-135,"E3: ""thousands of queries per second"". Prior = A6-135 (20k entity lookups/s)",,
+ke_cpu_ms,ke,CPU per KE partition RPC (re-populated at v4; was per sub-request),ms,2,2,2,E5,"71_X11 D10 (33_F5 D7, N14)",Value unchanged; the unit is now one partition RPC,DI-X11-6; ADR-079 item 15,v3: 2 per sub-request
+frontier_hot_bytes_per_url,frontier,Hot frontier bytes per URL (KV),bytes,200,200,200,E5,A6-019,A6 template,,
+frontier_cold_bytes_per_url,frontier,Cold frontier bytes per URL (columnar on object storage),bytes,60,60,60,E5,this note,Compressed URL + last state,,
+frontier_hot_horizon_days,frontier,Scheduling horizon kept hot,days,7,7,7,E5,this note,Lever,,
+bloom_fpr,frontier,URL seen-set Bloom filter false-positive rate,fraction,0.01,0.01,0.01,E5,15_C1 (seen-set pre-filter),Pre-filter only,,
+simhash_bytes,frontier,Bytes per simhash fingerprint,bytes,8,8,8,E4 (definition),this note,64-bit fingerprint,,
+url_feature_bytes,frontier,Feature-store bytes per URL row,bytes,64,64,64,E5,01_A7 F20,Exa keeps domain and URL scores in a feature store (E1),,
+host_rows,frontier,Host rows in the feature store,hosts,1e4,3e7,3e8,E5 on E4,S-B2-01,Common Crawl Nov 2026 saw 41.2M hosts in one 2.2B-page crawl,,
+host_feature_bytes,frontier,Bytes per host row,bytes,1000,1000,1000,E5,this note,Politeness and quality state,,
+kv_replicas,frontier,Replicas of the KV state (frontier hot; seen-set; simhash; features; version index),replicas,1,3,3,E5,this note,Write region only,,
+queued_fraction,platform,Share of peak requests that wait in the admission queue,fraction,0.1,0.1,0.1,E5,B1 D7,Queue before reject,,
+max_queue_s,platform,Maximum queue wait,s,1.0,1.0,1.0,E5,B1 D7,maxQueueMs 1000 (PROPOSED),,
+request_bytes,platform,Queued request size,bytes,4096,4096,4096,E5,this note,Sizing only,,
+idem_retention_h,platform,Idempotency-key retention,h,24,24,24,E5,B1 D8,Sizing only,,
+idem_record_bytes,platform,Bytes per idempotency record,bytes,1024,1024,1024,E5,this note,Sizing only,,
+result_cache_ttl_s,platform,Result cache TTL,s,600,600,600,E5,41_H2 D9,Cap; effective 60-120 s under release Δ ≈ 60 s,DI-319; ADR-033; ADR-073 §4,3600
+result_entry_bytes,platform,Bytes per cached result set,bytes,20000,20000,20000,E5,this note,10 results with highlights,,
+hours_per_month,price,Billing hours per month,h,730,730,730,E5 (convention),this note,Used for all monthly figures,,
+obj_standard_usd_gib_mo,price,"Object storage standard class, regional (GCS Standard, us-central1)",USD/GiB-month,0.02,0.02,0.02,E4,S-X6-08,$0.000027397 per GiB-hour x 730 = $0.020 per GiB-month; us-east4 $0.023 (retrieved 2026-11-30T18:41:45Z). v2 (AWS S3): $0.021 per GB,ADR-075,
+obj_cold_usd_gib_mo,price,Object storage cold class with millisecond access (GCS Coldline; 90-day minimum),USD/GiB-month,0.004,0.004,0.004,E4,S-X6-08,$0.000005479 per GiB-hour = $0.0040 per GiB-month; retrieval $0.02/GiB; Archive $0.0012 with a 365-day minimum (retrieved 2026-11-30T18:41:45Z),ADR-075; ADR-055 §7,
+obj_cold_min_days,price,Cold class minimum storage duration (early deletion billed to it),days,90,90,90,E4,S-X6-08,"Nearline 30, Coldline 90, Archive 365 days; Standard and Rapid none (retrieved 2026-11-30T18:41:45Z). Closes OQ-383 for GCP",ADR-075; ADR-055 §7,(new)
+obj_zonal_usd_gib_mo,price,Zonal high-performance object storage (GCS Rapid storage),USD/GiB-month,0.11,0.11,0.11,E4,S-X6-08,"$0.000150685 per GiB-hour = $0.110 per GiB-month, us-central1 (retrieved 2026-11-30T18:41:45Z)",ADR-075,
+obj_get_usd_per_1k,price,Standard class read (Class B) price,USD/1k requests,0.0004,0.0004,0.0004,E4,S-X6-08,"$0.0004 per 1,000 Class B, flat namespace, regional (retrieved 2026-11-30T18:41:45Z)",ADR-075,
+obj_put_usd_per_1k,price,Standard class write (Class A) price,USD/1k requests,0.005,0.005,0.005,E4,S-X6-08,"$0.005 per 1,000 Class A, flat namespace, regional; Coldline Class A $0.02 (retrieved 2026-11-30T18:41:45Z)",ADR-075,
+obj_zonal_get_usd_per_1k,price,Zonal class read price,USD/1k requests,0.0002,0.0002,0.0002,E4,S-X6-08,"Rapid storage Class B (hierarchical namespace) $0.0002 per 1,000 (retrieved 2026-11-30T18:41:45Z)",ADR-075,
+obj_zonal_retrieval_usd_gib,price,Zonal class retrieval charge,USD/GiB,0,0,0,E4,S-X6-08,Rapid storage retrieval fee $0 (retrieved 2026-11-30T18:41:45Z),ADR-075,
+object_pack_bytes,price,Packed object size for history writes,bytes,67108864,67108864,67108864,E5,this note,64 MiB fragments,,
+slo_lite_p50,slo,lite p50 target (server-side),ms,200,200,200,E5 (B1 PROPOSED),B1 §4.1,Exa's ~200 ms is an approximate client-side claim (E2),,
+slo_lite_p99,slo,lite p99 target,ms,600,600,600,E5 (B1 PROPOSED),B1 §4.1,Measured at the gateway (REQ-A4-10),,
+slo_lite_deadline,slo,lite server deadline,ms,1000,1000,1000,E5 (B1 PROPOSED),B1 §4.1,Partial results at the deadline,,
+slo_auto_p50,slo,auto p50 target (no synthesis),ms,1000,1000,1000,E5 (B1 PROPOSED),B1 §4.1,Synthesis adds ~2 s p50 / 5 s p99,,
+slo_auto_p99,slo,auto p99 target,ms,2500,2500,2500,E5 (B1 PROPOSED),B1 §4.1,—,,
+slo_auto_deadline,slo,auto server deadline (no live fetch),ms,5000,5000,5000,E5 (B1 PROPOSED),B1 §4.1,Plus T with live fetch,,
+slo_deeplite_p50,slo,deep-lite p50 target,ms,4000,4000,4000,E5 (B1 PROPOSED),B1 §4.1,—,,
+slo_deeplite_p99,slo,deep-lite p99 target,ms,8000,8000,8000,E5 (B1 PROPOSED),B1 §4.1,—,,
+slo_deep_p50,slo,deep p50 target,ms,10000,10000,10000,E5 (B1 PROPOSED),B1 §4.1,—,,
+slo_deep_p99,slo,deep p99 target,ms,30000,30000,30000,E5 (B1 PROPOSED),B1 §4.1,—,,
+slo_contents_p50,slo,Contents cached (<= 10 URLs; no highlights) p50,ms,150,150,150,E5 (B1 PROPOSED),B1 §4.2,Highlights add <= 100 ms p50,,
+slo_contents_p99,slo,Contents cached p99,ms,600,600,600,E5 (B1 PROPOSED),B1 §4.2,—,,
+slo_answer_p50,slo,Answer p50,ms,2000,2000,2000,E5 (B1 PROPOSED),B1 §4.4,TTFT <= 1.2 s p50,,
+slo_answer_p99,slo,Answer p99,ms,6000,6000,6000,E5 (B1 PROPOSED),B1 §4.4,—,,
+slo_l1_p50_s,slo,Lane L1 crawl->retrievable p50,s,300,300,300,E5,01_A7 F18; CL-012,Exa p50 ~3 min (E1); ours <= 5 min,,
+slo_l1_p99_s,slo,Lane L1 crawl->retrievable p99,s,1800,1800,1800,E5,this note,—,,
+bud_auto_admit,budget,auto p50 path: admission + parse,ms,10,10,10,E5,this note,Critical-path allocation; percentiles do not add,,
+bud_auto_route,budget,auto p50 path: classify + route,ms,5,5,5,E5,REQ-B4-05,CPU-only <= 5 ms p99,,
+bud_auto_qembed,budget,auto p50 path: query embedding,ms,15,15,15,E5,this note,—,,
+bud_auto_retrieve,budget,auto p50 path: parallel retrieval fan-out,ms,150,150,150,E5,this note,Per-shard deadlines,,
+bud_auto_fuse,budget,auto p50 path: fusion,ms,5,5,5,E5,this note,—,,
+bud_auto_content,budget,auto p50 path: content reads for rerank,ms,60,60,60,E5,04_A4 F3,Reranker reads the content store,,
+bud_auto_light,budget,auto p50 path: light rerank,ms,40,40,40,E5,this note,—,,
+bud_auto_heavy,budget,auto p50 path: heavy rerank,ms,120,120,120,E5,this note,—,,
+bud_auto_hydrate,budget,auto p50 path: hydrate + highlights,ms,100,100,100,E5,04_A4 F6,Exa highlights < 100 ms (E1),,
+bud_auto_serialize,budget,auto p50 path: serialization,ms,20,20,20,E5,this note,—,,
+bud_lite_admit,budget,lite p50 path: admission + parse,ms,5,5,5,E5,this note,—,,
+bud_lite_route,budget,lite p50 path: classify + route,ms,3,3,3,E5,REQ-B4-05,—,,
+bud_lite_qembed,budget,lite p50 path: query embedding,ms,10,10,10,E5,this note,—,,
+bud_lite_retrieve,budget,lite p50 path: retrieval (T0+T1 first),ms,100,100,100,E5,this note,—,,
+bud_lite_light,budget,lite p50 path: light rerank,ms,20,20,20,E5,this note,—,,
+bud_lite_hydrate,budget,lite p50 path: cached hydrate + highlights,ms,40,40,40,E5,this note,—,,
+bud_lite_serialize,budget,lite p50 path: serialization,ms,10,10,10,E5,this note,—,,
+bud_l1_queue,budget,L1 p50 path: drop + queue to processing,s,20,20,20,E5,A6-006,Replaces A6's illustrative split,,
+bud_l1_parse,budget,L1 p50 path: parse + extract + classify,s,30,30,30,E5,A6-006,—,,
+bud_l1_embed,budget,L1 p50 path: embed (batch window),s,60,60,60,E5,A6-006,—,,
+bud_l1_commit,budget,L1 p50 path: table commit,s,30,30,30,E5,A6-006,—,,
+bud_l1_publish,budget,L1 p50 path: index publication,s,60,60,60,E5,A6-006,—,,
+render_node_mem_usable,render,Share of render-node memory usable by browser contexts,fraction,0.75,0.75,0.75,E5,this note,OS and browser overhead,,
+hnsw_m,vector,HNSW links per vector for the comparison row,links,32,32,32,E4,S-B2-13,FAISS: memory = (d x 4 + M x 2 x 4) bytes per vector; 4 <= M <= 64,,
+schema_fraction_auto,llm,Share of auto requests with outputSchema synthesis,fraction,0.05,0.05,0.05,E5,B1 §4.1,Sizing only,,
+schema_tokens,llm,LLM tokens per auto synthesis,tokens,5000,5000,5000,E5,B1 §4.1,Priced by K4,,
+deep_lite_tokens,llm,LLM tokens per deep-lite request,tokens,20000,20000,20000,E5,B1 §4.1,Planner + synthesis. Priced by K4,,
+deep_tokens,llm,LLM tokens per deep request,tokens,60000,60000,60000,E5,B1 §4.1,Priced by K4,,
+worksheet_version,meta,Worksheet version (CT-064),version,4,4,4,—,ADR-054; ADR-075; 73_X13,"v4 = the O6 regeneration (X13): the review-deferred lines and the X9–X11 hand-offs on price book v2; v3's output is capacity_output_v3.md, v2's capacity_output_v2_aws.md","ADR-054 §1, §8; ADR-075; INV-191",v3: 3
+price_book_version,meta,Price-book version every price row is imported from (CT-372),version,2,2,2,—,65_X6 §2 (2026-11-30),"GCP us-central1 list (v1 = AWS us-east-1, superseded by ADR-075). Rows of groups price, commit, llm_price and list_price come from this version only",ADR-075; ADR-055 §1; INV-191,(new)
+anchor_people_1b,anchor,Exa anchor: people 1B+ (People Search Benchmarks),people,1000000000.0,1000000000.0,1000000000.0,E1,S-010 (2025-12-17),Dated anchor; not a design value,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_people_300m,anchor,Exa anchor: people 300M+ (Library page),people,300000000.0,300000000.0,300000000.0,E2,S-006 (rolling),Dated anchor; not a design value,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_companies_70m,anchor,Exa anchor: companies 70M+ (Websets V2),companies,70000000.0,70000000.0,70000000.0,E1,S-014 (2026-11-17),Dated anchor,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_companies_30m,anchor,Exa anchor: companies 30M+ (Library page),companies,30000000.0,30000000.0,30000000.0,E2,S-006 (rolling),Dated anchor,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_papers_350m,anchor,Exa anchor: papers 350M (publications search),papers,350000000.0,350000000.0,350000000.0,E1,S-009 (2026-07-23),Dated anchor,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_papers_500m,anchor,Exa anchor: papers 500M (Library page),papers,500000000.0,500000000.0,500000000.0,E2,S-006 (rolling),Dated anchor,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_pages_100b,anchor,Exa anchor: pages ~100B served (Skeleton talk),pages,100000000000.0,100000000000.0,100000000000.0,E1,S-003 (event 2026-11-05),served_docs (design) scales from this anchor (Q-23),ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_pages_130b,anchor,Exa anchor: pages 130B+ (Monitors v2),pages,130000000000.0,130000000000.0,130000000000.0,E1,S-013 (2026-10-29),Dated anchor,ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_snapshots_400b,anchor,Exa anchor: > 400B snapshots over two decades (Snapshot),snapshots,400000000000.0,400000000000.0,400000000000.0,E1,S-025 (2026-09-17),Never ratioed against history_payload_rows (E5),ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+anchor_crawl_rows_700b,anchor,Exa anchor: ~700B crawl-history rows since ~2026-04 (Skeleton talk),rows,700000000000.0,700000000000.0,700000000000.0,E1,S-003 (event 2026-11-05),Never ratioed against history_rows (E5),ADR-054 §2; CF-005; CF-015; INV-23; REQ-A7-05,(new)
+failure_domains,fetch,Failure domains (zones) per region for N+1 provisioning,zones,1,3,3,E5,26_E3 D4; 18_C4 N8,v0 is one host,Y3-X5; ADR-019 §2 (E3 D4 rule),(new)
+n_plus_one,fetch,Spare nodes per failure domain (N+1 rule),nodes,0,1,1,E5,18_C4 N8,v0 has no spare,Y3-X5; acquisition-storage §3 row 7,(new)
+subresource_attempts_per_render,render,"Gateway subresource attempts per render (after cache, blocklist and cap)",attempts,47.1,47.1,47.1,E5 on measured,"ADR-004 D3 (5×10⁵/s working value ÷ 10,615 renders/s); 19_C5 N17 (40-93)",Measured range 4.2-9.9×10⁵/s at the design point,CF-060; DI-208; ADR-004 D3,(new)
+subresource_cpu_ms,render,Gateway CPU per subresource attempt,ms,4,4,4,E5,19_C5 N18 (range 3-8),K2 measures,ADR-004 D3,(new)
+render_service_s_provision,render,Render wall time used for provisioning until K2 measures fleet service time,s,6,6,6,E5,19_C5 F9 implication; B2 v1 value,Held at the v1 value; the planning basis is render_service_s,CF-063; ADR-004 D6,(new)
+robots_fetch_per_day,fetch,Robots fetches/day (a fetch class inside the discovery budget),fetches/day,50,2000000.0,50000000.0,E5,17_C3 N1-N3,"Upper bound ≈ 3,472/s; carved from ranked-new URLs (70% → 68%)",DI-458; ADR-006,(new)
+outcome_row_bytes,observation,Bytes per payload-free outcome observation (one per failed checkout),bytes,200,200,200,E5,18_C4 N18,Retries stay in the attempt log,CF-058; DI-207; ADR-007 D4,(new)
+rendered_dom_bytes,observation,"Stored bytes per rendered observation (serialised DOM, gzip)",bytes,71400,71400,71400,E5 (measured n=106),19_C5 N20,Renders are their own observations (INV-35; ADR-001 D4),Y5-X12; DI-208; ADR-007 D4,(new)
+d2_cpu_ms,processing,CPU per doc for D2 metadata and classifiers,ms,3,3,3,E5,22_D2,Replaces 3 ms of classify_cpu_ms,DI-225; CF-075; ADR-012 §4,(new)
+select_cpu_ms,processing,CPU per doc for D3 selection,ms,2,2,2,E5 (hypothetical),23_D3,Replaces 2 ms of classify_cpu_ms,DI-234; CF-075; ADR-012 §4,(new)
+f2_gate_cpu_ms,processing,F2 block-gate CPU per cosmetic record routed (FC-1 emits on cosmetic changes),ms,1.3,1.3,1.3,E5,ADR-031 §2 (≈ 35 vCPU over 2.31×10⁹ records/day),CPU only; no model work,DI-485; ADR-031 §2,(new)
+entity_page_render_rate,processing,Entity-page (view a) render rate at the 3× backfill cap,pages/s,0.0035,104,1041,E5,ADR-026 §11,v0/prior scaled by entities,DI-481; ADR-026 §11,(new)
+entity_render_cpu_ms,processing,CPU per entity page (≈ 5 ms render + ≈ 30 ms parse),ms,35,35,35,E5,ADR-026 §11,—,DI-481; ADR-026 §11,(new)
+entity_pages,corpus,"Entity pages (view a: company, person, publication), counted inside served_docs",pages,5000.0,150000000.0,1500000000.0,E5,ADR-026 §11; Y6 §6.1,≈ 1.4-1.6×10⁹; ≈ 1.5% of served docs; tier by D3 (default T1),DI-481; ADR-026 §11,(new)
+obs_shard_commits_per_s,param,Observation-table shard commits per second (per table),commits/s,1,64,64,E5,ADR-010,Registered parameter; no worksheet arithmetic reads it,ADR-010,(new)
+ir_overhead_ratio,text,Block-IR bytes ÷ plain-text bytes (applied once; median),ratio,1.16,1.16,1.16,E5,21_D1 E-5b (p75 1.57 is the sensitivity row),One content-record formula: ADR-012 + ADR-037's units,DI-217; ADR-012 §4; ADR-037 §1; ADR-071 §2,(new)
+doc_meta_bytes,text,"D2 DocMetadata per served doc (own line, not inside extras)",bytes,500,500,500,E5,22_D2 M-13,—,DI-225; Y4-N5; ADR-012 §4,(new)
+units_bytes_per_doc,text,"Passage units per served doc (≈ 19 units + ≈ 50 sentence boundaries, varint)",bytes,150,150,150,E5,44_H5 §1.2,Co-located with the record (one ranged GET),ADR-037 §1; ADR-071 §2,(new)
+simhash_tables,frontier,Permuted Simhash tables (6 blocks choose 3),tables,20,20,20,E5,23_D3 §7.2,≈ 470 checks per k = 3 query at 10¹¹,DI-227; DI-234; CF-076; ADR-012 §5,(new)
+proj_hash_index_bytes,frontier,Exact projection-hash index bytes per doc,bytes,32,32,32,E5,23_D3 N-8,—,DI-234; ADR-012 §5,(new)
+fp_map_bytes,frontier,Fingerprint → doc map bytes per doc,bytes,24,24,24,E5,23_D3 N-8,—,ADR-012 §5,(new)
+minhash_sketch_bytes,frontier,MinHash sketch bytes per doc (32 × 32-bit),bytes,128,128,128,E5,23_D3 N-8,—,DI-234; ADR-012 §5,(new)
+dup_cluster_record_bytes,frontier,Near-dup cluster and verdict record bytes per doc,bytes,64,64,64,E5,23_D3 N-8,—,ADR-012 §5,(new)
+dup_state_replicas,frontier,Copies of the near-dup state (rebuildable from derived columns),replicas,1,2,2,E5,23_D3 N-8,Its own replication factor (ADR-071 §1),DI-234; ADR-012 §5; ADR-071 §1,(new)
+url_index_bytes_per_url,frontier,Exact URL-seen key index bytes per tracked URL,bytes,24,24,24,E5,15_C1 N10,Exact; filters only accelerate (INV-26),CF-052; ADR-007 D5,(new)
+lex_ram_meta_t2,lexical,"G1 T2 lexical metadata in RAM (page summaries, dictionary samples, delta term filters)",bytes/doc,0,2.6,2.6,E5,35_G1 §1.5,Inside usable RAM,DI-408; ADR-014 §4,(new)
+t2_filter_cache_gb_per_node,lexical,G4 per-segment filter cache per T2 node,GB,0.1,1,1,E5,38_G4 §7.7,REQ-G4-17 tunes it,DI-436; ADR-014 §4,(new)
+t2_ram_alarm_fill,lexical,T2 usable-RAM fill that alarms (100% blocks a release),fraction,0.99,0.99,0.99,E5,ADR-014 §4,Admission rule: any new per-doc line brings a node delta,ADR-014 §4,(new)
+meta_view_bytes_per_doc,vector,H3 metadata views per doc: cluster role (≈ 1.2) + entity links (≈ 0.72); host_id is inside G4's 96 B,bytes/doc,1.92,1.92,1.92,E5,42_H3 §1.5; ADR-071 §5 uniform share,NVMe-resident on T2 until the obs_id lever (OQ-339),DI-334; ADR-038 item 7; ADR-071 §5,(new)
+rank_feature_bytes_per_doc,vector,H4 ranking-feature view per doc,bytes/doc,16,16,16,E5,43_H4,NVMe-resident where the tier has NVMe; RAM on T0,DI-340; ADR-038 item 7; ADR-071 §5,(new)
+meta_view_ram_t0,vector,"Metadata views held in RAM, T0",flag,1,1,1,E5,ADR-071 §5,T2 on NVMe until OQ-339's lever,DI-334; ADR-071 §5,(new)
+meta_view_ram_t1,vector,"Metadata views held in RAM, T1",flag,1,1,1,E5,ADR-071 §5,T2 on NVMe until OQ-339's lever,DI-334; ADR-071 §5,(new)
+meta_view_ram_t2,vector,"Metadata views held in RAM, T2",flag,0,0,0,E5,ADR-071 §5,T2 on NVMe until OQ-339's lever,DI-334; ADR-071 §5,(new)
+rank_feature_ram_t0,vector,"Ranking-feature view held in RAM, T0",flag,1,1,1,E5,ADR-071 §5,T0 is a RAM-only tier,DI-340; ADR-071 §5,(new)
+rank_feature_ram_t1,vector,"Ranking-feature view held in RAM, T1",flag,0,0,0,E5,ADR-071 §5,T0 is a RAM-only tier,DI-340; ADR-071 §5,(new)
+rank_feature_ram_t2,vector,"Ranking-feature view held in RAM, T2",flag,0,0,0,E5,ADR-071 §5,T0 is a RAM-only tier,DI-340; ADR-071 §5,(new)
+cpu_ms_shard_lex_t0,serving,"Lexical share of cpu_ms_shard, T0",ms,8,8,8,E5,35_G1 NFR-1,Vector line = remainder by subtraction until K2 measures,DI-427; ADR-014 §5,(new)
+cpu_ms_shard_lex_t1,serving,"Lexical share of cpu_ms_shard, T1",ms,5,5,5,E5,35_G1 NFR-1,Vector line = remainder by subtraction until K2 measures,DI-427; ADR-014 §5,(new)
+cpu_ms_shard_lex_t2,serving,"Lexical share of cpu_ms_shard, T2",ms,6,6,6,E5,35_G1 NFR-1,Vector line = remainder by subtraction until K2 measures,DI-427; ADR-014 §5,(new)
+h_min_primary,region,Minimum replicas holding release R in the primary region,replicas,1,2,2,E5,41_H2; ADR-034,"Rule T surge groups s = max(0, 2·h_min − N)",DI-446; ADR-034; ADR-016 §3,(new)
+h_min_secondary,region,Minimum replicas holding release R in a secondary region,replicas,0,2,2,E5,ADR-034,The second region needs 2 surge groups per tier,ADR-034; ADR-016 §3; ADR-074,(new)
+fuse_window_factor,readpath,"Over-fetch window W ÷ light depth d_L (W = max(d_L + 2, ⌈1.1·d_L⌉))",ratio,1.1,1.1,1.1,E5,42_H3,Content reads and light pairs per execution ≈ W,DI-332; ADR-036 §7,(new)
+deep_rounds_lite,readpath,Pooled heavy rounds per deep-lite request,rounds,1,1,1,E5,43_H4 D11,Pool-then-rerank,DI-337; CF-131; ADR-036 §6,(new)
+deep_rounds,readpath,Pooled heavy rounds per deep request,rounds,3,3,3,E5,43_H4 D11,"Stops: sufficient, no_novelty, max_rounds, budget",DI-337; ADR-036 §6,(new)
+deep_pool_heavy,readpath,Candidates in each pooled heavy pass,candidates,40,40,40,E5,43_H4 D11,Ranked against the original request,DI-337; ADR-036 §6,(new)
+light_ml_share,readpath,Share of light pairs scored by the multilingual light model (non-English queries),fraction,0.3,0.3,0.3,E5 (hypothetical),43_H4,K1 gates per language (ADR-036 §5),DI-339; ADR-036 §7; ADR-019 §2,(new)
+light_ml_layers,models,Layers of the multilingual light cross-encoder (same width),layers,12,12,12,E5,43_H4,—,DI-339; ADR-019 §2,(new)
+hl_windows_per_doc,readpath,Highlight windows scored per result (176 text tokens; cap 24; σ = 1.0 log-normal),windows,7.29,7.29,7.29,E5,44_H5 §1.2,Replaces passages_per_doc (5.21 at 256 doc tokens); a pair is tokens_light_pair positions,DI-344; DI-345; DI-346 (basis of DI-347); ADR-036 §1; ADR-019 §2,(new)
+contents_highlight_frac,readpath,Share of Contents URLs that request highlights,fraction,0.3,0.3,0.3,E5 (PROPOSED),44_H5 §1.3,Not in v1,DI-345 (basis of DI-347); ADR-019 §2,(new)
+subpool_split,readpath,1 = provision read and write lines per sub-pool with failure-domain rounding; 0 = one shared device (v0),flag,0,1,1,E5,26_E3 D4 (MIG at v0),—,"ADR-019 §2, §3",(new)
+archive_gpus_per_region,readpath,Archive deployment GPUs per region (BATCH replays of the previous encoder),GPUs,0,1,1,E5,26_E3 D3,No latency SLO,ADR-019 §2; ADR-017 §6,(new)
+verify_nli_pairs_per_call,readpath,Statement–evidence pair checks per synthesis call (first pass + re-attribution + precision tests),pairs,22.1,22.1,22.1,E5,"46_I1 §1.3 (≈ 9,600 pairs/s ÷ ≈ 434 calls/s)",Statement = sentence at C0,DI-360; ADR-019 §2 (V),(new)
+verify_nli_pair_tokens,readpath,Tokens per verification pair (statement + cited segments + header),tokens,270,270,270,E5,46_I1 §1.3,—,DI-360; ADR-019 §2,(new)
+verify_nli_params,models,"Statement verifier (NLI cross-encoder, ≈ 0.4B) parameters",params,400000000.0,400000000.0,400000000.0,E5,46_I1 §1.3,Renamed from I1's verify_model_params (CF-149),DI-360; ADR-066 §2; ADR-019 §2,(new)
+verify_nli_mfu,readpath,MFU of the statement verifier,fraction,0.25,0.25,0.25,E5,46_I1 §1.3 (= read_mfu_heavy),Renamed (CF-149),DI-360; ADR-066 §2,(new)
+synth_repair_rate,llm,Answer synthesis repair rate (re-synthesis after a failed check),fraction,0.08,0.08,0.08,E5,46_I1,Counts toward verifier calls,DI-359; basis of ADR-019 §2 V,(new)
+write_factor_embed,gpu,"Provisioning factor, EMB (reserved tier)",ratio,1.3,1.3,1.3,E5,26_E3 D6,—,DI-249; ADR-019 §3,(new)
+write_factor_extract,gpu,"Provisioning factor, EXT (reserved tier)",ratio,1.1,1.1,1.1,E5,"26_E3 D6, D9",—,DI-249; ADR-019 §3,(new)
+write_factor_classify,gpu,"Provisioning factor, CLS and the D-stream classify lines",ratio,1.3,1.3,1.3,E5,26_E3 D6,—,ADR-019 §3,(new)
+write_factor_resolve,gpu,"Provisioning factor, ER verifier (resolve stage)",ratio,1.0,1.0,1.0,E5,ADR-073 §2 (≈ 14 GPUs),—,DI-489; ADR-073 §2,(new)
+cls_gpu_s_per_doc,gpu,Fresh-path classifier GPU-seconds per parsed doc (CLS; C0),GPU-s/doc,0.000184,0.000184,0.000184,E5,"26_E3 D6 (≈ 13 GPUs ÷ 70,602 docs/s)",—,ADR-019 §3,(new)
+d2_fmt_gpu_s_per_doc,gpu,D2 format classifier (stage D) GPU-s per parsed doc (C1),GPU-s/doc,8.5e-05,8.5e-05,8.5e-05,E5,22_D2 M-6b (≈ 6 GPUs),C1 line,DI-225; ADR-019 §3,(new)
+d3_select_gpu_s_per_doc,gpu,D3 selection model (S3) GPU-s per parsed doc (C1),GPU-s/doc,9.9e-05,9.9e-05,9.9e-05,E5,23_D3 N-13 (≈ 7 GPUs),C1 line,DI-234; ADR-019 §3,(new)
+d1_template_gpu_s_per_doc_a100,gpu,D1 template labelling A100-class GPU-s per parsed doc (C1; spot-eligible; not normalised),GPU-s/doc,0.00163,0.00163,0.00163,E5,21_D1 E-3b (≈ 115 A100-class),Provisioned at mean; hardware class not normalised (no read A100 factor),DI-217; ADR-019 §3,(new)
+d1_pdf_vlm_gpu_s_per_doc,gpu,D1 PDF VLM OCR GPU-s per parsed doc (C2),GPU-s/doc,0.000595,0.000595,0.000595,E5,21_D1 E-4e (≈ 42 GPUs),C2 line; OQ-103 default,"DI-214; DI-217; ADR-019 §3, §4",(new)
+er_items_per_s,ke,Entity-resolution items/s (new mentions 10⁴ + re-resolutions 4×10³),items/s,0.05,1400,14000,E5,31_F3 §1,v0/prior scaled by entities,ADR-025 §5,(new)
+er_verify_gpu_s_per_item,ke,ER verifier GPU-seconds per ER item (uncertain band through CT-016 score),GPU-s/item,0.001,0.001,0.001,E5,ADR-025 §5 (≈ 14 GPUs ≈ 340 GPU-h/day),Stage resolve,DI-489; ADR-073 §2; ADR-025 §5,(new)
+er_cpu_ms_per_item,ke,ER online CPU per item,ms,1.0,1.0,1.0,E5,31_F3 §1,—,ADR-025 §5,(new)
+er_peak_factor,ke,ER online peak ÷ mean,ratio,3,3,3,E5,31_F3 §1,—,ADR-025 §5,(new)
+truth_cpu_nodes,ke,Truth-discovery CPU nodes,nodes,0,3,3,E5,32_F4 §1,One per failure domain,ADR-025 §5,(new)
+ke_batch_runs_usd_month,price,"KE weekly batch runs: ER base (≈ $0.9k) + trust EM (≈ $223), × 4.35 weeks",USD/month,0,467,4660,E5,ADR-025 §5 re-priced (S-X6-02),CPU roll-up × 0.953 (c3-highcpu-176 $0.04253 vs c7i $0.04463 per vCPU-h); UNVERIFIED decomposition,ADR-025 §5; ADR-075,(new)
+ke_eval_compute_usd_month,price,F6 evaluation compute + shadow,USD/month,0,560,5600,E5,34_F6 §1 via ADR-025 §5,Carried: an E5 roll-up whose basis was not decomposed; the RAM-node per-GiB price is unchanged (c3-highmem-176 vs r7i),DI-310; ADR-025 §5,(new)
+ke_extract_share_nc,ke,Share of the eligible (new-or-changed) population sent to model extraction,fraction,0.2,0.2,0.2,E5,30_F2 §1,0.20 of N2 ≈ the old 0.10 of N1,"CF-100; ADR-025 §1, §5",(new)
+claim_projection_change_fraction,ke,Share of refreshes whose claim projection changed (eligible for extraction),fraction,0.7,0.7,0.7,E5,25_E2 D6,Conservative; range 0.25 (material only) - 0.70 (every payload-bearing refresh),DI-244; ADR-009 §6; combination rule X5-CR1,(new)
+ke_focus_tokens,ke,Model input tokens per extracted doc (selected blocks + context),tokens,768,768,768,E5,"30_F2 §1, D5",Replaces tokens_per_doc in ke_gpu_h_day,ADR-025 §5,(new)
+ke_prompt_prefix_tokens,ke,Cached extraction prompt prefix,tokens,400,400,400,E5,30_F2 §1; REQ-F2-12,Marginal cost only on cache misses,DI-251; ADR-025 §5,(new)
+ke_prefix_cache_hit,ke,Prefix-cache hit rate for the extraction prompt,fraction,0.95,0.95,0.95,E5 (PROPOSED),26_E3 (DI-E3-4),ADR-025 adopts the prefix as cached; the hit rate is DI-251's,DI-251; ADR-025 §5,(new)
+sd_entity_doc_fraction,ke,Share of the eligible population with entity-bearing structured data,fraction,0.1,0.1,0.1,E5,30_F2 §1,Measure in v0,CF-102; ADR-025 §5,(new)
+sd_claims_per_doc,ke,Markup claims per such doc,claims,5,5,5,E5,30_F2 §1,—,ADR-025 §5,(new)
+wrapper_coverage,ke,Share of company and person primary pages covered by an active wrapper,fraction,0.5,0.5,0.5,E5,30_F2 §1,—,ADR-025 §5,(new)
+wrapper_claims_per_doc,ke,Wrapper claims per covered page,claims,8,8,8,E5,30_F2 §1,—,ADR-025 §5,(new)
+entity_primary_share_company,ke,Share of the eligible population that is company-primary,fraction,0.05,0.05,0.05,E5,30_F2 §1,REQ-F2-24 measures,ADR-025 §5,(new)
+entity_primary_share_person,ke,Share of the eligible population that is person-primary,fraction,0.03,0.03,0.03,E5,30_F2 §1,—,ADR-025 §5,(new)
+claim_change_fraction,ke,Share of emitted claims that are new or changed (claim-lifecycle mutations),fraction,0.2,0.2,0.2,E5,29_F1 §0,F2 measures,ADR-025 §5,(new)
+claim_row_bytes,ke,"Bytes per per-source claim row (columnar, compressed)",bytes,110,110,110,E5,29_F1 §0,Replaces claim_bytes (120),CF-098; ADR-025 §5,(new)
+statement_bytes,ke,Bytes per statement version,bytes,64,64,64,E5,29_F1 §0,—,ADR-025 §5,(new)
+evidence_full_days,ke,Days every witness row is kept before compaction to first/last per claim,days,30,30,30,E5,29_F1 §0,≥ sidecar_window_days (ADR-023),ADR-021 item 3; ADR-025 §5,(new)
+mentions_per_claim,ke,Distinct source-scoped mentions per claim row,mentions,0.2,0.2,0.2,E5,29_F1 §0,—,ADR-021; ADR-025 §5,(new)
+mention_bytes,ke,Bytes per mention row,bytes,64,64,64,E5,29_F1 §0 (derived text),—,ADR-025 §5,(new)
+membership_bytes,ke,Bytes per entity-membership row (one per mention),bytes,40,40,40,E5,29_F1 §0 (derived text),—,ADR-025 §5,(new)
+support_index_bytes,ke,Bytes per cited support in the KE support index,bytes,40,40,40,E5,29_F1 §0,"Placed on node-attached Hyperdisk Balanced, co-located per bucket (ADR-079 item 13; 71_X11 D8)",ADR-025 §5; ADR-079 item 13,(new)
+ke_slots,param,"Truth-discovery slots (entity, predicate, separator)",slots,670.0,20000000000.0,200000000000.0,E5,32_F4 §1,Registered parameter; no worksheet arithmetic reads it,ADR-021; ADR-025 §5,(new)
+ke_warm_share,ke,"Share of entities of type product, served from the warm tier (Q-39(d))",fraction,0,0.423,0.423,E5,ADR-030 §3 (1.27×10⁹ of 3×10⁹),v0 keeps every type hot on one host,"Q-39(d); ADR-030 §2, §3",(new)
+er_hot_bytes,ke,"F3 blocking index and profiles in the hot set, per replica",bytes,1600000.0,48000000000.0,480000000000.0,E5,ADR-030 §2; CF-106,"Kept in full, conservatively",CF-106; ADR-030 §2,(new)
+ke_fill_max,ke,Maximum hot-set fill per KE node after type-group bin-packing,fraction,0.9,0.9,0.9,E5,33_F5 D3 failure mode; ADR-030 §2,Seven nodes do not fit at ≈ 8.1-8.3 TB (ADR-030),ADR-030 §2,(new)
+ke_resolve_qps,ke,Resolve calls/s added to KE queries,queries/s,0,200,2000,E5,ADR-030 §5; OQ-192,"Peak 5,000 at peak_factor 2.5","ADR-030 §2, §5",(new)
+ke_warm_replicas_primary,ke,"Warm-tier (product) replicas in the primary region, one NVMe node each",replicas,0,2,2,E5,ADR-030 §3,—,ADR-030 §3,(new)
+ke_warm_replicas_secondary,ke,Warm-tier replicas in a secondary region,replicas,0,1,1,E5,ADR-030 §3,Regional loss returns backend_lag,ADR-030 §3,(new)
+backfill_fleet_block,gpu,Reserved block GPUs for one re-embed,GPUs,0,2048,2048,E5,26_E3 D8,Smallest whole-day booking covering the backfill,DI-252; ADR-017 §2,(new)
+migration_block_h,gpu,Reserved block duration,h,0,96,96,E5,26_E3 D8,—,DI-252; ADR-017 §2,(new)
+migration_verify_h,gpu,verifying (M-class activation gate) budget,h,0,48,48,E5,52_K1 D2,Replaces 28_E5's 12 h,DI-266 (amended); ADR-017 §3,(new)
+migration_wboth_used_h,gpu,"W_both interval (second bindable generation, fresh class)",h,0,31,31,E5,ADR-017 §1 (≈ 143 → 174 h),—,ADR-017 §1,(new)
+migration_wboth_gpus,gpu,W_both follow-on reservation GPUs,GPUs,0,224,224,E5,ADR-017 §1 (28 instances × 8),—,ADR-017 §1,(new)
+migration_wboth_booked_h,gpu,W_both reservation booked duration,h,0,48,48,E5,ADR-017 §1,—,ADR-017 §1,(new)
+migration_bake_h,gpu,Bake on T0 + T1 after the last regional cutover,h,0,72,72,E5,ADR-017 §6 (OQ-155 default),—,DI-266; ADR-017 §6,(new)
+surge_hold_h_t0_primary,gpu,Primary T0 surge group hold (kept as the bake rollback group),h,0,104,104,E5,ADR-016 §3 table,—,ADR-016 §3,(new)
+surge_hold_h_t0_secondary,gpu,Secondary T0 surge groups hold,h,0,80,80,E5,ADR-016 §3 table,—,ADR-016 §3,(new)
+surge_hold_h_t2,gpu,T2 surge groups hold (each region),h,0,6,6,E5,ADR-016 §3 table,T1 fits in place,ADR-016 §3,(new)
+ke_bluegreen_h,gpu,KE blue/green (D+1) replica hold per migration,h,0,150,150,E5,ADR-017 §7,—,ADR-017 §7; ADR-071 §3,(new)
+ke_warm_bluegreen_nodes,gpu,Extra NVMe-tier node per region for the D+1 warm replica,nodes,0,1,1,E5,ADR-030 §3,—,ADR-030 §3; ADR-071 §3,(new)
+entity_embed_tokens,gpu,Tokens per entity card embedded for the KE D+1 vectors,tokens,512,512,512,E5,28_E5 D3,Inside the block (ADR-017 §2),DI-270; ADR-017 §2,(new)
+migrations_per_year_budget,gpu,Planned embedding migrations per year (budget basis),migrations,0,2,2,E5,ADR-020 §3,Ceiling 12,ADR-020 §3; ADR-071 §4,(new)
+seg_bytes_per_upsert,region,New segment bytes per re-embedded/new doc upsert,bytes,3808,3808,3808,E5,39_G5 §1.2 (6.8 TB/day ÷ docs_embedded_per_day),—,DI-447; ADR-015 §1,(new)
+seg_bytes_per_reinsert,region,New segment bytes per lexical re-insert of a cosmetic refresh,bytes,4371,4371,4371,E5,39_G5 §1.2 (10.1 TB/day ÷ cosmetic refreshes),—,DI-447; ADR-015 §1,(new)
+lex_gate_reinsert_share,region,Share of cosmetic refreshes the lexical gate re-inserts,fraction,0.45,0.45,0.45,E5,CL-652 (band 0.30-0.60),ADR-015's s,DI-412; ADR-015 §1,(new)
+seg_write_amp,region,Segment bytes written ÷ new bytes (merges),ratio,5,5,5,E5,39_G5 (W = 4-6),—,DI-446; ADR-015 §1,(new)
+answer_alias_mix_fast,mix,Answer alias share: fast,fraction,0.15,0.15,0.15,E5,46_I1 §1.2,—,DI-355; ADR-045 §7,(new)
+answer_tokens_fast,llm,"LLM tokens per Answer request, alias fast",tokens,3250,3250,3250,E5,46_I1,"Replaces answer_tokens 6,500",DI-356; CF-137; ADR-045 §7,(new)
+answer_exec_fast,mix,"Retrieval executions per Answer request, alias fast",executions,1,1,1,E5,46_I1 §1.2,—,DI-357; ADR-045 §7,(new)
+answer_alias_mix_standard,mix,Answer alias share: standard,fraction,0.7,0.7,0.7,E5,46_I1 §1.2,—,DI-355; ADR-045 §7,(new)
+answer_tokens_standard,llm,"LLM tokens per Answer request, alias standard",tokens,6400,6400,6400,E5,46_I1,"Replaces answer_tokens 6,500",DI-356; CF-137; ADR-045 §7,(new)
+answer_exec_standard,mix,"Retrieval executions per Answer request, alias standard",executions,1,1,1,E5,46_I1 §1.2,—,DI-357; ADR-045 §7,(new)
+answer_alias_mix_pro,mix,Answer alias share: pro,fraction,0.12,0.12,0.12,E5,46_I1 §1.2,—,DI-355; ADR-045 §7,(new)
+answer_tokens_pro,llm,"LLM tokens per Answer request, alias pro",tokens,14300,14300,14300,E5,46_I1,"Replaces answer_tokens 6,500",DI-356; CF-137; ADR-045 §7,(new)
+answer_exec_pro,mix,"Retrieval executions per Answer request, alias pro",executions,5,5,5,E5,46_I1 §1.2,—,DI-357; ADR-045 §7,(new)
+answer_alias_mix_research,mix,Answer alias share: research,fraction,0.03,0.03,0.03,E5,46_I1 §1.2,—,DI-355; ADR-045 §7,(new)
+answer_tokens_research,llm,"LLM tokens per Answer request, alias research",tokens,33500,33500,33500,E5,46_I1,"Replaces answer_tokens 6,500",DI-356; CF-137; ADR-045 §7,(new)
+answer_exec_research,mix,"Retrieval executions per Answer request, alias research",executions,15,15,15,E5,46_I1 §1.2,—,DI-357; ADR-045 §7,(new)
+agent_llm_calls_per_run,jobs,"LLM calls per Agent run (B2 capacity value, kept)",calls,50,50,50,E5,45_I4,Capacity follows the larger value until K1 measures,DI-385; ADR-045 §7,(new)
+agent_searches_per_run_i2,jobs,"Agent executions per run, I2's derived value (shown beside B2's)",executions,23,23,23,E5,47_I2 §1.3,Display beside agent_searches_per_run,DI-368; ADR-045 §7,(new)
+agent_llm_calls_per_run_i2,jobs,"Agent LLM calls per run, I2's derived value",calls,36,36,36,E5,47_I2 §1.3,—,ADR-045 §7,(new)
+monitor_nonempty_fraction,jobs,Share of monitor runs with new items (empty runs make zero LLM calls),fraction,0.3,0.3,0.3,E5,48_I3,REQ-I3-26,DI-384; ADR-045 §7,(new)
+monitor_llm_calls_per_nonempty_run,jobs,LLM calls per non-empty monitor run,calls,2,2,2,E5,45_I4,Replaces monitor_llm_calls_per_run,DI-385; ADR-045 §7,(new)
+websets_candidates_per_s_each,jobs,Candidates evaluated per second per active Webset search,candidates/s,1.5,1.5,1.5,E5,48_I3 §1,—,DI-378; ADR-054 §4,(new)
+verify_stage0_pass,jobs,Share of candidates passing Stage 0 (free checks) to the screen (PROPOSED cascade; target 0.3),fraction,0.6,0.6,0.6,E5,48_I3 §1,Target cascade is the sensitivity,DI-379; ADR-054 §4,(new)
+verify_full_pass,jobs,Share of screened candidates sent to full verification (PROPOSED cascade; target 0.35),fraction,0.35,0.35,0.35,E5,48_I3 §1,Target cascade is the sensitivity,DI-380; ADR-054 §4,(new)
+verify_escalate_frac,jobs,Share of fully verified candidates escalated to the large class (PROPOSED cascade; target 0.05),fraction,0.15,0.15,0.15,E5,48_I3 §1,Target cascade is the sensitivity,DI-380; ADR-054 §4,(new)
+verify_screen_tokens,jobs,Small-class tokens per screen,tokens,600,600,600,E5,48_I3 §1,—,DI-380; ADR-054 §4,(new)
+verify_full_tokens,jobs,Small-class tokens per full verification,tokens,2000,2000,2000,E5,48_I3 §1,—,DI-380; ADR-054 §4,(new)
+verify_escalate_tokens,jobs,"Large-class tokens per escalation (target 1,500)",tokens,4000,4000,4000,E5,48_I3 §1,—,DI-380; ADR-054 §4,(new)
+llm_s_in_usd_mtok,llm_price,"Class S uncached input, per 10⁶ tokens",USD/10⁶ tok,0.1,0.1,0.1,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,"DI-469; ADR-055 §1, §4",(new)
+llm_s_cache_usd_mtok,llm_price,"Class S cache read, per 10⁶ tokens",USD/10⁶ tok,0.01,0.01,0.01,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_s_out_usd_mtok,llm_price,"Class S output, per 10⁶ tokens",USD/10⁶ tok,0.5,0.5,0.5,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_m_in_usd_mtok,llm_price,"Class M uncached input, per 10⁶ tokens",USD/10⁶ tok,2.0,2.0,2.0,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,"DI-469; ADR-055 §1, §4",(new)
+llm_m_cache_usd_mtok,llm_price,"Class M cache read, per 10⁶ tokens",USD/10⁶ tok,0.1,0.1,0.1,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_m_out_usd_mtok,llm_price,"Class M output, per 10⁶ tokens",USD/10⁶ tok,10.0,10.0,10.0,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_f_in_usd_mtok,llm_price,"Class F uncached input, per 10⁶ tokens",USD/10⁶ tok,4.0,4.0,4.0,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,"DI-469; ADR-055 §1, §4",(new)
+llm_f_cache_usd_mtok,llm_price,"Class F cache read, per 10⁶ tokens",USD/10⁶ tok,0.2,0.2,0.2,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_f_out_usd_mtok,llm_price,"Class F output, per 10⁶ tokens",USD/10⁶ tok,20.0,20.0,20.0,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469; ADR-055 §1,(new)
+llm_batch_mult,llm_price,Batch-API multiplier,ratio,0.5,0.5,0.5,E4,"55_K4 §1.2 (price book v1, carried into v2)",F5,DI-469,(new)
+screen_small_params,llm_price,Self-hosted small model parameters (job lane; ≈ 8B),params,8000000000.0,8000000000.0,8000000000.0,E5,"55_K4 §1.2 (price book v1, carried into v2); 45_I4",Renamed from I4's verify_model_params (CF-149); K4's sh_params,DI-385; DI-469; ADR-066 §2,(new)
+screen_small_mfu,llm_price,Self-hosted prefill MFU,fraction,0.3,0.3,0.3,E5,"55_K4 §1.2 (price book v1, carried into v2)",K4 sh_mfu_in,DI-385; DI-469; ADR-066 §2,(new)
+sh_mfu_out,llm_price,Self-hosted decode MFU,fraction,0.1,0.1,0.1,E5,"55_K4 §1.2 (price book v1, carried into v2)",—,DI-469,(new)
+sh_cache_cost_frac,llm_price,Cached input cost as a share of uncached input on the self-hosted lane,fraction,0.05,0.05,0.05,E5,"55_K4 §1.2 (price book v1, carried into v2)",—,DI-469,(new)
+sh_util_jobs,llm_price,"Self-hosted job-lane utilisation (flat, concurrency-bound load)",fraction,0.8,0.8,0.8,E5,"55_K4 §1.2 (price book v1, carried into v2); 55_K4 D6",Admission rule ≥ 0.7,DI-469; ADR-054 §4,(new)
+provider_tier_tok_per_min,llm_price,"One provider's top self-serve tier, input tokens/min per model class",tokens/min,10000000.0,10000000.0,10000000.0,E4,45_I4 F7,"Capacity basis = negotiated across ≥ 2 providers + the lane (UNVERIFIED, OQ-287)",ADR-054 §4,(new)
+llm_out_share_answer,llm,Output share of tokens: answer,fraction,0.05,0.05,0.05,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S,DI-470; ADR-055,(new)
+llm_cache_share_answer,llm,Cache-read share of input: answer,fraction,0.3,0.3,0.3,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_schema,llm,Output share of tokens: schema,fraction,0.05,0.05,0.05,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S,DI-470; ADR-055,(new)
+llm_cache_share_schema,llm,Cache-read share of input: schema,fraction,0.3,0.3,0.3,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_deep_lite,llm,Output share of tokens: deep_lite,fraction,0.08,0.08,0.08,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S,DI-470; ADR-055,(new)
+llm_cache_share_deep_lite,llm,Cache-read share of input: deep_lite,fraction,0.5,0.5,0.5,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_deep,llm,Output share of tokens: deep,fraction,0.08,0.08,0.08,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S,DI-470; ADR-055,(new)
+llm_cache_share_deep,llm,Cache-read share of input: deep,fraction,0.5,0.5,0.5,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_agent,llm,Output share of tokens: agent,fraction,0.08,0.08,0.08,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S 85% / F 15%,DI-470; ADR-055,(new)
+llm_cache_share_agent,llm,Cache-read share of input: agent,fraction,0.6,0.6,0.6,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_websets,llm,Output share of tokens: websets,fraction,0.05,0.05,0.05,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: self-hosted lane (small) + class M (escalation),DI-470; ADR-055,(new)
+llm_cache_share_websets,llm,Cache-read share of input: websets,fraction,0.6,0.6,0.6,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_monitors,llm,Output share of tokens: monitors,fraction,0.05,0.05,0.05,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes","Class: S, batch",DI-470; ADR-055,(new)
+llm_cache_share_monitors,llm,Cache-read share of input: monitors,fraction,0.3,0.3,0.3,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_out_share_summaries,llm,Output share of tokens: summaries,fraction,0.075,0.075,0.075,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",Class: S,DI-470; ADR-055,(new)
+llm_cache_share_summaries,llm,Cache-read share of input: summaries,fraction,0.0,0.0,0.0,E5,"55_K4 §1.2 (price book v1, carried into v2) usage shapes",—,DI-470; ADR-055,(new)
+llm_f_share_agent,llm,Frontier-class share of Agent tokens (D3 routing),fraction,0.15,0.15,0.15,E5,"55_K4 §1.2 (price book v1, carried into v2)","I2 ultra: 5.1M small, 0.9M frontier",DI-470; ADR-055,(new)
+llm_m_share_deep,llm,Class-M share of deep tokens (0 under D3; the sensitivity is 1),fraction,0,0,0,E5,"55_K4 §1.2 (price book v1, carried into v2)",K4 lever,DI-475; ADR-055,(new)
+cpu_r1_mult,price,Effective multiplier vs on-demand list: cpu r1,ratio,0.63,0.63,0.63,E4,S-X6-02; S-X6-06,"c3-highcpu-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+cpu_r3_mult,price,Effective multiplier vs on-demand list: cpu r3,ratio,0.45,0.45,0.45,E4,S-X6-02; S-X6-06,"c3-highcpu-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+cpu_spot_mult,price,Effective multiplier vs on-demand list: cpu spot,ratio,0.3543,0.3543,0.3543,E4,S-X6-02; S-X6-06,"c3-highcpu-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ram_r1_mult,price,Effective multiplier vs on-demand list: ram r1,ratio,0.63,0.63,0.63,E4,S-X6-02; S-X6-06,"c3-highmem-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ram_r3_mult,price,Effective multiplier vs on-demand list: ram r3,ratio,0.45,0.45,0.45,E4,S-X6-02; S-X6-06,"c3-highmem-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ram_spot_mult,price,Effective multiplier vs on-demand list: ram spot,ratio,0.3542,0.3542,0.3542,E4,S-X6-02; S-X6-06,"c3-highmem-176 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ssd_r1_mult,price,Effective multiplier vs on-demand list: ssd r1,ratio,0.63,0.63,0.63,E4,S-X6-02; S-X6-06,"c4-highmem-192-lssd resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ssd_r3_mult,price,Effective multiplier vs on-demand list: ssd r3,ratio,0.45,0.45,0.45,E4,S-X6-02; S-X6-06,"c4-highmem-192-lssd resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+ssd_spot_mult,price,Effective multiplier vs on-demand list: ssd spot,ratio,0.5986,0.5986,0.5986,E4,S-X6-02; S-X6-06,"c4-highmem-192-lssd resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+dense_r1_mult,price,Effective multiplier vs on-demand list: dense r1,ratio,0.68,0.68,0.68,E4,S-X6-03; S-X6-06,"z4m-highmem-48 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+dense_r3_mult,price,Effective multiplier vs on-demand list: dense r3,ratio,0.44,0.44,0.44,E4,S-X6-03; S-X6-06,"z4m-highmem-48 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+dense_spot_mult,price,Effective multiplier vs on-demand list: dense spot,ratio,0.4,0.4,0.4,E4,S-X6-03; S-X6-06,"z4m-highmem-48 resource-based CUD / Spot over on-demand, us-central1 (retrieved 2026-11-30T18:42:04Z; Spot 2026-11-30T18:45:46Z)",ADR-075; ADR-057 (amended),(new)
+gpu_r3_mult,price,Effective multiplier vs on-demand list: gpu r3,ratio,0.4392,0.4392,0.4392,E4,S-X6-01,a3-highgpu-8g 3-year resource CUD $38.864383195 / $88.490000119 (retrieved 2026-11-30T18:42:04Z),ADR-075; ADR-057 (amended),(new)
+gpu_r1_mult,price,Effective multiplier vs on-demand list: gpu r1 (GCP lists a 1-year A3 CUD),ratio,0.6937,0.6937,0.6937,E4,S-X6-01,a3-highgpu-8g 1-year resource CUD $61.383674231 / $88.490000119 (retrieved 2026-11-30T18:42:04Z). v2 priced GPU 1-year at on-demand,ADR-075; ADR-057 (amended),(new)
+gpu_spot_mult,price,Effective multiplier vs on-demand list: gpu spot,ratio,0.5956,0.5956,0.5956,E4,S-X6-01; S-X6-06,a3-highgpu-8g Spot $52.700460712 / $88.490000119 (Spot changes up to daily; retrieved 2026-11-30T18:45:46Z),ADR-075; ADR-057 (amended),(new)
+gpu_block_usd_h,price,Reserved-block H100 rate per GPU-hour (DWS calendar mode),USD/GPU-h,5.2,5.2,5.2,E4,S-X6-01; S-X6-16,"a3-highgpu-8g DWS calendar mode $41.60/h / 8; 1-90 days, 1-80 VMs per request, no CUDs (retrieved 2026-11-30T18:47:03Z). v2 (AWS) Capacity Block: $5.97",ADR-075; ADR-057 (amended); ADR-055 §2,(new)
+gpu_flexstart_usd_h,price,DWS flex-start H100 rate per GPU-hour (runs up to 7 days once allocated; allocation not guaranteed),USD/GPU-h,4.79,4.79,4.79,E4,S-X6-01; S-X6-17,a3-highgpu-8g DWS flex-start $38.32/h / 8 (retrieved 2026-11-30T18:42:04Z; run limit 2026-11-30T18:53:44Z),ADR-075,(new)
+flex_r1_mult,price,"Compute flexible (spend-based) CUD multiplier, 1-year (C3, C4, N2, N4, Z3; A3 not eligible)",ratio,0.72,0.72,0.72,E4,S-X6-14,28% off; Z4M 22% (0.78); G2 21% (retrieved 2026-11-30T18:47:03Z). Scenario only (ADR-057 keeps resource-based CUDs),ADR-075,(new)
+flex_r3_mult,price,"Compute flexible (spend-based) CUD multiplier, 3-year",ratio,0.54,0.54,0.54,E4,S-X6-14,"46% off for C3, C4, N2, N4, Z3, Z4M (retrieved 2026-11-30T18:47:03Z)",ADR-075,(new)
+commit_index_r3,commit,"Portfolio share, index fleet, r3 (on-demand = remainder)",fraction,0.7,0.7,0.7,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_index_r1,commit,"Portfolio share, index fleet, r1 (on-demand = remainder)",fraction,0.3,0.3,0.3,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_index_spot,commit,"Portfolio share, index fleet, spot (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_ke_r3,commit,"Portfolio share, ke fleet, r3 (on-demand = remainder)",fraction,0.7,0.7,0.7,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_ke_r1,commit,"Portfolio share, ke fleet, r1 (on-demand = remainder)",fraction,0.3,0.3,0.3,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_ke_spot,commit,"Portfolio share, ke fleet, spot (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_kv_r3,commit,"Portfolio share, kv fleet, r3 (on-demand = remainder)",fraction,0.7,0.7,0.7,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_kv_r1,commit,"Portfolio share, kv fleet, r1 (on-demand = remainder)",fraction,0.3,0.3,0.3,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_kv_spot,commit,"Portfolio share, kv fleet, spot (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_read_gpu_r3,commit,"Portfolio share, read_gpu fleet, r3 (on-demand = remainder)",fraction,0.8,0.8,0.8,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_read_gpu_r1,commit,"Portfolio share, read_gpu fleet, r1 (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_read_gpu_spot,commit,"Portfolio share, read_gpu fleet, spot (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_write_gpu_r3,commit,"Portfolio share, write_gpu fleet, r3 (on-demand = remainder)",fraction,0.8,0.8,0.8,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_write_gpu_r1,commit,"Portfolio share, write_gpu fleet, r1 (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_write_gpu_spot,commit,"Portfolio share, write_gpu fleet, spot (on-demand = remainder)",fraction,0.2,0.2,0.2,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_render_r3,commit,"Portfolio share, render fleet, r3 (on-demand = remainder)",fraction,0.3,0.3,0.3,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_render_r1,commit,"Portfolio share, render fleet, r1 (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_render_spot,commit,"Portfolio share, render fleet, spot (on-demand = remainder)",fraction,0.7,0.7,0.7,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_cpu_r3,commit,"Portfolio share, cpu fleet, r3 (on-demand = remainder)",fraction,0.5,0.5,0.5,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_cpu_r1,commit,"Portfolio share, cpu fleet, r1 (on-demand = remainder)",fraction,0,0,0,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+commit_cpu_spot,commit,"Portfolio share, cpu fleet, spot (on-demand = remainder)",fraction,0.5,0.5,0.5,E5,55_K4 D2,Spot only for idempotent-retry work (INV-6),DI-468; ADR-057 §1,(new)
+list_lite_per_1k,list_price,Exa list price per 10³: lite,USD/10³,4,4,4,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_auto_per_1k,list_price,Exa list price per 10³: auto,USD/10³,7,7,7,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_deep_lite_per_1k,list_price,Exa list price per 10³: deep_lite,USD/10³,12,12,12,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_deep_per_1k,list_price,Exa list price per 10³: deep,USD/10³,12,12,12,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_answer_per_1k,list_price,Exa list price per 10³: answer,USD/10³,5,5,5,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_contents_page_type_per_1k,list_price,Exa list price per 10³: contents_page_type,USD/10³,1,1,1,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+list_monitor_per_1k,list_price,Exa list price per 10³: monitor,USD/10³,2,2,2,E2 (dated 2026-11-30),"55_K4 F1, F2",Our list set equal (ADR-055 §5),DI-471; ADR-055,(new)
+rho_mean,cogs,COGS ceiling at p50 as a share of list price,fraction,0.4,0.4,0.4,E5,55_K4 D5,—,DI-472; ADR-055 §6,(new)
+rho_cap,cogs,COGS ceiling at p99 as a share of list price,fraction,0.6,0.6,0.6,E5,55_K4 D5,—,DI-472; ADR-055 §6,(new)
+k1_gated_slices,eval,Gated slices per suite,slices,25,25,25,E5,52_K1 §1.3,—,DI-464; ADR-054 §6,(new)
+k1_queries_per_slice,eval,Queries per slice,queries,1000,1000,1000,E5,52_K1 §1.3,—,DI-464; ADR-054 §6,(new)
+k1_new_doc_frac,eval,Share of queries with new documents per incremental gate,fraction,0.2,0.2,0.2,E5,52_K1 §1.3,—,ADR-054 §6,(new)
+k1_new_docs_per_query,eval,New documents judged per affected query,docs,3,3,3,E5,52_K1 §1.3,—,ADR-054 §6,(new)
+k1_judge_tokens_per_pair,eval,"Judge tokens per (query, doc) pair",tokens,1600,1600,1600,E5,52_K1 §1.3,Priced at the judge's class (ADR-061),DI-464; ADR-054 §6; ADR-055 §8,(new)
+k1_frames_retained,eval,Evaluation frames retained,frames,2,2,2,E5,52_K1,—,DI-464; ADR-054 §6,(new)
+k1_frame_usd_month,eval,Cold storage per retained frame,USD/month,0,87.5,875,E5,Y11 §6.6 re-priced (S-X6-08),v2's $94/$940 at $4 per TB-month cold (CL-737) × (Coldline $0.004 per GiB = $3.725 per TB),ADR-055 §8; ADR-075,(new)
+adapter_runs_per_month,eval,Comparison-adapter runs (default 0),runs/month,0,0,0,E5,ADR-062,Cost 0 by default; no price needed,ADR-062; ADR-054 §6,(new)
+telemetry_share_max,eval,Telemetry compute ceiling as a share of infrastructure,fraction,0.02,0.02,0.02,E5,53_K2 NFR3,Budgeted at the ceiling,DI-465; ADR-054 §6; ADR-055 §8,(new)
+k1_label_hours_per_day,human,"K1 annotator-hours/day (calibration, diff labels, audits)",h/day,20,20,20,E5 (hypothetical),52_K1 D15,Plus ≈ 420 h once per judge version,DI-464; ADR-063 §1,(new)
+f6_label_hours_per_day,human,F6 KE audit annotator-hours/day,h/day,0,8,80,E5 (hypothetical),34_F6 N7,—,DI-310; ADR-063 §1,(new)
+f3_reviews_per_day,human,F3 entity-resolution reviews/day,reviews/day,0,1000,10000.0,E5 (hypothetical),31_F3,—,ADR-063 §1,(new)
+f3_review_min,human,Minutes per F3 review,min,1,1,1,E5,ADR-063 §1,≈ 60 reviews per reviewer-hour,ADR-063 §1,(new)
+removal_requests_reviewed_month,human,Removal requests reviewed per month (K3),requests/month,10,1000,10000.0,E5 (hypothetical),54_K3 N5,—,DI-466; ADR-063 §1,(new)
+review_min_per_request,human,Minutes per removal review,min,5,5,5,E5 (hypothetical),54_K3 N5,—,DI-466; ADR-063 §1,(new)
+bud_l1_select,budget,L1i H3b selection verdict,s,10,10,10,E5,23_D3 NFR-2,p99 PROPOSED 30 s,DI-234; DI-486; ADR-010 §2-3,(new)
+bud_l1_activate,budget,L1i H7 activation (one hop p50 = 20 s),s,30,30,30,E5,27_E4 D6,—,DI-258; DI-486; ADR-010 §3,(new)
+bud_l1_reserve,budget,L1i disturbance and slack,s,60,60,60,E5,ADR-010 §3,Was 70 in DI-258,DI-258 (amended); ADR-010 §3,(new)
+slo_l1_fresh_p50_s,slo,L1i[fresh] crawl → retrievable p50,s,120,120,120,E5,27_E4 D6,≈ 103 s + ≤ 10 s select,DI-264; ADR-010 §3; ADR-011,(new)
+slo_l1_fresh_p99_s,slo,L1i[fresh] crawl → retrievable p99,s,300,300,300,E5,27_E4 D6,—,DI-264; ADR-011,(new)
+slo_avail_interactive,slo,"Availability, 30 days: lite, auto, cached Contents, Find Similar, job APIs, webhooks",fraction,0.999,0.999,0.999,E5,53_K2,Spillover posture,DI-465; ADR-056 §2,(new)
+slo_avail_deep,slo,"Availability, 30 days: deep tiers and Answer",fraction,0.995,0.995,0.995,E5,53_K2,—,DI-465; ADR-056 §2,(new)
+slo_excerpt_fallback,slo,Excerpt SLO: highlights_fallback:lexical share of highlight-requesting requests per hour,fraction,0.01,0.01,0.01,E5 (PROPOSED),ADR-037 §2,highlights_omitted ≤ 0.1%,ADR-037 §2,(new)
+hold_window_s,param,G-EMB hold window H,s,90,90,90,E5,27_E4 D6,Registered parameter; no worksheet arithmetic reads it,DI-262; ADR-010 §3; ADR-011,(new)
+t0_update_vector_cap_s,param,T0 doc-slot vector required on updates for up to,s,1800,1800,1800,E5,39_G5 D3,Registered parameter; no worksheet arithmetic reads it,DI-446; ADR-011,(new)
+release_delta_s,param,Release cadence Δ (configuration value),s,60,60,60,E5,14_B3 N4; 39_G5,Registered parameter; no worksheet arithmetic reads it,DI-446; ADR-010 §3 (REQ-G5-04),(new)
+pin_retention_days,param,"Pins served from the segment store pin pool, up to",days,7,7,7,E5,39_G5 D7; 14_B3,Registered parameter; read at v4 as the pin horizon in purge_force_deadline_days (28_E5 D11),DI-271; DI-446; ADR-015; ADR-078 item 11,(new)
+retired_gen_retention_days,param,A's fp16 retention as content after contract (rollback source),days,30,30,30,E5,36_G2,Registered parameter; no worksheet arithmetic reads it,DI-271; ADR-017 §6,(new)
+fresh_stage_cap,param,Fresh-class cap inside the reserved share,fraction,0.1,0.1,0.1,E5,27_E4 D6,Registered parameter; no worksheet arithmetic reads it,DI-264; ADR-019 §1,(new)
+repair_min_share,param,Repair's guaranteed share of non-reserved write capacity,fraction,0.1,0.1,0.1,E5,ADR-019 §1,Registered parameter; no worksheet arithmetic reads it,ADR-019 §1,(new)
+subpages_per_req_effective,param,Live subpages per default host per request at T = 10 s,subpages,5.5,5.5,5.5,E5,17_C3 D5,Registered parameter; no worksheet arithmetic reads it,DI-209; ADR-005 D3,(new)
+host_render_view_bound,param,Requests/s on a continuously rendered default host (1 + 0.2 × 24),req/s,5.8,5.8,5.8,E5,"17_C3 D5, D9, N11",Registered parameter; no worksheet arithmetic reads it,DI-458; ADR-004 D1,(new)
+rerank_quantum,param,H4 ordering quantum (logit),logit,0.015625,0.015625,0.015625,E5,43_H4 D9,Registered parameter; no worksheet arithmetic reads it,DI-341; ADR-036 §4,(new)
+api_keys_total,param,API keys (directory ≈ 0.5 GB per replica),keys,1000000.0,1000000.0,1000000.0,E5,50_J1,Registered parameter; no worksheet arithmetic reads it,DI-402; ADR-041 §6,(new)
+removal_quorum_voters,param,Removal quorum voters (2 + 2 + witness voter),voters,5,5,5,E5,53_K2,Registered parameter; no worksheet arithmetic reads it,DI-465; ADR-048; removal-compliance item 11,(new)
+deny_epoch_s,param,Deny-epoch period,s,10,10,10,E5,54_K3,Registered parameter; no worksheet arithmetic reads it,DI-466; removal-compliance item 11,(new)
+deny_recent_adds_window_h,param,Deny recent-adds window,h,24,24,24,E5,removal-compliance item 11,Registered parameter; no worksheet arithmetic reads it,ADR-049; removal-compliance item 11,(new)
+transparency_min_cell,param,Transparency report minimum cell,count,10,10,10,E5,removal-compliance item 11,Registered parameter; no worksheet arithmetic reads it,ADR-053; removal-compliance item 11,(new)
+rm0_business_days,param,RM0 legal decision bound,business days,5,5,5,E5,54_K3,Registered parameter; no worksheet arithmetic reads it,DI-466; ADR-059,(new)
+fc1_record_bytes,param,FC-1 upsert record bytes,bytes,160,160,160,E5,27_E4 D2,Registered parameter; no worksheet arithmetic reads it,DI-260; ADR-031 §2,(new)
+fc1_reobserve_bytes,param,FC-1 re-observe record bytes,bytes,64,64,64,E5,27_E4 D2,Registered parameter; no worksheet arithmetic reads it,DI-260; ADR-031 §2,(new)
+fc1_retention_days,param,FC-1 feed retention,days,7,7,7,E5,27_E4 D2,Registered parameter; no worksheet arithmetic reads it,DI-260; ADR-031 §2,(new)
+k1_judge_calibration_hours,param,One-off annotator hours per judge version,h,420,420,420,E5,52_K1 D15,Registered parameter; no worksheet arithmetic reads it,ADR-063 §1,(new)
+agent_effort_mix_minimal,param,Agent effort mix: minimal,fraction,0.15,0.15,0.15,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_low,param,Agent effort mix: low,fraction,0.2,0.2,0.2,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_medium,param,Agent effort mix: medium,fraction,0.3,0.3,0.3,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_high,param,Agent effort mix: high,fraction,0.15,0.15,0.15,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_xhigh,param,Agent effort mix: xhigh,fraction,0.05,0.05,0.05,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_auto,param,Agent effort mix: auto,fraction,0.14,0.14,0.14,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+agent_effort_mix_ultra,param,Agent effort mix: ultra,fraction,0.01,0.01,0.01,E5,47_I2,Registered parameter; no worksheet arithmetic reads it,DI-368; ADR-045 §7,(new)
+crawl_vbuckets,fetch,Crawl-state vbuckets mapped onto crawl cells,vbuckets,4096,4096,4096,E5,70_X10 D1,One cell owns crawl_vbuckets ÷ crawl_cells_active vbuckets,DI-X10-1; ADR-078 item 1,(new v4)
+handover_quiet_s,fetch,Cell handover quiet period (3 s view change + 30 s longest request),s,33,33,33,E5,70_X10 D1 (18_C4 N16),Attempts of a lost cell are deferred for this long,DI-X10-1; ADR-078 item 1,(new v4)
+cell_spool_s,fetch,Fetch spool depth per cell,s,600,600,600,E5,70_X10 D1 (18_C4 D13),Spool bytes per cell = peak bandwidth share × this,DI-X10-1; ADR-078 item 1,(new v4)
+user_conn_reserve_factor,fetch,User-class connection reserve over the live-fetch concurrency share per cell,ratio,2,2,2,E5,70_X10 D2,Slots per cell = ⌈factor × live_fetch_concurrency_peak ÷ active cells⌉,DI-X10-2; ADR-078 item 2,(new v4)
+user_class_ceiling,param,User-class ceiling on gateway CPU,fraction,0.1,0.1,0.1,E5 (PROPOSED),70_X10 D2,Registered parameter; no worksheet arithmetic reads it,DI-X10-2; ADR-078 item 2,(new v4)
+gateway_bg_stop_cpu,param,Gateway CPU at which background permit minting stops,fraction,0.85,0.85,0.85,E5 (PROPOSED),70_X10 D2,Registered parameter; no worksheet arithmetic reads it,DI-X10-2; ADR-078 item 2,(new v4)
+gateway_bg_resume_cpu,param,Gateway CPU at which background permit minting resumes,fraction,0.75,0.75,0.75,E5 (PROPOSED),70_X10 D2,Registered parameter; no worksheet arithmetic reads it,DI-X10-2; ADR-078 item 2,(new v4)
+gateway_user_wait_p99_alarm_ms,param,Alarm on the user-class gateway wait p99 (5 min sustained),ms,100,100,100,E5 (PROPOSED),70_X10 D2,Registered parameter; no worksheet arithmetic reads it,DI-X10-2; ADR-078 item 2,(new v4)
+host_templates,processing,Host templates tracked (§IV.5.5),templates,1000,1e+06,1e+06,E5 (hypothetical),70_X10 D3,Design ≈ 10^6 host templates; v0 a reference-build count,DI-X10-3; ADR-078 item 3,(new v4)
+template_shapes_per_host,processing,URL shapes per host template in the TemplateShapeIndex,shapes,3,3,3,E5 (hypothetical),70_X10 D3,Sizing only,DI-X10-3; ADR-078 item 3,(new v4)
+template_shape_row_bytes,processing,TemplateShapeIndex row bytes,bytes,48,48,48,E5,70_X10 D3,Sizing only,DI-X10-3; ADR-078 item 3,(new v4)
+template_pred_support_min,param,Template prediction: minimum support (observed URLs per shape),URLs,20,20,20,E5 (PROPOSED),70_X10 D3,Registered parameter; no worksheet arithmetic reads it,DI-X10-3; ADR-078 item 3,(new v4)
+template_pred_purity_min,param,Template prediction: minimum purity,fraction,0.95,0.95,0.95,E5 (PROPOSED),70_X10 D3,Registered parameter; no worksheet arithmetic reads it,DI-X10-3; ADR-078 item 3,(new v4)
+template_pred_miss_max,param,Template prediction: maximum miss rate,fraction,0.05,0.05,0.05,E5 (PROPOSED),70_X10 D3,Registered parameter; no worksheet arithmetic reads it,DI-X10-3; ADR-078 item 3,(new v4)
+domain_429_hosts_min,param,Hosts of one registrable domain with a 429/503 in one window that halve the domain,hosts,3,3,3,E5 (PROPOSED),70_X10 D4,Registered parameter; no worksheet arithmetic reads it,DI-X10-4; ADR-078 item 4,(new v4)
+cdn_429_domains_min,param,Domains behind one CDN network with 429s before the CDN-scoped detector fires,domains,20,20,20,E5 (PROPOSED),70_X10 D4,Registered parameter; no worksheet arithmetic reads it,DI-X10-4; ADR-078 item 4,(new v4)
+cdn_429_baseline_mult,param,CDN-scoped 429 rate over its baseline that fires the detector,ratio,3,3,3,E5 (PROPOSED),70_X10 D4,Registered parameter; no worksheet arithmetic reads it,DI-X10-4; ADR-078 item 4,(new v4)
+cdn_raise_freeze_h,param,Rate-raise freeze after a CDN-scoped detection (renewable),h,1,1,1,E5 (PROPOSED),70_X10 D4,Registered parameter; no worksheet arithmetic reads it,DI-X10-4; ADR-078 item 4,(new v4)
+dense_node_iops,nodes,Storage-dense node random read IOPS (c4-highmem-8-lssd / z4m-highmem-48),IOPS,150000,3900000,3900000,E4,S-X6-19; S-X6-18,"z4m-highmem-48: 3,900,000 read IOPS (65_X6 F3); v0 one 375 GiB Titanium SSD: 150,000 as ssd_node_iops (retrieved 2026-11-30T18:47:03Z)",DI-X10-5; ADR-078 item 11,(new v4)
+removal_urls_per_month,removal,URLs removed per month (all bases),URLs/month,50,10000,1e+06,E5 (hypothetical),70_X10 D8 (24_E1 via 28_E5),Design 10^6 (DI-273); v0 and prior scaled by served_docs,DI-273; ADR-078 item 11,(new v4)
+purge_cycle_days,removal,Purge cycle period,days,3.5,3.5,3.5,E5 (PROPOSED),28_E5 D11; REQ-E5-21,Twice weekly,DI-272; ADR-078 item 11,(new v4)
+rm2_days,removal,RM2 bound: removal complete in every copy,days,30,30,30,E5,28_E5 D11,D_force = rm2 − pin horizon − GC delay − verify,DI-272; ADR-078 item 11,(new v4)
+purge_gc_delay_h,removal,GC delay before purged segments are deleted,h,48,48,48,E5,28_E5 D11,—,DI-272; ADR-078 item 11,(new v4)
+purge_verify_days,removal,Purge verification window,days,1,1,1,E5,28_E5 D11,—,DI-272; ADR-078 item 11,(new v4)
+purge_pack_rewrite_days,removal,"Pack rewrite time after a purge cycle starts, at most",days,3,3,3,E5,70_X10 D8 (28_E5 D11 table),Mean lag = cycle ÷ 2 + this; worst = cycle + this,DI-X10-6; ADR-078 item 11,(new v4)
+t2_base_segment_ram_gb,removal,RAM cap per T2 base segment (G5),GB,37,37,37,E5,70_X10 D8 (28_E5 §0),Sets docs per segment and so removals per segment,DI-X10-6; ADR-078 item 11,(new v4)
+t2_dead_growth_per_day,removal,T2 base segment dead-entry growth per day,fraction/day,0.0094,0.0094,0.0094,E5 (K2 measures),28_E5 D11,—,DI-276; ADR-078 item 11,(new v4)
+t2_dead_threshold,removal,Dead-entry share that triggers a natural T2 base compaction,fraction,0.15,0.15,0.15,E5,70_X10 D8 (28_E5 D11),—,DI-X10-6; ADR-078 item 11,(new v4)
+docs_fragment_dead_threshold,removal,Dead share that triggers a `docs` fragment compaction,fraction,0.3,0.3,0.3,E5,70_X10 D8 (28_E5 §0),—,DI-X10-6; ADR-078 item 11,(new v4)
+docs_fragment_churn_per_day,removal,`docs` fragment churn per day,fraction/day,0.018,0.018,0.018,E5,70_X10 D8 (28_E5 §0),—,DI-X10-6; ADR-078 item 11,(new v4)
+purge_obs_per_removed_url,removal,Observation records per removed URL (pack rewrites),records,10,10,10,E5,70_X10 D8 (24_E1 D10 ÷ 28_E5),Upper bound: one pack per record,DI-X10-6; ADR-078 item 11,(new v4)
+content_ttl_max_days,param,"Content TTL, maximum",days,28,28,28,E5,"70_X10 (28_E5 D9, D12)",Registered parameter; no worksheet arithmetic reads it,DI-274; ADR-078 item 11,(new v4)
+inactive_candidate_ttl_days,param,Inactive candidate TTL,days,7,7,7,E5,"70_X10 (28_E5 D9, D12)",Registered parameter; no worksheet arithmetic reads it,DI-274; ADR-078 item 11,(new v4)
+canary_purge_period_days,param,Canary purge period,days,7,7,7,E5,70_X10 (28_E5 D12),Registered parameter; no worksheet arithmetic reads it,DI-275; ADR-078 item 11,(new v4)
+bud_lite_fuse,budget,lite p50 path: rank fusion,ms,1,1,1,E5,70_X10 D13 (42_H3),—,DI-330; ADR-078 item 10,(new v4)
+bud_lite_content,budget,"lite p50 path: window content reads, cache-only and memoised",ms,8,8,8,E5 (PROPOSED),70_X10 D13,K2 measures at S0; soft cap lite_content_cap_ms,DI-X10-8; ADR-078 item 10,(new v4)
+lite_content_cap_ms,param,lite content stage soft cap (unread slots keep their fused rank),ms,15,15,15,E5 (PROPOSED),70_X10 D13,Registered parameter; no worksheet arithmetic reads it,DI-X10-8; ADR-078 item 10,(new v4)
+code_doc_share,code,Share of served docs with ≥ 1 code block (A-I5-1),fraction,0.02,0.02,0.02,E5 (hypothetical),49_I5 §1.1,Range 0.005–0.05; K1 measures,DI-394; ADR-078 item 11,(new v4)
+examples_per_code_doc,code,Example records per code-bearing doc (A-I5-2),examples,5,5,5,E5 (hypothetical),49_I5 §1.1,Range 2–10,DI-394; ADR-078 item 11,(new v4)
+qc09_share,code,QC-09 share of retrieval executions (A-I5-3),fraction,0.15,0.15,0.15,E5 (hypothetical),49_I5 §1.1,Range 0.05–0.30; the class mix is unknown (OQ-B4-1),DI-394; ADR-078 item 11,(new v4)
+packages_max,code,"Packages tracked, all ecosystems, upper bound (A-I5-4)",packages,1e+07,1e+07,1e+07,E5,49_I5 §1.1,Upper bound,DI-394; ADR-078 item 11,(new v4)
+releases_max,code,"Releases tracked, all ecosystems, upper bound (A-I5-4)",releases,1e+08,1e+08,1e+08,E5,49_I5 §1.1,Upper bound,DI-394; ADR-078 item 11,(new v4)
+releases_per_day,param,"New releases per day, all tracked ecosystems (A-I5-5; upper end of 10^4–10^5)",releases/day,100000,100000,100000,E5 (hypothetical),49_I5 §1.1,Registered parameter; no worksheet arithmetic reads it,DI-394; ADR-078 item 11,(new v4)
+code_facet_bytes,code,code_facets record bytes per code-bearing doc,bytes,64,64,64,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+code_example_bytes,code,code_examples record bytes,bytes,96,96,96,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+package_row_bytes,code,PackageCatalogue bytes per package,bytes,64,64,64,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+release_row_bytes,code,PackageCatalogue bytes per release,bytes,24,24,24,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+code_index_packages,code,Packages in the C2 demand-scoped example index,packages,100000,100000,100000,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+code_index_pages_per_package,code,Documentation pages per indexed package,pages,300,300,300,E5,49_I5 §1.2,—,DI-395; ADR-078 item 11,(new v4)
+code_example_index_overhead_bytes,code,Per-example overhead over the binary code in the example index,bytes,8,8,8,E5,49_I5 §1.2,136 B per example = code_bits ÷ 8 + 8,DI-395; ADR-078 item 11,(new v4)
+qc09_rerank_pairs,code,Pairs per QC-09 execution in the rejected heavy example rerank,pairs,20,20,20,E5,49_I5 §1.3,Rejected alternative (49_I5 D8),DI-394; ADR-078 item 11,(new v4)
+snapshot_qps,observation,Snapshot queries/s,queries/s,0,0,50,E5 (hypothetical),70_X10 D15 (24_E1 D8),Snapshot is C2 (Q-32); v0 builds none and the A6 prior scenario has no Snapshot surface; stays hypothetical until measured,DI-235; ADR-078 items 11-12,(new v4)
+snapshot_reads_per_query,observation,Payload reads per Snapshot query,reads,50,50,50,E5,70_X10 D15 (24_E1 D8),—,DI-235; ADR-078 item 11,(new v4)
+snapshot_read_bytes,observation,Bytes per Snapshot payload read,bytes,42000,42000,42000,E5,70_X10 D15 (24_E1 D8),24_E1 D8's retrieval fee ÷ rate ÷ reads,DI-235; ADR-078 item 11,(new v4)
+obj_cold_classb_usd_per_1k,price,Cold class read (Class B) price (GCS Coldline),USD/1k requests,0.01,0.01,0.01,E4,S-X6-08,"Coldline Class B $0.01 per 1,000, flat namespace (65_X6 F4; retrieved 2026-11-30T18:41:45Z)",DI-236 (re-mapped to GCP); ADR-075; ADR-078 item 11,(new v4)
+obj_cold_retrieval_usd_gib,price,Cold class retrieval charge (GCS Coldline),USD/GiB,0.02,0.02,0.02,E4,S-X6-08,Coldline retrieval $0.02/GiB (65_X6 F4; retrieved 2026-11-30T18:41:45Z),DI-236 (re-mapped to GCP); ADR-075; ADR-078 item 11,(new v4)
+obj_nearline_usd_gib_mo,price,Nearline class storage (alternative cold class),USD/GiB-month,0.01,0.01,0.01,E4,S-X6-08,$0.000013699 per GiB-hour = $0.010 per GiB-month; 30-day minimum (65_X6 F4; retrieved 2026-11-30T18:41:45Z),DI-236; ADR-075; ADR-078 item 12,(new v4)
+obj_nearline_classb_usd_per_1k,price,Nearline class read (Class B) price,USD/1k requests,0.001,0.001,0.001,E4,S-X6-08,"Nearline Class B $0.001 per 1,000 (65_X6 F4; retrieved 2026-11-30T18:41:45Z)",DI-236; ADR-075; ADR-078 item 12,(new v4)
+obj_nearline_retrieval_usd_gib,price,Nearline class retrieval charge,USD/GiB,0.01,0.01,0.01,E4,S-X6-08,Nearline retrieval $0.01/GiB (65_X6 F4; retrieved 2026-11-30T18:41:45Z),DI-236; ADR-075; ADR-078 item 12,(new v4)
+hd_balanced_usd_gib_mo,price,"Node-attached block storage, Hyperdisk Balanced, capacity",USD/GiB-month,0.08,0.08,0.08,E4,S-X6-07,"$0.080 per GiB-month plus IOPS and throughput above the free 3,000 IOPS / 140 MiB/s baseline, not read (65_X6 F3; retrieved 2026-11-30T18:47:03Z)",DI-X11-9; ADR-075; ADR-079 item 13,(new v4)
+ke_mvcc_window_h,ke,KE MVCC window,h,1,1,1,E5 (PROPOSED),71_X11 D10 (REQ-B3-18),—,DI-205; ADR-079 item 15,(new v4)
+ke_base_interval_h,ke,KE base interval,h,12,12,12,E5,71_X11 D10 (33_F5 §2.4: 6–24 h),Range 6–24 h,DI-205; ADR-079 item 15,(new v4)
+ke_base_retention_days,ke,KE base retention,days,7,7,7,E5,71_X11 D10 (REQ-B3-18),—,DI-205; ADR-079 item 15,(new v4)
+ke_delta_per_claim_version,ke,KE delta-log versions per claim-lifecycle mutation,ratio,2.5,2.5,2.5,E5,71_X11 D10 (33_F5 N9: 5×10^4 per 2.0×10^4),Scales 33_F5 N9 to ke_claim_versions_per_s (29_F1 D4 basis),DI-205; ADR-079 item 15,(new v4)
+ke_delta_version_bytes,ke,Bytes per KE delta version (fine-grained),bytes,32,32,32,E5,71_X11 D10 (33_F5 §2.4),—,DI-205; ADR-079 item 15,(new v4)
+ke_stall_tolerance_h,ke,In-scope stall tolerance beyond the MVCC window (K_floor clip),h,6,6,6,E5 (PROPOSED),"71_X11 D1, D2",Sizes ke_delta_budget_bytes,DI-X11-1; ADR-079 item 11,(new v4)
+ke_act_wait_s,param,KE activation gate wait (2 × L6 p99 = Δ = bud_l1_reserve),s,60,60,60,E5 (PROPOSED),71_X11 D1,Registered parameter; no worksheet arithmetic reads it,DI-X11-2; ADR-079 item 1,(new v4)
+ke_oracle_rating_ts_s,ke,Commit-oracle rating,timestamps/s,200000,200000,200000,E5 (on E4),71_X11 D9 (14_B3 N6),10× under Percolator's single-machine figure; REQ-F2-18's denominator,DI-205; ADR-079 item 14,(new v4)
+ke_buckets_per_node,ke,KE entity buckets bin-packed per node (§VII.5.5),buckets,300,300,300,E5,71_X11 D9,—,DI-X11-3; ADR-079 item 14,(new v4)
+ke_f2_source_buckets,ke,F2 source buckets that group-commit assertion sets,buckets,16,2000,2000,E5,71_X11 D9 (30_F2 D6),v0 a reference-build count (hypothetical),DI-205; ADR-079 item 14,(new v4)
+ke_group_commit_hz,ke,Group commits per bucket per second (≤ 100 ms window),commits/s,10,10,10,E5,71_X11 D9,Lengthening the window to 200 ms halves oracle demand (the first switch),DI-205; ADR-079 item 14,(new v4)
+ke_f2_ts_per_commit,ke,Oracle timestamps per F2 group commit (blind write),timestamps,1,1,1,E5,71_X11 D9,—,DI-205; ADR-079 item 14,(new v4)
+ke_f3_attach_tx_s,ke,F3 attach transactions/s (group-committed per mention bucket),tx/s,1,1000,1000,E5,71_X11 D9 (31_F3),v0 a reference-build rate (hypothetical),DI-205; ADR-079 item 14,(new v4)
+ke_ts_per_structural,ke,Oracle timestamps per ER structural decision (2PC),timestamps,2,2,2,E5,71_X11 D9 (31_F3),—,DI-205; ADR-079 item 14,(new v4)
+ke_f4_ts_per_commit,ke,Oracle timestamps per F4 write-if-changed group commit (OCC),timestamps,2,2,2,E5,71_X11 D9 (32_F4),—,DI-205; ADR-079 item 14,(new v4)
+er_merges_per_day,ke,ER merges per day,merges/day,1,20000,200000,E5 (hypothetical),71_X11 D10,Placeholder until REQ-F3-35 measures; v0 and prior scaled by entities,DI-X11-4; ADR-079 item 15,(new v4)
+er_splits_per_day,ke,ER splits per day,splits/day,0.1,2000.0,20000,E5 (hypothetical),71_X11 D10,As merges,DI-X11-4; ADR-079 item 15,(new v4)
+er_unmerges_per_day,ke,ER unmerges per day (≈ 1% of merges),unmerges/day,0.01,200,2000.0,E5 (hypothetical),71_X11 D10,As merges,DI-X11-4; ADR-079 item 15,(new v4)
+er_stmt_versions_per_structural,ke,Statement versions rebuilt per ER structural decision,versions,200,200,200,E5,71_X11 D10 (31_F3),—,DI-X11-4; ADR-079 item 15,(new v4)
+ke_plan_mix_kp1,ke,Non-Resolve KE plan mix: KP-1 point,fraction,0.5,0.5,0.5,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_plan_mix_kp2,ke,Non-Resolve KE plan mix: KP-2 predicate set,fraction,0.2,0.2,0.2,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_plan_mix_kp3,ke,Non-Resolve KE plan mix: KP-3 predicates + Similar,fraction,0.15,0.15,0.15,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_plan_mix_kp4,ke,Non-Resolve KE plan mix: KP-4 multi-hop,fraction,0.05,0.05,0.05,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_plan_mix_kp5,ke,Non-Resolve KE plan mix: KP-5 enumeration page,fraction,0.05,0.05,0.05,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_plan_mix_kp6,ke,Non-Resolve KE plan mix: KP-6 aggregate,fraction,0.05,0.05,0.05,E5 (hypothetical),71_X11 D10,A v0 measurement replaces it,DI-X11-5; ADR-079 item 15,(new v4)
+ke_rpcs_kp1,ke,Partition RPCs per plan on the critical path: KP-1,RPCs,1,1,1,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_kp2,ke,Partition RPCs per plan on the critical path: KP-2,RPCs,9,9,9,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_kp3,ke,Partition RPCs per plan on the critical path: KP-3,RPCs,12,12,12,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_kp4,ke,Partition RPCs per plan on the critical path: KP-4,RPCs,20,20,20,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_kp5,ke,Partition RPCs per plan on the critical path: KP-5,RPCs,8,8,8,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_kp6,ke,Partition RPCs per plan on the critical path: KP-6 (≤ 9 nodes),RPCs,9,9,9,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_rpcs_resolve,ke,Partition RPCs per plan on the critical path: Resolve (alias + partition),RPCs,2,2,2,E5,71_X11 D5,Rounds incl. measurement × ≤ 4 servers per type scan (REQ-F5-20),"DI-X11-5; ADR-079 items 7, 15",(new v4)
+ke_hedge_frac,ke,KE partition-RPC hedge budget per region,fraction,0.05,0.05,0.05,E5,71_X11 D5 (REQ-H2-07 basis),Off under overload and for base-pinned reads,DI-321; ADR-079 item 8,(new v4)
+ke_plan_cpu_ms,ke,KE planning CPU per query,ms,1,1,1,E5,"71_X11 D10 (33_F5 D7, N14)",—,DI-X11-6; ADR-079 item 15,(new v4)
+ke_validate_cpu_ms,ke,KE plan validation CPU per query,ms,0.4,0.4,0.4,E5,71_X11 D10 (33_F5 N14),—,DI-X11-6; ADR-079 item 15,(new v4)
+ke_shadow_fraction,ke,Share of KE plans shadow-executed (REQ-F5-28),fraction,0.001,0.001,0.001,E5 (PROPOSED),71_X11 D10 (33_F5 §2.4),—,DI-X11-8; ADR-079 item 15,(new v4)
+ke_sample_budget_auto,param,"KE sampling budget per plan, auto (index lookups; REQ-F5-12)",lookups,1000.0,1000.0,1000.0,E5 (PROPOSED),71_X11 D10 (33_F5 §2.4),Registered parameter; no worksheet arithmetic reads it,DI-X11-8; ADR-079 item 15,(new v4)
+ke_sample_budget_deep,param,"KE sampling budget per plan, deep (index lookups; REQ-F5-12)",lookups,10000,10000,10000,E5 (PROPOSED),71_X11 D10 (33_F5 §2.4),Registered parameter; no worksheet arithmetic reads it,DI-X11-8; ADR-079 item 15,(new v4)
+ke_cursor_frozen_max,param,Ranked-cursor frozen list length (ids),ids,10000,10000,10000,E5,71_X11 D3 (33_F5 §2.4),Registered parameter; no worksheet arithmetic reads it,DI-130; ADR-079 item 5,(new v4)
+extract_core_share,ke,Extraction cap share for core types (fresh content; never lent),fraction,0.4,0.4,0.4,E5,71_X11 D6 (30_F2 D2),—,DI-X11-10; ADR-025 item 1; ADR-079 item 9,(new v4)
+extract_longtail_share,ke,Extraction cap share for demand-driven and long-tail work (lent for a catch-up drain),fraction,0.45,0.45,0.45,E5,71_X11 D6 (30_F2 D2),—,DI-X11-10; ADR-025 item 1; ADR-079 item 9,(new v4)
+extract_backfill_reserve,ke,Extraction cap share reserved for backfill and repair,fraction,0.15,0.15,0.15,E5,71_X11 D6 (30_F2 D2; ADR-025 item 1),core + long tail + reserve = 1,DI-X11-10; ADR-025 item 1; ADR-079 items 9-10,(new v4)
+ke_reextract_drain_max_days,ke,Longest drain on the reserve an extractor change may take without a campaign,days,30,30,30,E5,71_X11 D6,—,DI-X11-10; ADR-079 item 10,(new v4)
+ke_cursors_per_job_max,ke,"KE cursors per job, cap",cursors,4,4,4,E5,70_X10 D9 (33_F5 N17),Enforced,DI-X10-7; ADR-078 item 9,(new v4)
+agent_active_runs_default,jobs,"Agent active runs per team, default plan (§I.3.4)",runs,50,50,50,E2/E5,70_X10 D9; Part I §I.3.4,Job concurrency of cursor-opening job kinds,DI-X10-7; ADR-078 item 9,(new v4)
+ke_cursor_jobs_design,ke,Concurrent cursor-holding jobs at the design point,jobs,10,10000,10000,E5,70_X10 D9 (33_F5 N17),v0 a reference-build count (hypothetical),DI-X10-7; ADR-078 item 9,(new v4)
+corpora_active,tenant_corpus,Tenant-private corpora (DI-X9-1),corpora,2,1000,1000,E5 (hypothetical),69_X9 §1.3,Scenario column until a market or K1 signal exists,DI-X9-1; ADR-077,(new v4)
+corpus_share_small,tenant_corpus,Corpus size class share: small (DI-X9-2),fraction,0.6,0.6,0.6,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_share_median,tenant_corpus,Corpus size class share: median (DI-X9-2),fraction,0.35,0.35,0.35,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_share_large,tenant_corpus,Corpus size class share: large (DI-X9-2),fraction,0.05,0.05,0.05,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_docs_small,tenant_corpus,Mean docs per small corpus,docs,30000,30000,30000,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_docs_median,tenant_corpus,Mean docs per median corpus,docs,1e+06,1e+06,1e+06,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_docs_large,tenant_corpus,Mean docs per large corpus,docs,3e+07,3e+07,3e+07,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_docs_max,tenant_corpus,Largest corpus,docs,1e+08,1e+08,1e+08,E5 (hypothetical),69_X9 §1.3,—,DI-X9-2; ADR-077,(new v4)
+corpus_change_fraction_day,tenant_corpus,Corpus docs changed per day (DI-X9-4),fraction/day,0.02,0.02,0.02,E5 (hypothetical),69_X9 §1.3,—,DI-X9-4; ADR-077,(new v4)
+corpus_payload_bytes_per_doc,tenant_corpus,Raw payload bytes per corpus doc (DI-X9-6),bytes,50000,50000,50000,E5 (hypothetical),69_X9 §1.3,Plus content_bytes_per_doc for the content record,DI-X9-6; ADR-077,(new v4)
+corpus_profile_threshold_docs,tenant_corpus,Corpus size at which the T1 (nvme) layout replaces T0 (ram) (DI-X9-7),docs,1e+07,1e+07,1e+07,E5,69_X9 §1.3; REQ-X9-03,—,DI-X9-7; ADR-077,(new v4)
+corpus_replicas_per_region,tenant_corpus,Corpus replicas per region (DI-X9-8),replicas,1,2,2,E5,69_X9 §1.3; REQ-X9-03,"Availability, not load, sets replicas; v0 one",DI-X9-8; ADR-077,(new v4)
+corpus_query_share,tenant_corpus,Share of external requests that include corpora (DI-X9-9),fraction,0.05,0.05,0.05,E5 (hypothetical),69_X9 §1.3,—,DI-X9-9; ADR-077,(new v4)
+corpus_shards_per_query,tenant_corpus,Corpus shard RPCs per corpus-including request (DI-X9-10),RPCs,1.1,1.1,1.1,E5,69_X9 §1.3,—,DI-X9-10; ADR-077,(new v4)
+corpus_ingest_cap_docs_s_team,tenant_corpus,Corpus ingest cap per team (DI-X9-11),docs/s,2000,2000,2000,E5 (PROPOSED),69_X9 §1.3,—,DI-X9-11; ADR-077,(new v4)
+corpus_ke_optin_share,tenant_corpus,Share of corpus docs opted into tenant-scope KE extraction (DI-X9-12),fraction,0.2,0.2,0.2,E5 (hypothetical),69_X9 Design inputs,—,DI-X9-12; ADR-077,(new v4)
+corpus_min_alloc_gib,tenant_corpus,Pool floor per corpus replica (DI-X9-13),GiB,1,1,1,E5,69_X9 §1.3; REQ-X9-03,—,DI-X9-13; ADR-077,(new v4)
+corpus_dedicated_threshold_gib,param,Per-copy size above which a corpus gets dedicated nodes (DI-X9-14),GiB,256,256,256,E5,69_X9 D2; REQ-X9-03,Registered parameter; no worksheet arithmetic reads it,DI-X9-14; ADR-077,(new v4)
+corpus_shard_target_gib,tenant_corpus,Corpus shard target size (DI-X9-15),GiB,64,64,64,E5 (PROPOSED),69_X9 §1.5,—,DI-X9-15; ADR-077,(new v4)
+corpus_backup_retention_days,param,Corpus backup retention (DI-X9-16; the RM2 bound),days,30,30,30,E5 (PROPOSED),69_X9 §1.5; REQ-X9-11,Registered parameter; no worksheet arithmetic reads it,DI-X9-16; ADR-077,(new v4)
+corpus_delete_fraction_day,tenant_corpus,Corpus docs deleted per day (DI-X9-17),fraction/day,0.005,0.005,0.005,E5 (hypothetical),69_X9 Design inputs,—,DI-X9-17; ADR-077,(new v4)
+slo_lt1_p50_s,slo,"Corpus intake to searchable, p50 (LT1)",s,10,10,10,E5 (PROPOSED),69_X9 Design inputs,Home region,DI-X9 targets; ADR-077,(new v4)
+slo_lt1_p99_s,slo,"Corpus intake to searchable, p99 (LT1, home region)",s,60,60,60,E5 (PROPOSED),69_X9 Design inputs,—,DI-X9 targets; ADR-077,(new v4)
+slo_lt1_p99_second_s,slo,"Corpus intake to searchable, p99 (LT1, second region)",s,120,120,120,E5 (PROPOSED),69_X9 Design inputs,—,DI-X9 targets; ADR-077,(new v4)
+slo_lt2_p99_s,slo,"Corpus delete to invisible, p99 (LT2)",s,30,30,30,E5 (PROPOSED),69_X9 Design inputs,Fail closed at d_max_corpus_s,DI-X9 targets; ADR-077,(new v4)
+slo_lt3_h,slo,Corpus purge bound (LT3),h,24,24,24,E5 (PROPOSED),69_X9 Design inputs,—,DI-X9 targets; ADR-077,(new v4)
+corpus_added_p99_ms,slo,Added p99 latency for a request that includes corpora,ms,50,50,50,E5 (PROPOSED),69_X9 Design inputs,—,DI-X9 targets; ADR-077,(new v4)
+d_max_corpus_s,param,Corpus replica watermark age at which it stops serving the corpus,s,300,300,300,E5 (PROPOSED),69_X9 D7; REQ-X9-12,Registered parameter; no worksheet arithmetic reads it,DI-X9 targets; ADR-077,(new v4)
+cmek_recheck_s,param,Customer-managed key state re-check period,s,300,300,300,E5 (PROPOSED),69_X9 Design inputs,Registered parameter; no worksheet arithmetic reads it,DI-X9 targets; ADR-077,(new v4)

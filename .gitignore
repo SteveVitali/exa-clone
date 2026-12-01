@@ -1,0 +1,23 @@
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.venv/
+node_modules/
+__pycache__/
+# agent scratch and regenerable logs
+.agents/scratch/
+docs/build/logs/*
+!docs/build/logs/.gitignore
+# secrets: never commit (Q-12)
+.exa-api-key
+*.key
+.env
+.env.*
+# more OS and editor cruft
+Thumbs.db
+desktop.ini
+._*
+*.swo
+*~
+*.pyc

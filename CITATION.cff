@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use or discuss this work, please cite it as below."
+title: "exa-clone: a design specification for an Exa-class search engine for AI agents"
+authors:
+  - family-names: Vitali
+    given-names: Steve
+repository-code: "https://github.com/SteveVitali/exa-clone"
+license: CC-BY-4.0
+date-released: 2026-12-01
+version: "1.0.0"
+keywords:
+  - web search
+  - information retrieval
+  - search engine architecture
+  - knowledge graph
+  - AI agents
+  - system design
+  - specification
+preferred-citation:
+  type: report
+  title: "exa-clone: a design specification for an Exa-class search engine for AI agents"
+  authors:
+    - family-names: Vitali
+      given-names: Steve
+  year: 2026
+  month: 12
+  url: "https://github.com/SteveVitali/exa-clone"

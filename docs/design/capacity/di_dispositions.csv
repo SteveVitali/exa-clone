@@ -1,0 +1,204 @@
+item,status,disposed_by,worksheet_ids,note
+DI-166,superseded,Q-38 (G1 B6); ADR-054 §3,mix_*,The B6 mix stands until K1 measures one (v3 trigger); 09_A8's default workload shapes are not a second mix
+DI-167,unapplied,—,—,Polling cadence; no ADR disposes it; job-status read capacity not modelled
+DI-172,not a worksheet row,—,—,not a worksheet row; omitted from the public edition
+DI-205,applied (part),"ADR-079 items 11, 14, 15 (71_X11 D2, D9, D10)",ke_mvcc_window_h; ke_base_interval_h; ke_base_retention_days; ke_bases_retained; ke_base_bytes_retained; cost_ke_bases; ke_delta_*; ke_oracle_*,"v4: retained bases (worst case), the delta budget and the commit oracle applied; Δ stays the release_delta_s parameter; the deny-set size is not re-derived"
+DI-206,unapplied,—,refresh_days_tN (wording only),C2 scheduling rows not disposed; only CF-055's envelope wording is applied (acquisition-storage §3 row 2)
+DI-207,applied (part),"acquisition-storage §3 rows 4, 6, 7; ADR-007 D4",attempts_per_success; fetch_nodes_provisioned; outcome_rows_nopayload_per_day,"1.30 (CF-207), N+1 fleet (Y3-X5), outcome rows (CF-058) applied; dns_qps_peak_worst, nat_cost_avoided_usd_month, pdf_mean_bytes unapplied"
+DI-208,applied (part),"ADR-004 D3, D6; ADR-007 D4",render_service_s; render_service_s_provision; render_ctx_mem_gib; subresource_*; rendered_dom_bytes,"Planning 3.5 s, provisioning 6 s, 0.6 GiB, subresources and DOM bytes applied; render_extra_bytes (median 1.4 MB measured) not disposed, stays 800 KB"
+DI-209,applied (part),ADR-005 D3,subpages_per_req_effective (param),Only the effective subpage cap is disposed; subpage_live_per_s and the recent-live tier need undisposed rows
+DI-214,applied,"ADR-019 §3, §4",d1_pdf_vlm_gpu_s_per_doc; write_c2_extra_provisioned,PDF VLM line at C2 (OQ-103 default)
+DI-217,applied (part),ADR-019 §3; ADR-012 §4; ADR-071 §2,d1_template_gpu_s_per_doc_a100; d1_pdf_vlm_gpu_s_per_doc; ir_overhead_ratio,GPU lines at ADR-019's means; per-page derivation rows folded into them; A100 → H100 normalisation not applied (no read factor)
+DI-225,applied (part),ADR-012 §4; ADR-019 §3,d2_cpu_ms; doc_meta_bytes; d2_fmt_gpu_s_per_doc,"alias_dict_hot_size, alias_bytes, d2_filter_ram_bytes unapplied"
+DI-227,applied,ADR-012 §5; ADR-068 §8,simhash_tables; near_dup_state_bytes,20-table Simhash index
+DI-234,applied (part),ADR-012 §4-5; ADR-010 §2; ADR-019 §3,simhash_tables; minhash_sketch_bytes; proj_hash_index_bytes; dup_state_replicas; bud_l1_select; select_cpu_ms; d3_select_gpu_s_per_doc,"secondary_share, tier_move_frac_day, host-group rows unapplied"
+DI-235,applied,ADR-078 items 11-12 (70_X10 D15),snapshot_qps; snapshot_reads_per_query; snapshot_read_bytes; snapshot_cold_*; cost_snapshot_cold_reads; snapshot_nearline_reads_usd_month; cost_history,"v4: Coldline read fees ≈ $59.0k/month at the hypothetical 50 QPS, inside cost_history (REQ-E1-14); crossover ≈ 275 QPS replaces ADR-007's ≈ 320"
+DI-236,applied,ADR-078 item 11; ADR-075 (price book v2 rows; 65_X6 F4),obj_cold_classb_usd_per_1k; obj_cold_retrieval_usd_gib; obj_nearline_usd_gib_mo; obj_nearline_classb_usd_per_1k; obj_nearline_retrieval_usd_gib,v4: re-mapped from GIR (AWS) to Coldline and Nearline (GCP); no new price read
+DI-237,applied,ADR-007 D2 (24_E1 D8),history_cold_bytes; s3_cold_usd_gb_mo,Instant-retrieval archive class by lifecycle after 30 days; price unchanged at $0.004/GB-month
+DI-238,unapplied,—,—,Provenance stubs (80 B × 400 days) not disposed
+DI-239,unapplied,—,—,"candidate_content_days, docs_row_bytes, docs_pk_index_bytes not disposed"
+DI-240,unapplied,—,"obs_shard_commits_per_s (param, ADR-010)",Compaction and table-shard rows not disposed; ADR-010's ≈ 64 shard-commits/s registered
+DI-241,unapplied,—,—,purge_records_per_month not disposed
+DI-242,unapplied,—,—,"KV additions (PK index ≈ 8.4 TB, dedup keys ≈ 2.2 TB, head chains ≈ 2 TB per copy) are outside ADR-007 D5's content list; risk ≈ +12.6 TB/copy"
+DI-243,applied,ADR-009 §6,stage_parse_per_s; proc_vcpu,"payload_rows_per_day ÷ 86,400"
+DI-244,applied (amended),ADR-009 §6 with ADR-025 §1 (combination rule X5-CR1),claim_projection_change_fraction; ke_eligible_per_day; ke_docs_per_day,ADR-025's capped formula over ADR-009's eligible population; the cap binds across 0.25-0.70
+DI-245,unapplied,—,—,Derived-column and binding bytes not disposed
+DI-246,unapplied,—,—,"Commit Hz, seal target, attempts, audit rate not disposed"
+DI-247,applied,ADR-017 §1,dual_write_gpus_mean; dual_write_gpu_h,Dual-write at the streaming embedding rate
+DI-248,applied (amended),ADR-019 §2,query_tokens; read_gpus_*,Per-sub-pool rounding and 52-token queries applied; the 279 total superseded by the sub-pool restatement
+DI-249,applied (amended),ADR-019 §3,write_gpus_provisioned,Applied as a formula per line; v2 value differs from ≈ 540 because ADR-025's focus windows apply in the same regeneration
+DI-251,applied,ADR-025 §5,ke_prompt_prefix_tokens; ke_prefix_cache_hit,ADR-025 adopts the cached prefix; the 0.95 hit rate is DI-251's
+DI-252,applied,ADR-017 §2,backfill_fleet_block; migration_block_h,"2,048 GPUs × 96 h; fleet A kept as lens"
+DI-258,applied (amended),ADR-010 §3,bud_l1_activate; bud_l1_reserve,Reserve 60 s (was 70)
+DI-259,unapplied,—,—,proc_headroom = 1.3 not disposed; proc_nodes already uses fetch_peak_factor = 1.3 (no-op)
+DI-260,applied,ADR-031 §2 (ke-boundary §5),fc1_upserts_per_s; fc1_reobserve_per_s; fc1_* (param),"Upserts ≤ 70,602/s, re-observe ≤ 17,847/s consumed by F2"
+DI-261,unapplied,—,—,"feed_poll_s, pressure_publish_s not disposed"
+DI-262,registered (parameter),ADR-010 §3; ADR-011,hold_window_s,H = 90 s
+DI-263,unapplied,—,—,"sideline_age_s, cursor_root_cap_h not disposed (ADR-011 leaves cursor-root GC to price)"
+DI-264,applied,ADR-010 §3; ADR-011,slo_l1_fresh_p50_s; slo_l1_fresh_p99_s; fresh_stage_cap (param),"L1i[fresh] p50 ≤ 120 s, p99 ≤ 300 s"
+DI-265,unapplied,—,—,repl_lag_p99_s not disposed
+DI-266,applied (amended),"ADR-017 §3, §6",migration_verify_h; migration_bake_h,verifying 12 → 48 h; bake 72 h on T0 + T1 kept
+DI-267,unapplied,—,—,migration_parity_delta not disposed
+DI-268,applied,ADR-017 §1,embed_share_t0t1,"Derived from per-tier embedding tokens (T0 0.444, T1 0.142)"
+DI-269,superseded,ADR-017; ADR-055 §3; ADR-071 §3-4,migration_lifecycle_usd,$1.55M at list replaced by the lifecycle on ADR-017's schedule at price book v1
+DI-270,applied,ADR-017 §2,entity_embed_tokens; ke_entity_embed_gpu_h,Inside the block's usable hours
+DI-271,registered (parameter),ADR-015; ADR-017 §6,pin_retention_days; retired_gen_retention_days,7 days; 30 days
+DI-272,applied,ADR-078 item 11 (70_X10 D8),purge_cycle_days; rm2_days; purge_gc_delay_h; purge_verify_days; purge_force_deadline_days,"v4: D_force is derived (20 days), replacing the literal; the pin horizon reads pin_retention_days"
+DI-273,applied,ADR-078 item 11 (70_X10 D8),removal_urls_per_month; removal_urls_per_*; removals_per_t2_segment_week,"v4: 10^6 URLs/month, hypothetical"
+DI-274,registered (parameter),ADR-078 item 11 (70_X10 D8),content_ttl_max_days; inactive_candidate_ttl_days (param),v4: no worksheet arithmetic reads them
+DI-275,registered (parameter),ADR-078 item 11 (70_X10 D8),canary_purge_period_days (param),v4: no worksheet arithmetic reads it
+DI-276,applied,ADR-078 item 11 (70_X10 D8),t2_dead_growth_per_day; t2_natural_compaction_days; purge_*,v4: K2 measures the growth rate
+DI-278,not a worksheet row,"ADR-025 §2, §4",—,Coverage targets and lane L8 recorded by ADR-025 and ADR-059; no worksheet arithmetic
+DI-310,applied (part),ADR-025 §5; ADR-063 §1,f6_label_hours_per_day; ke_eval_compute_usd_month,Aggregate compute and label hours applied; the 13 f6_* rows themselves not imported
+DI-317,applied (amended),ADR-018 §1,query_tokens,Instruction tokens stay in query_tokens; the dual-encode factor is retired
+DI-319,applied,ADR-033,result_cache_ttl_s,"3,600 → 600 s cap"
+DI-320,applied,ADR-033,result_cache_hit,0.10 → 0.05
+DI-321,applied (part),ADR-037 §2; ADR-079 item 8,ke_hedge_frac; ke_partition_rpcs_peak_hedged,"v4: the KE hedge budget (≤ 5%) applied; the serving tier's hedge_extra_frac, caps, trace and execution-unit rows stay unapplied"
+DI-330,applied,ADR-078 item 10 (70_X10 D13),bud_lite_fuse,v4: 1 ms; with bud_lite_content 8 ms the lite slack is 3 ms
+DI-331,unapplied,—,—,fuse_cpu_ms sits inside gateway_cpu_ms (no-op)
+DI-332,applied (part),ADR-036 §7,fuse_window_factor; light_pairs_per_s; content_reads_per_s,"rrf_k, reserved_* unapplied; num_results_mix has no disposed value"
+DI-333,unapplied,—,—,cand_items_per_exec not disposed
+DI-334,applied,ADR-038 item 7; ADR-071 §5,meta_view_bytes_per_doc; meta_view_ram_tN,NVMe-resident on T2 until the obs_id lever (OQ-339); RAM on T0/T1
+DI-337,applied,ADR-036 §6,deep_rounds_lite; deep_rounds; deep_pool_heavy; heavy_pairs_per_s,Pool-then-rerank
+DI-338,unapplied,—,—,"objective_token_cap, heavy_prefix_shared not disposed"
+DI-339,applied,ADR-036 §7; ADR-019 §2,light_ml_share; light_ml_layers; read_busy_l,Multilingual light model on 30% of pairs
+DI-340,applied,ADR-038 item 7; ADR-071 §5,rank_feature_bytes_per_doc; rank_feature_ram_tN,NVMe on T1/T2; RAM on T0 (RAM-only tier)
+DI-341,registered (parameter),ADR-036 §4,rerank_quantum,1/64 logit; blend bounds unapplied
+DI-342,unapplied,—,—,llm_select_tokens sits inside deep_lite_tokens / deep_tokens (no-op)
+DI-344,applied (part),ADR-019 §2 (basis of DI-347),highlight_tokens_per_s,"Pair positions, not doc tokens, plus Contents highlights"
+DI-345,applied (part),ADR-019 §2 (basis of DI-347),hl_windows_per_doc; contents_highlight_frac,"summary_frac_search (≈ +720k LLM tok/s), caps and summary_input_tokens unapplied"
+DI-346,applied,ADR-036 §1; ADR-019 §2,hl_windows_per_doc,passage_tokens and passages_per_doc retired
+DI-355,applied,ADR-045 §7,answer_alias_mix_*,Required by DI-356/357
+DI-356,applied,ADR-045 §7,answer_tokens_*; answer_tokens_mean,"Mean ≈ 7,689"
+DI-357,applied,ADR-045 §7,answer_exec_*; answer_exec_per_req; exec_answer,Mean 1.9 executions
+DI-358,unapplied,—,—,"answer_out_tokens_p50, decode and TTFT rows not disposed"
+DI-359,applied,"ADR-019 §2 (V basis, 46_I1 §1.3)",synth_repair_rate,Counts toward verifier calls
+DI-360,applied,ADR-019 §2; ADR-066 §2,verify_nli_*; read_busy_v; read_gpus_v_*,Renamed per CF-149; region split by the E3 D4 rule
+DI-361,unapplied,—,—,"judge_tokens_per_answer (8,000 on pro and research, ≈ +192k tok/s) not disposed"
+DI-368,applied (part),ADR-045 §7; ADR-055 §4,agent_effort_mix_* (param); agent_searches_per_run_i2,Price placeholders retired by ADR-055; ultra rows unapplied
+DI-378,applied,ADR-054 §4,websets_candidates_per_s_each,Lane basis
+DI-379,applied,ADR-054 §4,verify_stage0_pass,PROPOSED 0.6; target 0.3 is a sensitivity row
+DI-380,applied,ADR-054 §4,verify_screen_tokens; verify_full_pass; verify_full_tokens; verify_escalate_*,PROPOSED cascade; target values in descriptions
+DI-381,superseded,ADR-055 §4; ADR-066 §2,llm_m_* (escalations); sh_in/out_usd_mtok,verify_small/large_usd_per_mtok retired; priced from the price book
+DI-382,unapplied,—,—,"websets_accept_rate, resolve_fraction_web, import_rows_per_s not disposed"
+DI-383,unapplied,—,—,Verdict and item record bytes not disposed
+DI-384,applied (part),ADR-045 §7,monitor_nonempty_fraction,monitor_delivered_per_run unapplied
+DI-385,applied (part),ADR-045 §7; ADR-054 §4; ADR-066 §2,agent_llm_calls_per_run; monitor_llm_calls_per_nonempty_run; screen_small_params; screen_small_mfu; llm_sync_share,llm_quota_interactive_floor becomes a derived output; job-store and webhook rows unapplied
+DI-394,applied,ADR-078 item 11 (70_X10 D14),code_doc_share; examples_per_code_doc; qc09_share; packages_max; releases_max; releases_per_day (param); qc09_exec_*; qc09_heavy_rerank_* (rejected alternative),v4: A-I5-1…5 applied as written (hypothetical)
+DI-402,applied (part),ADR-041 §6,api_keys_total (param),teams_active and metering rows unapplied
+DI-407,applied,ADR-014 §6,lex_ssd_reads_per_shard_query; ssd_iops_util_t2,64 → 250
+DI-408,applied,ADR-014 §4,lex_ram_meta_t2; t2_node_ram_gib,+2.6 B/doc on T2
+DI-409,unapplied,—,—,unique_terms_per_doc 450 → 475/460 not disposed
+DI-410,unapplied,—,—,bytes_per_posting stays 2.0 until REQ-G1-03
+DI-411,unapplied,—,—,"lexical_col_bytes, lex_analyze_us not disposed"
+DI-412,applied,ADR-015 §1,lex_gate_reinsert_share; stage_index_upserts_per_s,s = 0.45 (band 0.30-0.60)
+DI-420,applied (part),ADR-019 §2; ADR-017 §1,query_tokens; dual_write_*,fp16 truth column (217 TB) and T0 passage headers (+2.4% embed tokens) unapplied
+DI-427,applied (part),"ADR-014 §4, §5",cpu_ms_shard_lex_tN; cpu_ms_shard_vec_tN,"Bandwidth budget, per-tier ANN parameters and re-cluster lines unapplied"
+DI-436,applied (part),ADR-014 §4,t2_filter_cache_gb_per_node,Other G4 rows unapplied
+DI-446,applied (part),ADR-011; ADR-015; ADR-034,"seg_write_amp; h_min_*; t0_update_vector_cap_s, release_delta_s, pin_retention_days (param)",Builder and bandwidth rows unapplied
+DI-447,applied (part),ADR-015 §1,seg_bytes_per_*; seg_new_bytes_per_day; seg_written_bytes_per_day; repl_bytes_per_day,Segment store and manifest rows unapplied
+DI-448,applied,ADR-015 §1,repl_bytes_per_day,repl_amplification retired; explicit segment transport
+DI-458,applied (part),ADR-006; ADR-004 D1,robots_fetch_per_day; host_render_view_bound (param),Other politeness rows unapplied
+DI-463,not a worksheet row,52_K1 D14,—,The v0 measurement campaign; its outputs trigger v3 (ADR-054 §3)
+DI-464,applied,ADR-054 §6; ADR-063 §1,k1_*,k1_label_s unapplied
+DI-465,applied (part),ADR-056 §2; ADR-054 §6,slo_avail_*; telemetry_share_max; removal_quorum_voters (param),"Log, audit and timing rows unapplied"
+DI-466,applied (part),ADR-063 §1; removal-compliance item 11,"removal_requests_reviewed_month; review_min_per_request; deny_epoch_s, rm0_business_days (param)",Other K3 rows unapplied
+DI-467,applied,ADR-055 §1; ADR-057,*_r1_mult; *_r3_mult; *_spot_mult; gpu_block_usd_h,Price book v1
+DI-468,applied,ADR-057 §1,commit_*,D2 portfolio
+DI-469,applied,"ADR-055 §1, §4",llm_*_usd_mtok; llm_batch_mult; screen_small_*; sh_*,Residency multiplier not applied (K4's v1 total reproduces without it)
+DI-470,applied,ADR-055,llm_out_share_*; llm_cache_share_*; llm_f_share_agent,D3 routing
+DI-471,applied (part),ADR-055,list_*_per_1k,Registered as list_price rows; read by the CT-375 ceilings
+DI-472,applied,ADR-055 §6,rho_mean; rho_cap; ceiling_*,CT-375 ceilings derived from list price
+DI-473,applied (part),ADR-054 §8; ADR-055,cost_per_1k_*; unit_req_*_llm,LLM layer and per-request totals applied; serving-variable and corpus layers stay K4 §5.3 figures (v3)
+DI-474,superseded,ADR-054 §1,—,K4's §1.4 reconciliation is absorbed by v2's own computation
+DI-475,applied,ADR-054 §1 (K4 lever table),sensitivity rows,"gpu_usd_h, llm_m_share_deep, llm_cache_share_deep, llm_f_share_agent"
+DI-481,applied,ADR-026 §11,entity_pages; entity_page_render_rate; entity_render_vcpu,Counted inside served_docs
+DI-482,applied,ADR-016 §2,t0_space_bytes_per_doc,"4,640 of 7,726 B/doc"
+DI-483,applied,ADR-017 §1,dual_write_gpus_provisioned,Pool by bindability
+DI-485,applied,ADR-031 §2,f2_gate_cpu_ms; cosmetic_records_per_s,CPU only
+DI-486,applied,ADR-010,bud_l1_select; bud_l1_activate,Hop table placement
+DI-347,applied,ADR-019 §2,read_busy_l; read_gpus_l_*,Corrected highlight load at the D4 rule
+DI-489,applied,ADR-073 §2,write_resolve_*,ER verifier under stage resolve
+DI-490,unapplied,ADR-073 §7,—,plan_floor_usd: placeholder until K4 prices it
+DI-491,unapplied,ADR-073 §7,—,"Websets search, enrichment, import and monitor-run ceilings: placeholders"
+DI-492,unapplied,ADR-073 §7,—,Empty-gate Answer row (price 0): placeholder row not yet in the price book
+DI-493,unapplied,ADR-073 §7,—,max effort ceiling: placeholder
+DI-494,applied (part),ADR-073 §7; ADR-016,migration_index_surge_usd,Surge node-hours priced at on-demand node list until K4 sets the surge rate
+DI-484,unapplied,ADR-073 §7,—,websets_search_ceiling_usd hedge ≈ $3.4: placeholder
+CF-052,applied,ADR-007 D5; ADR-071 §1,url_index_bytes_per_url; kv_core_bytes,+48 TB per copy
+CF-055,applied,acquisition-storage §3 row 2,refresh_days_tN (descriptions),Tier periods are envelopes
+CF-056,not a worksheet row,acquisition-storage §3 row 3,attempts_per_day,Ledger row C4 text is the coordinator's; the worksheet value is 9.94×10⁹/day
+CF-058,applied,ADR-007 D4,outcome_rows_nopayload_per_day; outcome_row_bytes,"≈ 200 B each, 180 days"
+CF-063,applied,ADR-004 D6,render_nodes; render_nodes_measured_basis,Both counts stated
+CF-207,applied,acquisition-storage §3 row 6,attempts_per_success,1.25 → 1.30
+Y3-X5,applied,acquisition-storage §3 row 7; ADR-004 D3,fetch_nodes; fetch_nodes_provisioned; gateway_subresource_nodes; egress_gateway_nodes_provisioned; kv_nodes,Floor and provisioned both stated
+ADR-007 D4,applied,ADR-007 D4,payload_ingest_per_day; render_obs_rows_per_day; rendered_dom_bytes; history_*,History by observation kind
+ADR-012 §4-5,applied,ADR-012; ADR-071 §1-2,content_bytes_per_doc; near_dup_state_bytes; dup_state_replicas,One record formula; near-dup ×2
+ADR-014 §4-6,applied,ADR-014,t2_node_ram_*; cpu_ms_shard_lex_*; lex_ssd_reads_per_shard_query,T2 tally block
+ADR-015 §1,applied,ADR-015,seg_*; repl_bytes_per_day,Segments replicate
+ADR-016 §2-3,applied,ADR-016,surge_*; migration_surge_node_days; t0_space_bytes_per_doc,Rule T surge groups
+ADR-017 §1-7,applied,ADR-017,migration_*; dual_write_*; wboth_*; ke_bluegreen_*,Plan of record
+ADR-019 §2-3,applied,ADR-019,read_gpus_*; write_*,Pools restated per sub-pool and line
+ADR-021,applied,ADR-021,ke_statements; ke_claim_rows; ke_witness_rows; ke_mentions; stage_claim_emissions_per_s,"ke_claims, ke_evidence_rows, ke_claims_written_per_day, stage_claims_per_s retired"
+"ADR-025 §1, §5",applied,ADR-025,ke_docs_per_day; ke_focus_tokens; KE folds; cost_ke_batch,Truth-discovery detail rows not imported (their ≈ $21k is in cost_ke_batch)
+ADR-026 §11,applied,ADR-026,entity_pages,—
+"ADR-030 §2-3, §5",applied,ADR-030,ke_warm_share; er_hot_bytes; ke_fill_max; ke_resolve_qps; ke_warm_*,ke_router_redirect_bytes (≈ 12 GB/router) not a cost line
+ADR-033,applied,ADR-033,result_cache_*,—
+ADR-036 §6-7,applied,ADR-036,deep_*; fuse_window_factor; light_ml_*,num_results_mix has no value; stays results_per_search = 10
+ADR-037 §1-2,applied,ADR-037; ADR-071 §2,units_bytes_per_doc; slo_excerpt_fallback,—
+ADR-045 §7,applied,ADR-045,answer_*; agent_*_i2; monitor_*,—
+ADR-054 §2,applied,ADR-054,anchor_*,Ten dated anchors
+ADR-054 §4,applied,ADR-054,tok_websets_*; llm_lane_*; llm_sync_share; provider_ratio_*,Lane sized on its own token rate
+ADR-054 §5,applied,ADR-054; ADR-055,cost_total_ex_llm(_committed); cost_llm_month; cost_total_with_llm(_committed),"v1's ""$8.25M … LLM unpriced"" superseded"
+ADR-054 §6,applied,ADR-054; ADR-055 §8; ADR-056; ADR-062,k1_*; telemetry_share_max; adapter_runs_per_month; scenario_us_standby_*,Judge cost per gate only: no gate cadence is disposed
+ADR-055 §3,applied,ADR-055,reembed_cost_*; migration_lifecycle_usd,The triple
+ADR-057,applied,ADR-057,commit_*; *_committed; cost_total_ex_llm_1yr,1-year posture as a sensitivity row
+ADR-063,applied (part),ADR-063,human_hours_per_day_total,annotator_usd_per_h is a placeholder: no dollar figure
+ADR-071 §1-5,applied,ADR-071,kv_*; content_bytes_per_doc; ke_bluegreen_usd; migration_*; meta_view_*,All five combination rules
+ADR-073 §2,applied,ADR-073,write_resolve_*,—
+Q-39(d),applied,ADR-030,ke_warm_share; ke_nodes_per_replica,product warm
+X5-CR1,applied,this regeneration (62_X5 §2.2),ke_eligible_per_day; ke_docs_per_day,"Combination rule for ADR-009 (DI-244) × ADR-025 (CF-100); Proposed, for G2"
+KE support index,applied,ADR-079 item 13 (71_X11 D8),ke_support_index_bytes; ke_support_bytes_all; ke_support_provisioned_gib; cost_ke_support; hd_balanced_usd_gib_mo,"v4: node-attached Hyperdisk Balanced, co-located per bucket, ≈ $10.6k/month list; the IOPS price above the free baseline is not read"
+Retired ids,applied,CT-064 rename rule,—,"classify_cpu_ms → d2_cpu_ms + select_cpu_ms; simhash_copies → simhash_tables; passage_tokens, passages_per_doc → hl_windows_per_doc; websets_verifications_per_s_each, websets_tokens_per_verification → the cascade; repl_amplification → seg_*; claim_bytes → claim_row_bytes; answer_tokens → answer_tokens_*; ke_claims → ke_statements; ke_evidence_rows → ke_claim_rows; ke_claims_written_per_day → ke_claim_emissions_per_day; stage_claims_per_s → stage_claim_emissions_per_s"
+ADR-075,renamed (X6),ADR-075 (row X6),obj_standard_usd_gib_mo; obj_cold_usd_gib_mo; obj_zonal_usd_gib_mo; obj_get_usd_per_1k; obj_put_usd_per_1k; obj_zonal_get_usd_per_1k; obj_zonal_retrieval_usd_gib; inter_region_usd_gib; content_class_zonal; cost_content_storage_zonal,"GCP re-base, provider-neutral and GiB-billed: s3_standard_usd_gb_mo → obj_standard_usd_gib_mo; s3_cold_usd_gb_mo → obj_cold_usd_gib_mo; s3_express_usd_gb_mo → obj_zonal_usd_gib_mo; s3_get_usd_per_1k → obj_get_usd_per_1k; s3_put_usd_per_1k → obj_put_usd_per_1k; s3_express_get_usd_per_1k → obj_zonal_get_usd_per_1k; s3_express_retrieval_usd_gb → obj_zonal_retrieval_usd_gib; inter_region_usd_gb → inter_region_usd_gib; content_class_express → content_class_zonal; cost_content_storage_express → cost_content_storage_zonal"
+DI-395,applied,ADR-078 item 11 (70_X10 D14),code_facet_bytes; code_example_bytes; package_row_bytes; release_row_bytes; code_index_*; code_docs; code_examples; code_*_bytes; code_catalogue_bytes_node; code_example_index_ram,v4: 49_I5 §1.2's storage lines as written; not added to the storage totals
+DI-130,registered (parameter),ADR-079 item 5 (71_X11 D3),ke_cursor_frozen_max (param),10^4 ids
+DI-X9-1,applied (scenario),ADR-077; 73_X13 D2,corpora_active,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-2,applied (scenario),ADR-077; 73_X13 D2,corpus_share_*; corpus_docs_small; corpus_docs_median; corpus_docs_large; corpus_docs_max,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-3,applied (scenario),ADR-077; 73_X13 D2,corpus_docs_total; corpus_docs_*_profile,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-4,applied (scenario),ADR-077; 73_X13 D2,corpus_change_fraction_day; corpus_churn_docs_per_day,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-5,applied (scenario),ADR-077; 73_X13 D2,"corpus_embed_tokens_per_doc (derived: 1,714, not 1,709)",Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-6,applied (scenario),ADR-077; 73_X13 D2,corpus_payload_bytes_per_doc,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-7,applied (scenario),ADR-077; 73_X13 D2,corpus_profile_threshold_docs,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-8,applied (scenario),ADR-077; 73_X13 D2,corpus_replicas_per_region; corpus_copies,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-9,applied (scenario),ADR-077; 73_X13 D2,corpus_query_share; corpus_query_peak,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-10,applied (scenario),ADR-077; 73_X13 D2,corpus_shards_per_query; corpus_shard_rpcs_peak,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-11,applied (scenario),ADR-077; 73_X13 D2,corpus_ingest_cap_docs_s_team; corpus_onboard_max_*,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-12,applied (scenario),ADR-077; 73_X13 D2,corpus_ke_optin_share; corpus_ke_gpu_h_day,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-13,applied (scenario),ADR-077; 73_X13 D2,corpus_min_alloc_gib; corpus_ram_alloc_*,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-14,applied (scenario),ADR-077; 73_X13 D2,corpus_dedicated_threshold_gib (param); corpus_max_gib_per_copy,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-15,applied (scenario),ADR-077; 73_X13 D2,corpus_shard_target_gib; corpus_max_shards,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-16,applied (scenario),ADR-077; 73_X13 D2,corpus_backup_retention_days (param),Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9-17,applied (scenario),ADR-077; 73_X13 D2,corpus_delete_fraction_day; corpus_deletes_per_day,Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X9 targets,applied (scenario),ADR-077; 73_X13 D2,"slo_lt1_p50_s; slo_lt1_p99_s; slo_lt1_p99_second_s; slo_lt2_p99_s; slo_lt3_h; corpus_added_p99_ms; d_max_corpus_s, cmek_recheck_s (param)",Hypothetical population; a scenario column outside the base (69_X9 open question 5)
+DI-X10-1,applied,ADR-078 item 1 (70_X10 D1),crawl_vbuckets; handover_quiet_s; cell_spool_s; crawl_cells_*; vbuckets_per_cell; cell_*; fetch_nodes_provisioned (label),One cell per egress-gateway node; fetch_nodes_provisioned relabelled as a CPU floor
+DI-X10-2,applied,ADR-078 item 2 (70_X10 D2),"user_conn_reserve_factor; user_conn_reserve_per_cell; user_class_ceiling, gateway_bg_*, gateway_user_wait_p99_alarm_ms (param)",—
+DI-X10-3,applied,ADR-078 item 3 (70_X10 D3),host_templates; template_shapes_per_host; template_shape_row_bytes; template_shape_*; template_pred_* (param),—
+DI-X10-4,registered (parameter),ADR-078 item 4 (70_X10 D4),domain_429_hosts_min; cdn_429_domains_min; cdn_429_baseline_mult; cdn_raise_freeze_h (param),—
+DI-X10-5,applied,ADR-078 item 11 (70_X10 D5),dense_node_iops; near_dup_*,"near_dup_lookups_per_s is 43,816/s (70_X10 printed 43,866)"
+DI-X10-6,applied,ADR-078 item 11 (70_X10 D8),purge_pack_rewrite_days; t2_base_segment_ram_gb; t2_dead_threshold; docs_fragment_*; purge_obs_per_removed_url; purge_*; t2_segment_docs,"Month = hours_per_month ÷ 24 (30.42 days), not 30.44"
+DI-X10-7,applied,ADR-078 item 9 (70_X10 D9),ke_cursors_per_job_max; agent_active_runs_default; ke_cursor_jobs_design; ke_cursors_per_tenant_default; ke_cursor_tenant_share,—
+DI-X10-8,applied,ADR-078 item 10 (70_X10 D13),bud_lite_content; lite_content_cap_ms (param); lite_content_reads_per_s; content_cache_t0_pin_*,—
+DI-X11-1,applied,"ADR-079 item 11 (71_X11 D1, D2)",ke_stall_tolerance_h; ke_delta_budget_bytes; ke_delta_headroom_bytes; ke_delta_budget_fill,Headroom 538 GB per replica (71_X11 printed 542 GB on a rounded hot set)
+DI-X11-2,registered (parameter),ADR-079 item 1 (71_X11 D1),ke_act_wait_s (param),—
+DI-X11-3,applied,ADR-079 item 14 (71_X11 D9),ke_buckets_per_node; ke_entity_buckets,—
+DI-X11-4,applied,ADR-079 item 15 (71_X11 D10),er_merges_per_day; er_splits_per_day; er_unmerges_per_day; er_stmt_versions_per_structural; er_structural_per_s; er_stmt_versions_per_s; er_stmt_version_share,Hypothetical until REQ-F3-35
+DI-X11-5,applied,"ADR-079 items 7, 15 (71_X11 D5, D10)",ke_plan_mix_*; ke_rpcs_*; ke_rpcs_per_plan_mean; ke_rpcs_per_ke_query; ke_partition_rpcs_peak; ke_partition_rpcs_peak_hedged,"ke_partition_rpcs_peak is the unhedged 54,625/s (ADR-079 item 15); the hedged 57,356/s is its own line"
+DI-X11-6,applied,ADR-079 item 15 (71_X11 D10),"ke_cpu_ms (re-populated); ke_plan_cpu_ms; ke_validate_cpu_ms; ke_cpu_vcpu_peak; ke_cpu_util_*; ke_replicas_primary, ke_replicas_secondary (formula)",Design replicas unchanged (3 + 2); prior scenario 24 + 5 → 14 + 3
+DI-X11-7,applied,ADR-079 item 15 (71_X11 D10),ke_cost_per_1k_queries; ke_cost_per_1k_queries_hot,REQ-A5-06's cost phrase
+DI-X11-8,applied,ADR-079 item 15 (71_X11 D10),ke_shadow_fraction; ke_shadow_plans_peak; ke_sample_budget_* (param),—
+DI-X11-9,applied,ADR-079 item 13 (71_X11 D8),hd_balanced_usd_gib_mo; ke_support_bytes_all; ke_support_provisioned_gib; cost_ke_support,"Price from 65_X6 F3 (S-X6-07), price book v2"
+DI-X11-10,applied,ADR-079 items 9-10 (71_X11 D6); 73_X13 D6,extract_core_share; extract_longtail_share; extract_backfill_reserve; ke_reextract_drain_max_days; ke_drain_*; ke_model_extracted_docs; ke_full_reextract_days_*; ke_reextract_scope_max_docs,extract_backfill_reserve added (ADR-025 item 1); the CPU-extractor drain is an upper bound on the D-stage CPU per doc
+Retired ids (X13),applied,CT-064 rename rule; ADR-079 item 15,ke_partition_rpcs_peak,ke_subrequests_peak → ke_partition_rpcs_peak (per plan class); ke_backends_touched and ke_shards_touched retired
+X13 relabels,applied,"Appendix E (O4-consistency-17, O4-coverage-11, O5-crawl-10, O5-crawl-12); ADR-078 item 1; ADR-079 item 13",history_cold_bytes; fetch_nodes_provisioned; sweep_days; ke_support_index_bytes; ke_cpu_ms,Labels only; gen_appendices H_LABEL may drop its three entries
+X13 base and scenario folds,applied,73_X13 D3,cost_ke_support; cost_ke_bases; cost_history (with cost_snapshot_cold_reads); object_storage_bytes; cost_total_ex_llm_1yr; scenario_us_standby_*; scenario_secondary_home_peak_*,cost_ke_support and cost_ke_bases enter the base; the Snapshot read fees enter cost_history as REQ-E1-14 requires; KE bases join object storage; scenario columns carry their KE support volumes (and the standby region its bases)
