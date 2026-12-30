@@ -26,7 +26,7 @@ python3 docs/overview/build_svgs.py --check   # exit 1 if the README diagrams ar
 ```
 
 Run `--check` and `--lint` before you commit a change to `docs/spec_src/`. After editing the board
-(`docs/overview/systems-design.excalidraw`) or the overview layout in `build_svgs.py`, run the script and commit its SVGs.
+(`docs/overview/systems-design.excalidraw`) or the system diagram in `build_svgs.py`, run the script and commit its SVGs.
 
 ## Working with the spec
 

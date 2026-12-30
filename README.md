@@ -25,6 +25,26 @@ nothing has been measured yet.**
   rounds of adversarial agent review checked it for consistency, coverage and buildability. Read it as a rigorous
   first draft that needs review from people who have built crawlers, indexes and agent runtimes.
 
+## The system at a glance
+
+<a href="docs/overview/system-light.svg?raw=true"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview/system-dark.svg">
+  <img alt="The exa-clone system, after spec Part III, HLD v2. Read path, top down: clients call the gateway and platform shell, which admits each request; the search surface binds one read set, classifies and routes, fans out to the index shards, fuses with the deny set applied first, reranks, hydrates and responds; the agentic products own no index and call search as a tool. Below them sit the read-side stores: web-index serving in three value tiers, the content store, the Knowledge Engine query engine, live stores and tenant corpora. Write path, bottom up: sources feed shared acquisition, which writes an immutable observation layer; a table and dataflow substrate parses, extracts, classifies, selects and embeds; the web-index build publishes a release about every 60 seconds, and Knowledge Engine construction resolves claims into entities and commits them. A shared GPU model plane serves both paths with isolated read pools. Cross-cutting planes for removal, evaluation, observability and cost span every layer." src="docs/overview/system-light.svg">
+</picture></a>
+
+Read it top down for a query and bottom up for a page; select it to open it full size. A request is admitted at the
+gateway, binds one read set and reads only what that set pins; the agentic products own no index and call search as a
+tool. A fetched page becomes an immutable observation, flows through versioned tables into the web index and the
+Knowledge Engine, and goes live only when a release is published. The GPU plane serves both paths, with isolated read
+pools. Removal spans every layer: the deny set applies before the top-k cut and again at hydration. The layers are the
+spec's HLD v2 ([§III.1](docs/spec_src/03_III_architecture.md#iii1-system-shape-hld-v2)).
+
+The [full design board](docs/overview/board-light.svg?raw=true) ([dark](docs/overview/board-dark.svg?raw=true))
+goes a level deeper in nine areas, from the API contract and invariants to failure scenarios and the build ladder.
+Its source, [`systems-design.excalidraw`](docs/overview/systems-design.excalidraw), opens at
+[excalidraw.com](https://excalidraw.com). The diagram and the board are orientation aids, rendered by
+`docs/overview/build_svgs.py`; where they differ from the spec, the spec wins.
+
 ## Ten design decisions worth arguing with
 
 1. **There is no global transaction.** Correctness comes from immutable observations, versioned derivations,
@@ -105,47 +125,6 @@ nothing has been measured yet.**
 
 The assembled single-file spec, [`docs/exa-clone-spec.md`](docs/exa-clone-spec.md), is about 2.9 MB, too large for
 GitHub to render. Read it locally, or read it Part by Part from the links above.
-
-## The system at a glance
-
-```mermaid
-flowchart TB
-  C["Clients: agents, SDKs, MCP"] --> GW["Gateway and platform shell: keys, admission, quotas, metering"]
-  GW --> SV["Search surface: query understanding, routing, hybrid retrieval, fusion, rerank cascade, passages"]
-  GW --> AG["Agentic stack: Answer, deep-research agent, Websets and Monitors on a durable job runtime and LLM gateway"]
-  AG -- "calls search as a tool" --> SV
-  SV --> IX["Web-index serving: value tiers T0, T1, T2; lexical, vector and filter views; fresh segments"]
-  SV --> CS["Content store"]
-  SV --> KQ["Knowledge Engine query engine and live stores"]
-  subgraph WRITE["Write path (one shared substrate, separate serving stacks)"]
-    AQ["Acquisition: frontier, scheduler, politeness, fetch fleet, rendering, on-demand fetch"] --> PR["Processing: extraction, metadata, quality, near-dup"]
-    PR --> DP["Data platform: versioned observation layer, derived columns, shared model-serving plane"]
-    DP --> IB["Index build, sharding and publication"]
-    DP --> KE["Knowledge Engine construction: claims, entity resolution, truth discovery"]
-  end
-  IB --> IX
-  DP --> CS
-  KE --> KQ
-  X["Cross-cutting: evaluation, observability and reliability, removal and compliance, cost"] -.- WRITE
-```
-
-### Write and read paths
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview/overview-dark.svg">
-  <img alt="Overview of the exa-clone design. Write path: a scheduler picks due pages by value per site; an egress gate grants permits within site budgets; fetchers store immutable, revisioned observations; a work queue hands references to extraction. Extraction feeds two lanes: a document index build into keyword, vector and filter shards, and entity resolution into Knowledge Engine truth and facts. Publish moves one pointer per stack. Read path: a client calls the gateway; the request binds one read set, fans out to keyword, vector, Knowledge Engine and filter indexes over pinned segments, is fused and reranked, and is hydrated from the same observations. A separate removal quorum is checked before any cut and again at hydration. Results return with version, coverage and evidence." src="docs/overview/overview-light.svg">
-</picture>
-
-The write path runs along the top and comes back through two lanes, the web index and the Knowledge Engine. Nothing
-a reader sees changes until Publish moves a stack's pointer. Each request binds one read set and reads only the
-segments and projections it pins. Removal sits outside every version: the deny set applies before the top-k cut and
-again at hydration.
-
-The [full design board](docs/overview/board-light.svg?raw=true) ([dark](docs/overview/board-dark.svg?raw=true))
-covers nine areas, from the API contract and invariants to failure scenarios and the build ladder. Its source,
-[`systems-design.excalidraw`](docs/overview/systems-design.excalidraw), opens at [excalidraw.com](https://excalidraw.com).
-Both diagrams are orientation aids, rendered by `docs/overview/build_svgs.py`; where they differ from the spec, the
-spec wins.
 
 ## The numbers
 

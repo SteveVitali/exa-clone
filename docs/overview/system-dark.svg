@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1188" viewBox="0 0 1200 1188" role="img" aria-label="The exa-clone system, after spec Part III, HLD v2. Read path, top down: clients call the gateway and platform shell, which admits each request; the search surface binds one read set, classifies and routes, fans out to the index shards, fuses with the deny set applied first, reranks, hydrates and responds; the agentic products own no index and call search as a tool. Below them sit the read-side stores: web-index serving in three value tiers, the content store, the Knowledge Engine query engine, live stores and tenant corpora. Write path, bottom up: sources feed shared acquisition, which writes an immutable observation layer; a table and dataflow substrate parses, extracts, classifies, selects and embeds; the web-index build publishes a release about every 60 seconds, and Knowledge Engine construction resolves claims into entities and commits them. A shared GPU model plane serves both paths with isolated read pools. Cross-cutting planes for removal, evaluation, observability and cost span every layer."><style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}</style><defs><marker id="h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#e6edf3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<rect x="30" y="16" width="1140" height="40" rx="20.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="600" y="36.0" font-size="13.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Clients: agents · SDKs · MCP adapter · webhook receivers</text>
+<path d="M510 56 L510 93" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="518" y="80" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">/search · /contents · /findSimilar · /answer · /agent/runs · /websets</text>
+<rect x="30" y="96" width="1140" height="58" rx="10.0" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="115.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Gateway + platform shell, kept thin</text>
+<text x="1156" y="114.1" font-size="11.5" fill="#9da7b1" text-anchor="end">Rust · 4,000 requests/s average, 10,000 peak</text>
+<text x="44" y="135.6" font-size="12" fill="#9da7b1" text-anchor="start">request id → key + deny channel → team standing → admission (GCRA cells, queue before reject) → spend leases → metering</text>
+<path d="M325 154 L325 191" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M837 154 L837 191" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="845" y="178" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">jobs, idempotent</text>
+<rect x="30" y="194" width="590" height="168" rx="10.0" fill="#1a3324" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="213.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Serving: one search surface</text>
+<text x="606" y="212.1" font-size="11.5" fill="#9da7b1" text-anchor="end">targets: lite p50 200 ms · auto p50 1 s</text>
+<rect x="44" y="234" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="108.25" y="253.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">result cache</text>
+<text x="108.25" y="267.9" font-size="11" fill="#9da7b1" text-anchor="middle">5% hits</text>
+<rect x="188.5" y="234" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="252.75" y="246.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">bind one read set</text>
+<text x="252.75" y="260.9" font-size="11" fill="#9da7b1" text-anchor="middle">region, R, K_R,</text>
+<text x="252.75" y="275.2" font-size="11" fill="#9da7b1" text-anchor="middle">E_min, M</text>
+<rect x="333" y="234" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="397.25" y="253.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">classify + route</text>
+<text x="397.25" y="267.9" font-size="11" fill="#9da7b1" text-anchor="middle">type fixes the tier</text>
+<rect x="477.5" y="234" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="541.75" y="253.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">fan out</text>
+<text x="541.75" y="267.9" font-size="11" fill="#9da7b1" text-anchor="middle">≈ 39 shard RPCs</text>
+<path d="M172.5 257 L185.5 257" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M317 257 L330 257" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M461.5 257 L474.5 257" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="44" y="302" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="108.25" y="321.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">respond</text>
+<text x="108.25" y="335.9" font-size="11" fill="#9da7b1" text-anchor="middle">release token</text>
+<rect x="188.5" y="302" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="252.75" y="321.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">hydrate</text>
+<text x="252.75" y="335.9" font-size="11" fill="#ff8787" text-anchor="middle">recheck the deny set</text>
+<rect x="333" y="302" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="397.25" y="321.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">rerank</text>
+<text x="397.25" y="335.9" font-size="11" fill="#9da7b1" text-anchor="middle">light 50 → heavy 15</text>
+<rect x="477.5" y="302" width="128.5" height="46" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="541.75" y="321.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">fuse</text>
+<text x="541.75" y="335.9" font-size="11" fill="#ff8787" text-anchor="middle">deny set first, then cut</text>
+<path d="M541.75 280 L541.75 299" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M477.5 325 L464.5 325" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M333 325 L320 325" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M188.5 325 L175.5 325" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="684" y="194" width="306" height="168" rx="10.0" fill="#3a3216" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="698" y="213.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Agentic: owns no index</text>
+<rect x="698" y="232" width="133" height="42" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="764.5" y="249.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Answer</text>
+<text x="764.5" y="263.9" font-size="11" fill="#9da7b1" text-anchor="middle">grounding verifier</text>
+<rect x="843" y="232" width="133" height="42" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="909.5" y="249.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Agent runs</text>
+<text x="909.5" y="263.9" font-size="11" fill="#9da7b1" text-anchor="middle">deep tiers as tools</text>
+<rect x="698" y="282" width="133" height="42" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="764.5" y="299.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Websets + Monitors</text>
+<text x="764.5" y="313.9" font-size="11" fill="#9da7b1" text-anchor="middle">one collection engine</text>
+<rect x="843" y="282" width="133" height="42" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="909.5" y="299.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">code search</text>
+<text x="909.5" y="313.9" font-size="11" fill="#9da7b1" text-anchor="middle">query class + corpus</text>
+<text x="698" y="342.6" font-size="11" fill="#9da7b1" text-anchor="start">durable job runtime: terminal ≤ cancel + 5 s</text>
+<text x="698" y="356.6" font-size="11" fill="#9da7b1" text-anchor="start">LLM gateway: reserve, then settle</text>
+<path d="M684 264 L623 264" fill="none" stroke="#e6edf3" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h1)"/>
+<text x="652" y="242" font-size="11.5" fill="#9da7b1" text-anchor="middle" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">search</text>
+<text x="652" y="256" font-size="11.5" fill="#9da7b1" text-anchor="middle" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">as a tool</text>
+<path d="M325 362 L325 384" fill="none" stroke="#8ce99a" stroke-width="1.6"/>
+<path d="M118 384 L902 384" fill="none" stroke="#8ce99a" stroke-width="1.6"/>
+<path d="M118 384 L118 403" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M314 384 L314 403" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M510 384 L510 403" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M706 384 L706 403" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M902 384 L902 403" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="640" y="378" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">every read pinned to the bound read set</text>
+<rect x="30" y="406" width="176" height="92" rx="8.0" fill="#1a3324" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="118" y="433.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">Web-index serving</text>
+<text x="118" y="450.4" font-size="11.5" fill="#9da7b1" text-anchor="middle">value tiers T0 · T1 · T2</text>
+<text x="118" y="465.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">lexical · vector · filter</text>
+<text x="118" y="480.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">10¹¹ docs · 232 TB RAM</text>
+<rect x="226" y="406" width="176" height="92" rx="8.0" fill="#1a3324" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="314" y="433.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">Content store</text>
+<text x="314" y="450.4" font-size="11.5" fill="#9da7b1" text-anchor="middle">GCS + NVMe cache</text>
+<text x="314" y="465.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">one GET per record</text>
+<text x="314" y="480.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">version index</text>
+<rect x="422" y="406" width="176" height="92" rx="8.0" fill="#2b2547" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="510" y="433.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">KE query engine</text>
+<text x="510" y="450.4" font-size="11.5" fill="#9da7b1" text-anchor="middle">graph · entity vectors</text>
+<text x="510" y="465.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">full text · time series</text>
+<text x="510" y="480.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">geo · one safe timestamp</text>
+<rect x="618" y="406" width="176" height="92" rx="8.0" fill="#2b2547" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="706" y="433.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">Live stores</text>
+<text x="706" y="450.4" font-size="11.5" fill="#9da7b1" text-anchor="middle">live feeds, e.g. flights</text>
+<text x="706" y="465.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">per-key order</text>
+<text x="706" y="480.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">template render, no LLM</text>
+<rect x="814" y="406" width="176" height="92" rx="8.0" fill="#1a3324" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="902" y="433.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">Tenant corpora</text>
+<text x="902" y="450.4" font-size="11.5" fill="#9da7b1" text-anchor="middle">private corpora</text>
+<text x="902" y="465.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">beside the public shards</text>
+<text x="902" y="480.3" font-size="11.5" fill="#9da7b1" text-anchor="middle">one manifest each</text>
+<rect x="30" y="544" width="468" height="118" rx="10.0" fill="#132d45" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="563.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Web-index build + publication</text>
+<text x="484" y="562.1" font-size="11.5" fill="#9da7b1" text-anchor="end">custom Rust crates</text>
+<rect x="44" y="582" width="136" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="112" y="605.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">select + dedup</text>
+<text x="112" y="619.9" font-size="11" fill="#9da7b1" text-anchor="middle">value-tier plan</text>
+<rect x="196" y="582" width="136" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="264" y="598.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">build views</text>
+<text x="264" y="612.9" font-size="11" fill="#9da7b1" text-anchor="middle">lexical · embeddings</text>
+<text x="264" y="627.2" font-size="11" fill="#9da7b1" text-anchor="middle">vectors · filters</text>
+<rect x="348" y="582" width="136" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="416" y="598.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">publish</text>
+<text x="416" y="612.9" font-size="11" fill="#9da7b1" text-anchor="middle">one fenced manifest</text>
+<text x="416" y="627.2" font-size="11" fill="#9da7b1" text-anchor="middle">every ≈ 60 s</text>
+<path d="M180 609 L193 609" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M332 609 L345 609" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="522" y="544" width="468" height="118" rx="10.0" fill="#2b2547" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="536" y="563.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Knowledge Engine construction</text>
+<rect x="536" y="582" width="98" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="585" y="605.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">claims</text>
+<text x="585" y="619.9" font-size="11" fill="#9da7b1" text-anchor="middle">+ vendor ingest</text>
+<rect x="650" y="582" width="98" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="699" y="605.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">resolve</text>
+<text x="699" y="619.9" font-size="11" fill="#9da7b1" text-anchor="middle">reversible</text>
+<rect x="764" y="582" width="98" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="813" y="605.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">truth</text>
+<text x="813" y="619.9" font-size="11" fill="#9da7b1" text-anchor="middle">discovery</text>
+<rect x="878" y="582" width="98" height="54" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="927" y="605.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">commit</text>
+<text x="927" y="619.9" font-size="11" fill="#9da7b1" text-anchor="middle">one watermark</text>
+<path d="M634 609 L647 609" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M748 609 L761 609" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M862 609 L875 609" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M118 544 L118 501" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="126" y="525" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">publish</text>
+<path d="M560 544 L560 501" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="568" y="525" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">promote snapshots</text>
+<path d="M706 544 L706 501" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="714" y="525" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">ordered live updates</text>
+<rect x="1010" y="194" width="160" height="468" rx="10.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="1090" y="215.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">Shared model plane</text>
+<text x="1090" y="231.1" font-size="11.5" fill="#9da7b1" text-anchor="middle">GPU · vLLM</text>
+<rect x="1022" y="254" width="136" height="58" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="1090" y="272.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">read pool · 335</text>
+<text x="1090" y="286.9" font-size="11" fill="#9da7b1" text-anchor="middle">query embed, classify,</text>
+<text x="1090" y="301.2" font-size="11" fill="#9da7b1" text-anchor="middle">rerank, answer</text>
+<rect x="1022" y="326" width="136" height="58" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="1090" y="344.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">write pool · 448</text>
+<text x="1090" y="358.9" font-size="11" fill="#9da7b1" text-anchor="middle">embed, extract,</text>
+<text x="1090" y="373.2" font-size="11" fill="#9da7b1" text-anchor="middle">classify, resolve</text>
+<rect x="1022" y="398" width="136" height="44" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="1090" y="416.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">LLM lane · 45</text>
+<text x="1090" y="430.9" font-size="11" fill="#9da7b1" text-anchor="middle">self-hosted, Websets</text>
+<text x="1090" y="473.0" font-size="13.5" font-weight="700" fill="#e6edf3" text-anchor="middle">= 828 GPUs</text>
+<text x="1090" y="497.2" font-size="11" fill="#9da7b1" text-anchor="middle">read pools isolated</text>
+<text x="1090" y="512.0" font-size="11" fill="#9da7b1" text-anchor="middle">from write work</text>
+<path d="M990 258 L1007 258" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M990 608 L1007 608" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="30" y="700" width="1140" height="84" rx="10.0" fill="#132d45" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="719.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Table + dataflow substrate: versioned tables are truth, queues carry pointers</text>
+<text x="1156" y="718.1" font-size="11.5" fill="#9da7b1" text-anchor="end">Lance on GCS · Postgres queues · DataFusion</text>
+<rect x="44" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="130" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">parse</text>
+<rect x="232" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="318" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">extract</text>
+<rect x="420" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="506" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">classify</text>
+<rect x="608" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="694" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">select</text>
+<rect x="796" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="882" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">embed admitted rows</text>
+<rect x="984" y="738" width="172" height="32" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="1070" y="757.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">passages + features</text>
+<path d="M216 754 L229 754" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M404 754 L417 754" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M592 754 L605 754" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M780 754 L793 754" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M968 754 L981 754" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M264 700 L264 665" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="272" y="685" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">document-table cut</text>
+<path d="M756 700 L756 665" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="764" y="685" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">every processed doc, before selection</text>
+<rect x="30" y="820" width="1140" height="34" rx="10.0" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="839.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Observation layer: immutable</text>
+<text x="1156" y="838.1" font-size="11.5" fill="#9da7b1" text-anchor="end">crawl history 1.99×10¹² rows, 180 days · a render is its own observation · one clock per source</text>
+<path d="M600 820 L600 787" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="608" y="806" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">70,602 docs/s parsed</text>
+<rect x="30" y="898" width="1140" height="88" rx="10.0" fill="#132d45" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="44" y="917.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start">Acquisition, shared by every consumer</text>
+<rect x="44" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="130" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">frontier</text>
+<text x="130" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">2×10¹² URLs · TiKV</text>
+<rect x="232" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="318" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">refresh</text>
+<text x="318" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">per-page intervals</text>
+<rect x="420" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="506" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">politeness</text>
+<text x="506" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">robots never looser than *</text>
+<rect x="608" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="694" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">fetch fleet</text>
+<text x="694" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">9.94×10⁹ attempts/day</text>
+<rect x="796" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="882" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">render fleet</text>
+<text x="882" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">12% of fetches · Playwright</text>
+<rect x="984" y="934" width="172" height="40" rx="6.0" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+<text x="1070" y="950.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">live fetch</text>
+<text x="1070" y="964.9" font-size="11" fill="#9da7b1" text-anchor="middle">/contents, ≤ 60 s old</text>
+<path d="M216 954 L229 954" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M404 954 L417 954" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M592 954 L605 954" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M780 954 L793 954" fill="none" stroke="#e6edf3" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M600 898 L600 857" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="608" y="880" font-size="11.5" fill="#9da7b1" text-anchor="start" paint-order="stroke" stroke="#0d1117" stroke-width="4" stroke-linejoin="round">observations</text>
+<rect x="30" y="1020" width="1140" height="32" rx="16.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1.2"/>
+<text x="600" y="1039.1" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Sources: the web · sitemaps + feeds · vendor datasets + APIs · live feeds</text>
+<path d="M600 1020 L600 989" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="30" y="1076.6" font-size="11" font-weight="700" fill="#9da7b1" text-anchor="start">CROSS-CUTTING PLANES, ACROSS EVERY LAYER ABOVE</text>
+<rect x="30" y="1088" width="273" height="56" rx="6.0" fill="#42201f" stroke="#e6edf3" stroke-width="1"/>
+<text x="166.5" y="1105.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">removal</text>
+<text x="166.5" y="1119.9" font-size="11" fill="#9da7b1" text-anchor="middle">cross-region quorum · deny before</text>
+<text x="166.5" y="1134.2" font-size="11" fill="#9da7b1" text-anchor="middle">top-k and at hydration · fails closed</text>
+<rect x="319" y="1088" width="273" height="56" rx="6.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1"/>
+<text x="455.5" y="1105.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">evaluation</text>
+<text x="455.5" y="1119.9" font-size="11" fill="#9da7b1" text-anchor="middle">per-slice release gates</text>
+<text x="455.5" y="1134.2" font-size="11" fill="#9da7b1" text-anchor="middle">recall floor 0.90</text>
+<rect x="608" y="1088" width="273" height="56" rx="6.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1"/>
+<text x="744.5" y="1105.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">observability + reliability</text>
+<text x="744.5" y="1119.9" font-size="11" fill="#9da7b1" text-anchor="middle">SLOs, freshness lanes, drills</text>
+<text x="744.5" y="1134.2" font-size="11" fill="#9da7b1" text-anchor="middle">us-central1 + us-east4</text>
+<rect x="897" y="1088" width="273" height="56" rx="6.0" fill="#1c2128" stroke="#e6edf3" stroke-width="1"/>
+<text x="1033.5" y="1105.5" font-size="12.5" font-weight="600" fill="#e6edf3" text-anchor="middle">cost</text>
+<text x="1033.5" y="1119.9" font-size="11" fill="#9da7b1" text-anchor="middle">price book, unit costs</text>
+<text x="1033.5" y="1134.2" font-size="11" fill="#9da7b1" text-anchor="middle">$1.41 per 1,000 requests</text>
+<path d="M30 1164 L64 1164" fill="none" stroke="#8ce99a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="72" y="1167.1" font-size="11.5" fill="#9da7b1" text-anchor="start">read path, top down</text>
+<path d="M220 1164 L254 1164" fill="none" stroke="#74c0fc" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#h2)"/>
+<text x="262" y="1167.1" font-size="11.5" fill="#9da7b1" text-anchor="start">write path, bottom up</text>
+<text x="1170" y="1167.1" font-size="11.5" fill="#9da7b1" text-anchor="end">after spec §III.1, HLD v2</text>
+</svg>
