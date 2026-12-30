@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1472" viewBox="0 0 1200 1472" role="img" aria-label="Section 3 of the exa-clone design, Processing + the data platform (Parts V–VI): Extract + metadata; Dedup + selection; Storage; Derived columns; Change feeds; Model plane; Migrations; Removal copies; Observation commit: write once, then one fenced commit; Derived-column planner; Re-embed or migrate: expand, prove, then contract; Removal that is proved."><style>
+text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;fill:#eef1ef}
+.z{font-weight:700;font-size:15px}
+.title{font-weight:700;font-size:17px}
+.p{fill:#b8f5d0;font-weight:600;font-size:12px}
+.pi{fill:#a4aca7;font-weight:600;font-size:12px}
+.zn{fill:#a4aca7;font-size:12px}
+.n{font-weight:600;font-size:13px}
+.num{fill:#b8f5d0;font-weight:700}
+.numi{fill:#a4aca7;font-weight:700}
+.d{fill:#a4aca7;font-size:12px}
+.k{fill:#a4aca7;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ka{fill:#b8f5d0;font-size:11px;font-weight:700;letter-spacing:.08em}
+.t{fill:#a4aca7;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.ta{fill:#b8f5d0;font-weight:600;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.tg{fill:#a4aca7;font-size:11.5px}
+.st{fill:#b8f5d0;font-size:10px;font-weight:700}
+.box{fill:#161b22;stroke:#eef1ef;stroke-width:1.1}
+.em{fill:#161b22;stroke:#b8f5d0;stroke-width:2}
+.in{fill:#0d1117;stroke:#a4aca7;stroke-width:1.1}
+.ext{fill:#0d1117;stroke:#eef1ef;stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:#11372a;stroke:#eef1ef;stroke-width:1.4}
+.wz{fill:#0f2219;stroke:#eef1ef;stroke-width:1.1}
+.sh{fill:#0f2219;stroke:#a4aca7;stroke-width:1.1;stroke-dasharray:2 3}
+.tag{fill:#161b22;stroke:#a4aca7;stroke-width:.9}
+.stg{fill:#11372a;stroke:#b8f5d0;stroke-width:.8}
+.w{stroke:#eef1ef;stroke-width:1.4;fill:none;stroke-linejoin:round}
+.a{stroke:#b8f5d0;stroke-width:2.2;fill:none;stroke-linejoin:round}
+.r{stroke:#a4aca7;stroke-width:1.1;fill:none;stroke-linejoin:round}
+.kl{stroke:#a4aca7;stroke-width:1}
+.kla{stroke:#b8f5d0;stroke-width:1}
+
+.sn{fill:#b8f5d0;font-weight:700;font-size:22px}
+.sx{font-weight:700;font-size:20px}
+.ct{font-weight:700;font-size:13px}
+.cx{fill:#f2b6a6;font-weight:700;font-size:13px}
+.b{fill:#d6dcd8;font-size:11.5px}
+.bd{fill:#a4aca7;font-size:11.5px}
+.bx{fill:#f2b6a6;font-size:11.5px}
+.fn{font-size:11px;text-anchor:middle}
+.el{fill:#a4aca7;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.elx{fill:#f2b6a6;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.th{fill:#b8f5d0;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.td{fill:#d6dcd8;font-size:11.5px}
+.tdb{font-weight:600;font-size:11.5px}
+.c0{fill:#161b22;stroke:#a4aca7;stroke-width:1}
+.cw{fill:#0f2219;stroke:#a4aca7;stroke-width:1}
+.cr{fill:#11372a;stroke:#a4aca7;stroke-width:1}
+.cq{fill:#161b22;stroke:#b8f5d0;stroke-width:1.4}
+.cf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.2}
+.pn{fill:#0d1117;stroke:#a4aca7;stroke-width:1}
+.lb{fill:#0d1117}
+.nd{fill:#161b22;stroke:#eef1ef;stroke-width:1}
+.nq{fill:#11372a;stroke:#b8f5d0;stroke-width:1.3}
+.nf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.1}
+.ni{fill:#0d1117;stroke:#eef1ef;stroke-width:1.1;stroke-dasharray:4 3}
+.rw{fill:#1c232c}
+.ru{stroke:#a4aca7;stroke-width:.8}
+.x{stroke:#f2b6a6;stroke-width:1.2;fill:none;stroke-linejoin:round}
+</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker><marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b6a6"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<text x="58" y="30.0" class="sn">3</text>
+<text x="84.9248" y="30.0" class="sx">Processing + the data platform</text>
+<text x="400.933" y="30.0" class="p">Parts V–VI</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">versioned tables are truth; queues carry pointers</text>
+<rect class="cw" x="58" y="48.0" width="550" height="189.5" rx="8"/>
+<text x="70" y="71.0" class="ct">Extract + metadata</text>
+<text x="70" y="90.0" class="bd">•</text>
+<text x="81" y="90.0" class="b">content_key = H(applied definition, payload digest, fetch context incl. url_key)</text>
+<text x="70" y="108.0" class="bd">•</text>
+<text x="81" y="108.0" class="b">Blocks: kind, 1 of 7 section labels, visibility, NFC text, source anchor; span locators</text>
+<text x="70" y="126.0" class="bd">•</text>
+<text x="81" y="126.0" class="b">Block tree stored once, rendered per request; content record 4,470 B/doc, 447 TB a region</text>
+<text x="70" y="144.0" class="bd">•</text>
+<text x="81" y="144.0" class="b">Change class per projection: identical, cosmetic (Hamming ≤ 3) or material</text>
+<text x="70" y="162.0" class="bd">•</text>
+<text x="81" y="162.0" class="b">Only material changes re-embed: 1.29×10⁹ a day, against 2.31×10⁹ cosmetic ones</text>
+<text x="70" y="180.0" class="bd">•</text>
+<text x="81" y="180.0" class="b">Evidence → metadata: date candidates with provenance; publication date or &quot;unknown&quot;</text>
+<text x="70" y="198.0" class="bd">•</text>
+<text x="81" y="198.0" class="b">Determinism per column: deterministic (audited), numeric-equivalent, stochastic (kept)</text>
+<rect class="cw" x="620" y="48.0" width="550" height="189.5" rx="8"/>
+<text x="632" y="71.0" class="ct">Dedup + selection</text>
+<text x="632" y="90.0" class="bd">•</text>
+<text x="643" y="90.0" class="b">simhash64 + exact hash; 20 bit-permuted sorted tables on NVMe, then MinHash verify</text>
+<text x="632" y="108.0" class="bd">•</text>
+<text x="643" y="108.0" class="b">20 tables = C(6,3): ≈ 470 checks per lookup, against ≈ 6×10⁶ with 4 tables</text>
+<text x="632" y="126.0" class="bd">•</text>
+<text x="643" y="126.0" class="b">Cluster {id@generation, canonical, members (role, similarity, origin), election reason}</text>
+<text x="632" y="144.0" class="bd">•</text>
+<text x="643" y="144.0" class="b">Verdict: eligibility + reasons, cluster role, value, tier target; folded with hysteresis</text>
+<text x="632" y="162.0" class="bd">•</text>
+<text x="643" y="162.0" class="b">Select runs before embedding: ≤ 2 ms of CPU, ≤ 10 s p50; 5×10⁸ admits a day</text>
+<text x="632" y="180.0" class="bd">•</text>
+<text x="643" y="180.0" class="b">A byte-identical refresh reuses the prior verdict and runs no selection work</text>
+<text x="632" y="198.0" class="bd">•</text>
+<text x="643" y="198.0" class="b">Collapse by cluster only after hard filters, so a domain filter still finds its copy</text>
+<text x="632" y="216.0" class="bd">•</text>
+<text x="643" y="216.0" class="b">Unselected docs stay tracked: a verdict never deletes anything</text>
+<rect class="cw" x="58" y="249.5" width="550" height="171.5" rx="8"/>
+<text x="70" y="272.5" class="ct">Storage</text>
+<text x="70" y="291.5" class="bd">•</text>
+<text x="81" y="291.5" class="b">Observations: 64 shards by url_key prefix, day partitions; docs: 64 shards by H(doc_key)</text>
+<text x="70" y="309.5" class="bd">•</text>
+<text x="81" y="309.5" class="b">Payload packs kept 180 days (30 standard, then Coldline); citation stubs 400 days</text>
+<text x="70" y="327.5" class="bd">•</text>
+<text x="81" y="327.5" class="b">Docs row (doc_key, obs_id) with a stable row id; fragments open → sealed → compacted</text>
+<text x="70" y="345.5" class="bd">•</text>
+<text x="81" y="345.5" class="b">A physical address always carries its logical key and validity scope</text>
+<text x="70" y="363.5" class="bd">•</text>
+<text x="81" y="363.5" class="b">Commit = a fenced table version (etcd CAS), not a message; ≈ 64 obs shard commits/s</text>
+<text x="70" y="381.5" class="bd">•</text>
+<text x="81" y="381.5" class="b">Observation commit: pack durable → one fenced shard commit → ack</text>
+<rect class="cw" x="620" y="249.5" width="550" height="171.5" rx="8"/>
+<text x="632" y="272.5" class="ct">Derived columns</text>
+<text x="632" y="291.5" class="bd">•</text>
+<text x="643" y="291.5" class="b">Binding: row + stable row id · state · 16 B artifact_key · inline value or content ref</text>
+<text x="632" y="309.5" class="bd">•</text>
+<text x="643" y="309.5" class="b">artifact_key = H(definition digest, immediate inputs, context); never the obs_id</text>
+<text x="632" y="327.5" class="bd">•</text>
+<text x="643" y="327.5" class="b">State sits beside the value: missing (pending) is not a known-empty value</text>
+<text x="632" y="345.5" class="bd">•</text>
+<text x="643" y="345.5" class="b">Bind only if generation desired, digest + inputs match, row current, lineage unrevoked</text>
+<text x="632" y="363.5" class="bd">•</text>
+<text x="643" y="363.5" class="b">Readiness is per-row completeness over committed version ranges, never a watermark</text>
+<text x="632" y="381.5" class="bd">•</text>
+<text x="643" y="381.5" class="b">Backfill uses the same planner diff: shadow → building (priced impact plan) → serving</text>
+<text x="632" y="399.5" class="bd">•</text>
+<text x="643" y="399.5" class="b">A version waits ≤ 90 s for its vectors, then ships lexical-only (non-fresh T0: ≤ 30 min)</text>
+<rect class="cw" x="58" y="433.0" width="550" height="153.5" rx="8"/>
+<text x="70" y="456.0" class="ct">Change feeds</text>
+<text x="70" y="475.0" class="bd">•</text>
+<text x="81" y="475.0" class="b">Docs feed: each processed doc → the KE, pre-selection; entity-revision feed → page renderer</text>
+<text x="70" y="493.0" class="bd">•</text>
+<text x="81" y="493.0" class="b">Partition manifest {fragments, emitted-through version, retention 7 days, lineage}</text>
+<text x="70" y="511.0" class="bd">•</text>
+<text x="81" y="511.0" class="b">Cursor row CAS on (position, epoch); RESYNC_REQUIRED only past the 7-day retention</text>
+<text x="70" y="529.0" class="bd">•</text>
+<text x="81" y="529.0" class="b">Doorbells over version logs: losing a doorbell costs ≤ the 5 s poll, never data</text>
+<text x="70" y="547.0" class="bd">•</text>
+<text x="81" y="547.0" class="b">Backpressure never drops an accepted observation; discovery is shed first</text>
+<rect class="cw" x="620" y="433.0" width="550" height="153.5" rx="8"/>
+<text x="632" y="456.0" class="ct">Model plane</text>
+<text x="632" y="475.0" class="bd">•</text>
+<text x="643" y="475.0" class="b">vLLM; read sub-pools per region, write pools at home; idle read GPUs lent, back in ≤ 2 s</text>
+<text x="632" y="493.0" class="bd">•</text>
+<text x="643" y="493.0" class="b">C0 write: 448 GPUs at home (embedding 222, claim extraction 195); read: 335 in 2 regions</text>
+<text x="632" y="511.0" class="bd">•</text>
+<text x="643" y="511.0" class="b">A manifest names ≤ 2 model sets; each request binds exactly one</text>
+<text x="632" y="529.0" class="bd">•</text>
+<text x="643" y="529.0" class="b">A runtime binds only with a certificate of numerical equivalence</text>
+<text x="632" y="547.0" class="bd">•</text>
+<text x="643" y="547.0" class="b">Protection order: fresh &gt; refresh &gt; discovery &gt; dual-write &gt; repair &gt; backfill &gt; shadow</text>
+<text x="632" y="565.0" class="bd">•</text>
+<text x="643" y="565.0" class="b">A canary row per write batch: a deviation rejects it; 2 in 10 min quarantine the GPU</text>
+<rect class="cw" x="58" y="598.5" width="550" height="135.5" rx="8"/>
+<text x="70" y="621.5" class="ct">Migrations</text>
+<text x="70" y="640.5" class="bd">•</text>
+<text x="81" y="640.5" class="b">proposed → approved → expand → backfill → verify → cut over → bake → contract → done</text>
+<text x="70" y="658.5" class="bd">•</text>
+<text x="81" y="658.5" class="b">Modes: atomic, convergent, bucket-atomic, aggregate-diff; at most two live versions</text>
+<text x="70" y="676.5" class="bd">•</text>
+<text x="81" y="676.5" class="b">Re-embed: 181,309 GPU-hours; 2,048 GPUs booked for 96 h; 247 h end to end, ≈ $1.32M</text>
+<text x="70" y="694.5" class="bd">•</text>
+<text x="81" y="694.5" class="b">Dual write; cutover is one structural release per region; a 72 h bake keeps old T0 + T1</text>
+<rect class="cq" x="620" y="598.5" width="550" height="135.5" rx="8"/>
+<text x="632" y="621.5" class="ct">Removal copies</text>
+<text x="632" y="640.5" class="bd">•</text>
+<text x="643" y="640.5" class="b">Deny set: 5-voter quorum; hides ≤ 15 min p99; fails closed if its heartbeat is &gt; 10 min old</text>
+<text x="632" y="658.5" class="bd">•</text>
+<text x="643" y="658.5" class="b">35 registered copy classes: packs, segments, caches, KE claims, entity pages, stats</text>
+<text x="632" y="676.5" class="bd">•</text>
+<text x="643" y="676.5" class="b">Mechanisms: read filter, rewrite per cycle, compaction, TTL, substitute, crypto-shred</text>
+<text x="632" y="694.5" class="bd">•</text>
+<text x="643" y="694.5" class="b">Purge within 30 days: cycles every 3.5 days ride compaction, forced by day 20</text>
+<text x="632" y="712.5" class="bd">•</text>
+<text x="643" y="712.5" class="b">Verified only by per-class, per-region receipts; a legal hold delays purge, never hiding</text>
+<rect class="pn" x="58" y="748.0" width="1112" height="179.0" rx="8"/>
+<text x="72" y="771.0" class="ct">Observation commit: write once, then one fenced commit</text>
+<path class="r" d="M197.4 850.5 L218.4 850.5" marker-end="url(#mr)"/>
+<path class="r" d="M346.7 850.5 L358.7 850.5 L358.7 815.2 L394.4 815.2" marker-end="url(#mr)"/>
+<path class="r" d="M346.7 850.5 L358.7 850.5 L358.7 885.8 L394.4 885.8" marker-end="url(#mr)"/>
+<path class="r" d="M522.7 815.2 L534.7 815.2 L534.7 850.5 L543.7 850.5" marker-end="url(#mr)"/>
+<path class="r" d="M522.7 885.8 L534.7 885.8 L534.7 850.5 L543.7 850.5" marker-end="url(#mr)"/>
+<path class="r" d="M672.1 850.5 L693.1 850.5" marker-end="url(#mr)"/>
+<path class="r" d="M821.4 850.5 L842.4 850.5" marker-end="url(#mr)"/>
+<path class="r" d="M970.8 850.5 L1027.7 850.5" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="134.675" y="854.5" class="fn">Decoded body</text>
+<rect class="nq" x="221.35" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="284.025" y="847.8" class="fn">Digest = head</text>
+<text x="284.025" y="861.2" class="fn">digest?</text>
+<rect class="nd" x="397.37" y="788.0" width="125.35" height="54.5" rx="6"/>
+<text x="460.045" y="812.5" class="fn">Pointer observation,</text>
+<text x="460.045" y="826.0" class="fn">no payload</text>
+<rect class="nd" x="397.37" y="858.5" width="125.35" height="54.5" rx="6"/>
+<text x="460.045" y="883.0" class="fn">Create-only payload</text>
+<text x="460.045" y="896.5" class="fn">pack (64 MiB)</text>
+<rect class="nd" x="546.72" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="609.395" y="847.8" class="fn">Shard committer:</text>
+<text x="609.395" y="861.2" class="fn">CAS on epoch</text>
+<rect class="nq" x="696.07" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="758.745" y="847.8" class="fn">Table version = the</text>
+<text x="758.745" y="861.2" class="fn">commit point</text>
+<rect class="nd" x="845.42" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="908.095" y="841.0" class="fn">Docs fragments +</text>
+<text x="908.095" y="854.5" class="fn">packs (new payloads</text>
+<text x="908.095" y="868.0" class="fn">only)</text>
+<rect class="nd" x="1030.65" y="823.2" width="125.35" height="54.5" rx="6"/>
+<text x="1093.33" y="847.8" class="fn">Hydrate: deny check,</text>
+<text x="1093.33" y="861.2" class="fn">one ranged GET</text>
+<text x="362.7" y="810.2" class="el">same</text>
+<text x="362.7" y="880.8" class="el">new</text>
+<rect class="lb" x="971.77" y="833.5" width="57.88" height="16.0" rx="2"/>
+<text x="1000.71" y="845.5" class="el" text-anchor="middle">published</text>
+<rect class="pn" x="58" y="941.0" width="1112" height="152.0" rx="8"/>
+<text x="72" y="964.0" class="ct">Derived-column planner</text>
+<path class="r" d="M222.0 1001.5 L234.0 1001.5 L234.0 1030.0 L250.4 1030.0" marker-end="url(#mr)"/>
+<path class="r" d="M222.0 1058.5 L234.0 1058.5 L234.0 1030.0 L250.4 1030.0" marker-end="url(#mr)"/>
+<path class="r" d="M403.4 1030.0 L431.8 1030.0" marker-end="url(#mr)"/>
+<path class="r" d="M584.8 1030.0 L596.8 1030.0 L596.8 1001.5 L613.3 1001.5" marker-end="url(#mr)"/>
+<path class="r" d="M584.8 1030.0 L596.8 1030.0 L596.8 1058.5 L613.3 1058.5" marker-end="url(#mr)"/>
+<path class="r" d="M766.3 1001.5 L778.3 1001.5 L778.3 1030.0 L794.7 1030.0" marker-end="url(#mr)"/>
+<path class="r" d="M766.3 1058.5 L778.3 1058.5 L778.3 1030.0 L794.7 1030.0" marker-end="url(#mr)"/>
+<path class="r" d="M947.7 1030.0 L959.7 1030.0 L959.7 1001.5 L1003.0 1001.5" marker-end="url(#mr)"/>
+<path class="x" d="M947.7 1030.0 L959.7 1030.0 L959.7 1058.5 L1003.0 1058.5" marker-end="url(#mx)"/>
+<rect class="nd" x="72" y="981.0" width="150" height="41.0" rx="6"/>
+<text x="147" y="998.8" class="fn">New table version or</text>
+<text x="147" y="1012.2" class="fn">summary diff</text>
+<rect class="ni" x="72" y="1038.0" width="150" height="41.0" rx="6"/>
+<text x="147" y="1062.5" class="fn">Definition registry</text>
+<rect class="nq" x="253.424" y="1009.5" width="150" height="41.0" rx="6"/>
+<text x="328.424" y="1027.2" class="fn">Planner: desired minus</text>
+<text x="328.424" y="1040.8" class="fn">actual</text>
+<rect class="nd" x="434.848" y="1009.5" width="150" height="41.0" rx="6"/>
+<text x="509.848" y="1027.2" class="fn">Work descriptors (refs</text>
+<text x="509.848" y="1040.8" class="fn">only)</text>
+<rect class="nd" x="616.272" y="981.0" width="150" height="41.0" rx="6"/>
+<text x="691.272" y="1005.5" class="fn">CPU groups</text>
+<rect class="nd" x="616.272" y="1038.0" width="150" height="41.0" rx="6"/>
+<text x="691.272" y="1062.5" class="fn">GPU groups</text>
+<rect class="nq" x="797.696" y="1009.5" width="150" height="41.0" rx="6"/>
+<text x="872.696" y="1027.2" class="fn">Shard commit authority:</text>
+<text x="872.696" y="1040.8" class="fn">binding check</text>
+<rect class="nd" x="1006" y="981.0" width="150" height="41.0" rx="6"/>
+<text x="1081" y="1005.5" class="fn">Bound value: active</text>
+<rect class="nf" x="1006" y="1038.0" width="150" height="41.0" rx="6"/>
+<text x="1081" y="1055.8" class="fn">Inactive candidate: kept,</text>
+<text x="1081" y="1069.2" class="fn">never bound</text>
+<text x="963.696" y="996.5" class="el">holds</text>
+<text x="963.696" y="1053.5" class="elx">fails</text>
+<rect class="pn" x="58" y="1107.0" width="1112" height="179.0" rx="8"/>
+<text x="72" y="1130.0" class="ct">Re-embed or migrate: expand, prove, then contract</text>
+<path class="r" d="M206.3 1174.2 L227.3 1174.2" marker-end="url(#mr)"/>
+<path class="r" d="M364.6 1174.2 L385.6 1174.2" marker-end="url(#mr)"/>
+<path class="r" d="M522.9 1174.2 L543.9 1174.2" marker-end="url(#mr)"/>
+<path class="r" d="M681.1 1174.2 L702.1 1174.2" marker-end="url(#mr)"/>
+<path class="r" d="M839.4 1174.2 L860.4 1174.2" marker-end="url(#mr)"/>
+<path class="r" d="M997.7 1174.2 L1018.7 1174.2" marker-end="url(#mr)"/>
+<path class="x" d="M930.6 1201.5 L930.6 1214.5" marker-end="url(#mx)"/>
+<rect class="nd" x="72" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="139.143" y="1178.2" class="fn">Proposed, approved</text>
+<rect class="nd" x="230.286" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="297.429" y="1178.2" class="fn">Expand: dual write on</text>
+<rect class="nd" x="388.571" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="455.714" y="1171.5" class="fn">Backfill T0 ▸ gate ▸ T1</text>
+<text x="455.714" y="1185.0" class="fn">▸ gate ▸ T2</text>
+<rect class="nq" x="546.857" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="614" y="1178.2" class="fn">Verify parity + gates</text>
+<rect class="nd" x="705.143" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="772.286" y="1164.8" class="fn">Cut over: home, then</text>
+<text x="772.286" y="1178.2" class="fn">the second region after</text>
+<text x="772.286" y="1191.8" class="fn">24 h</text>
+<rect class="nd" x="863.429" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="930.571" y="1171.5" class="fn">Bake 72 h; old space</text>
+<text x="930.571" y="1185.0" class="fn">kept on T0 + T1</text>
+<rect class="nd" x="1021.71" y="1147.0" width="134.286" height="54.5" rx="6"/>
+<text x="1088.86" y="1164.8" class="fn">Contract: retire old;</text>
+<text x="1088.86" y="1178.2" class="fn">pinned releases served</text>
+<text x="1088.86" y="1191.8" class="fn">≥ 7 days</text>
+<rect class="nf" x="863.429" y="1217.5" width="134.286" height="54.5" rx="6"/>
+<text x="930.571" y="1235.2" class="fn">Rollback: one release</text>
+<text x="930.571" y="1248.8" class="fn">per region to the old</text>
+<text x="930.571" y="1262.2" class="fn">space</text>
+<text x="936.571" y="1212.0" class="elx">rollback</text>
+<rect class="pn" x="58" y="1300.0" width="1112" height="152.0" rx="8"/>
+<text x="72" y="1323.0" class="ct">Removal that is proved</text>
+<path class="r" d="M216.3 1389.0 L237.3 1389.0" marker-end="url(#mr)"/>
+<path class="r" d="M384.6 1389.0 L396.6 1389.0 L396.6 1360.5 L503.9 1360.5" marker-end="url(#mr)"/>
+<path class="r" d="M384.6 1389.0 L396.6 1389.0 L396.6 1417.5 L503.9 1417.5" marker-end="url(#mr)"/>
+<path class="r" d="M651.1 1417.5 L672.1 1417.5" marker-end="url(#mr)"/>
+<path class="r" d="M819.4 1417.5 L840.4 1417.5" marker-end="url(#mr)"/>
+<path class="r" d="M987.7 1417.5 L1008.7 1417.5" marker-end="url(#mr)"/>
+<rect class="ni" x="72" y="1368.5" width="144.287" height="41.0" rx="6"/>
+<text x="144.143" y="1393.0" class="fn">Removal request</text>
+<rect class="nq" x="240.287" y="1368.5" width="144.287" height="41.0" rx="6"/>
+<text x="312.43" y="1393.0" class="fn">Quorum deny set</text>
+<rect class="nd" x="506.853" y="1340.0" width="144.287" height="41.0" rx="6"/>
+<text x="578.997" y="1357.8" class="fn">Hidden before the top-k</text>
+<text x="578.997" y="1371.2" class="fn">cut and at hydration</text>
+<rect class="nd" x="506.853" y="1397.0" width="144.287" height="41.0" rx="6"/>
+<text x="578.997" y="1414.8" class="fn">Closure over the copy</text>
+<text x="578.997" y="1428.2" class="fn">classes</text>
+<rect class="nd" x="675.14" y="1397.0" width="144.287" height="41.0" rx="6"/>
+<text x="747.283" y="1414.8" class="fn">Ride compaction, rewrite</text>
+<text x="747.283" y="1428.2" class="fn">packs</text>
+<rect class="nd" x="843.427" y="1397.0" width="144.287" height="41.0" rx="6"/>
+<text x="915.57" y="1414.8" class="fn">Receipt per class and</text>
+<text x="915.57" y="1428.2" class="fn">region</text>
+<rect class="nq" x="1011.71" y="1397.0" width="144.287" height="41.0" rx="6"/>
+<text x="1083.86" y="1414.8" class="fn">Purge log, replayed on</text>
+<text x="1083.86" y="1428.2" class="fn">restore</text>
+<text x="400.573" y="1355.5" class="el">≤ 15 min p99</text>
+<text x="400.573" y="1412.5" class="el">after all regions ack</text>
+<path class="kl" d="M40 48 L40 653.296 M40 846.704 L40 1452"/><text class="k" text-anchor="middle" transform="translate(44 750) rotate(-90)">INDEXING PATH · TABLES</text>
+</svg>

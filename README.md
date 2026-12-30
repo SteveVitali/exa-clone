@@ -25,25 +25,29 @@ nothing has been measured yet.**
   rounds of adversarial agent review checked it for consistency, coverage and buildability. Read it as a rigorous
   first draft that needs review from people who have built crawlers, indexes and agent runtimes.
 
-## The system at a glance
+## The design at a glance
 
-<a href="docs/overview/system-dark.svg?raw=true"><img alt="The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer." src="docs/overview/system-dark.svg"></a>
+<a href="docs/overview/system-dark.svg?raw=true"><img alt="The exa-clone contract and system map. Contract: the product surfaces, the design point, the invariants, the read set and clocks, the proposed service levels, and the regions. The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer." src="docs/overview/system-dark.svg"></a>
 
-Read the mint zones top down for a query and the dark-green zones bottom up for a page; select the diagram to open it
-full size. Numbers mark the order of steps inside a zone. A request passes the gateway, binds one read set (an index
-release, a Knowledge Engine cut and a model set) and reads only what that set pins; the agentic products own no index
-and call search as a tool. A fetched page becomes an immutable observation, flows through versioned tables into the
-web index and the Knowledge Engine, and goes live only when a release is published; vendor data and live feeds skip
-the crawler and go straight to the Knowledge Engine. One GPU plane serves both paths, and removal spans every layer:
-it applies before any ranking cut and again at hydration. Pills mark what arrives after the core (C1 to C3), and each
-zone names the Part of the spec that specifies it. The layers are the spec's HLD v2
-([§III.1](docs/spec_src/03_III_architecture.md#iii1-system-shape-hld-v2)).
+The image opens with the contract (the API surfaces, the design point, the invariants, the read set, the proposed
+service levels and the regions), then maps the system; select it to open it full size. Read the mint zones top down
+for a query and the dark-green zones bottom up for a page. Numbers mark the order of steps inside a zone. A request
+passes the gateway, binds one read set (an index release, a Knowledge Engine cut and a model set) and reads only what
+that set pins; the agentic products own no index and call search as a tool. A fetched page becomes an immutable
+observation, flows through versioned tables into the web index and the Knowledge Engine, and goes live only when a
+release is published; vendor data and live feeds skip the crawler and go straight to the Knowledge Engine. One GPU
+plane serves both paths, and removal spans every layer: it applies before any ranking cut and again at hydration.
+Pills mark what arrives after the core (C1 to C3), and each zone names the Part of the spec that specifies it. The
+layers are the spec's HLD v2 ([§III.1](docs/spec_src/03_III_architecture.md#iii1-system-shape-hld-v2)).
 
-The [full design board](docs/overview/board-light.svg?raw=true) ([dark](docs/overview/board-dark.svg?raw=true))
-goes a level deeper in nine areas, from the API contract and invariants to failure scenarios and the build ladder.
-Its source, [`systems-design.excalidraw`](docs/overview/systems-design.excalidraw), opens at
-[excalidraw.com](https://excalidraw.com). The diagram and the board are orientation aids, rendered by
-`docs/overview/build_svgs.py`; where they differ from the spec, the spec wins.
+**The full design** continues in [seven more sections](docs/overview/design.md): the distributed crawl, the table
+platform, the Knowledge Engine, indexing, serving and the agentic products, the technology matrix, and the failure
+drills, build ladder and principles. Each section has the same style and lays out its mechanisms as cards and flows
+(owner fencing, robots, publish P1 to P7, entity resolution, cited answers), with every label also given as text.
+The whole design is also [one image](docs/overview/design-dark.svg?raw=true). The original hand-drawn board is kept
+beside it ([light](docs/overview/board-light.svg?raw=true), [dark](docs/overview/board-dark.svg?raw=true),
+[source](docs/overview/systems-design.excalidraw)) but is no longer maintained. Everything is rendered from
+`docs/overview/design_content.py` by `docs/overview/build_svgs.py`; where it differs from the spec, the spec wins.
 
 ## Ten design decisions worth arguing with
 

@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Render the README's diagrams as standalone SVGs.
+"""Render the exa-clone design: one canonical design in nine sections, plus the original board.
 
 Sources, next to this script:
-  systems-design.excalidraw   the full design board; open it at https://excalidraw.com to edit it
-  render_system()             the README's system diagram, after spec §III.1 (HLD v2)
+  design_content.py           every card, flow, table and record strip of sections 0 and 2-8, as data
+  system_body()               section 1, the system map, after spec §III.1 (HLD v2)
+  systems-design.excalidraw   the original hand-drawn board, kept as it was and no longer maintained
 
-Outputs, next to this script:
-  system-dark.svg                         the whole system, readable inline; dark only, by design
-  board-light.svg, board-dark.svg         the whole board, for opening full size
+Outputs, next to this script (dark only, by design, except the board):
+  system-dark.svg                   the README image: section 0 (the contract) and section 1 (the map)
+  design/NN-name.svg                one image per section, for design.md
+  design-dark.svg                   the whole design as one image
+  design.md                         the section-by-section page, with each section's text for search
+  board-light.svg, board-dark.svg   the board, drawn in a clean style
+The build also keeps the README's alt text for system-dark.svg equal to the image's own label.
 
-The board is drawn in a clean style rather than Excalidraw's hand-drawn one. Only the element
-kinds the board uses are supported (rectangles, straight or bent arrows, free text); anything
-else stops the build. Each SVG carries its own colours, because an image cannot read the
-page's CSS. The system diagram checks its own text widths and stops the build when a label
-would overflow its box. Run with --check to fail when a committed SVG differs from what the
-sources give.
+The design checks its own text widths and stops the build when a label would overflow its box; set
+DESIGN_LINT=1 to list card bullets that wrap to a stub line. Each SVG carries its own colours,
+because an image cannot read the page's CSS. Run with --check to fail when a committed output
+differs from what the sources give.
 """
 import html
 import json
+import os
 import pathlib
 import sys
 
@@ -176,7 +180,7 @@ def render_board(theme: dict) -> str:
 # query path. Labels are plain English and each zone names the Part of the spec that owns it.
 # Figures are the spec's design point (Appendix H, worksheet v4); latencies are targets.
 SYS = dict(ink="#eef1ef", mute="#a4aca7", card="#161b22", field="#11372a", pale="#0f2219",
-           acc="#b8f5d0", bg="#0d1117")
+           acc="#b8f5d0", bg="#0d1117", soft="#d6dcd8", warn="#f2b6a6", wfill="#2a1714")
 
 SYS_STYLE = """
 text{{font-family:{font};font-size:12px;fill:{ink}}}
@@ -265,7 +269,8 @@ def S(name, *details, stage=None, kind="step"):
     return dict(name=name, details=details, stage=stage, kind=kind)
 
 
-def render_system() -> str:
+def system_body(number=None) -> tuple[str, float]:
+    """The system map. With a number it opens with a section header, as in the full design."""
     c = SYS
     out: list[str] = []
     over: list[str] = []
@@ -371,8 +376,12 @@ def render_system() -> str:
         fit(s, 12, y1 - y0 - 16, "channel label")
 
     # ---- title and clients
-    t(L, 30, "exa-clone: the system at a glance", "title")
-    t(R, 30, "a design spec for a search engine and agent runtime; every zone names its Part of the spec", "zn", "end")
+    if number is None:
+        t(L, 30, "exa-clone: the system at a glance", "title")
+        t(R, 30, "a design spec for a search engine and agent runtime; every zone names its Part of the spec", "zn", "end")
+    else:
+        out.append(section_header(number, "The system at a glance", "Part III",
+                                  "the layers of HLD v2; every zone names its Part of the spec"))
     y = 48
     rect(L, y, R - L, 40, "ext", 20)
     s = "Clients: AI agents and apps · Python and TypeScript SDKs · MCP adapter · webhook receivers (C1)"
@@ -625,21 +634,639 @@ def render_system() -> str:
     H = ly + 40
 
     if over:
-        raise SystemExit("text overflows:\n  " + "\n  ".join(over))
-    style = SYS_STYLE.format(font=FONT, **c)
+        raise SystemExit("text overflows in the system map:\n  " + "\n  ".join(over))
+    return "\n".join(out), H
+
+
+# ---------------------------------------------------------------- the design sections
+
+# The unified design is the system map plus eight sections of cards, flows, tables and record
+# strips. They share the map's palette and its meaning: mint is the query path, dark green the
+# indexing path, dashed boxes sit outside the system. Warm red marks failures and refusals.
+# Content lives in design_content.py; this part only lays it out and checks it fits.
+SEC_STYLE = """
+.sn{{fill:{acc};font-weight:700;font-size:22px}}
+.sx{{font-weight:700;font-size:20px}}
+.ct{{font-weight:700;font-size:13px}}
+.cx{{fill:{warn};font-weight:700;font-size:13px}}
+.b{{fill:{soft};font-size:11.5px}}
+.bd{{fill:{mute};font-size:11.5px}}
+.bx{{fill:{warn};font-size:11.5px}}
+.fn{{font-size:11px;text-anchor:middle}}
+.el{{fill:{mute};font-size:10.5px;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
+.elx{{fill:{warn};font-size:10.5px;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
+.th{{fill:{acc};font-size:10.5px;font-weight:700;letter-spacing:.06em}}
+.td{{fill:{soft};font-size:11.5px}}
+.tdb{{font-weight:600;font-size:11.5px}}
+.c0{{fill:{card};stroke:{mute};stroke-width:1}}
+.cw{{fill:{pale};stroke:{mute};stroke-width:1}}
+.cr{{fill:{field};stroke:{mute};stroke-width:1}}
+.cq{{fill:{card};stroke:{acc};stroke-width:1.4}}
+.cf{{fill:{wfill};stroke:{warn};stroke-width:1.2}}
+.pn{{fill:{bg};stroke:{mute};stroke-width:1}}
+.lb{{fill:{bg}}}
+.nd{{fill:{card};stroke:{ink};stroke-width:1}}
+.nq{{fill:{field};stroke:{acc};stroke-width:1.3}}
+.nf{{fill:{wfill};stroke:{warn};stroke-width:1.1}}
+.ni{{fill:{bg};stroke:{ink};stroke-width:1.1;stroke-dasharray:4 3}}
+.rw{{fill:#1c232c}}
+.ru{{stroke:{mute};stroke-width:.8}}
+.x{{stroke:{warn};stroke-width:1.2;fill:none;stroke-linejoin:round}}
+"""
+
+BUL, BUL_LH, NODE, NODE_LH, CELL, CELL_LH = 11.5, 15.5, 11, 13.5, 11.5, 15
+
+
+GLUE = {"≈", "≤", "≥", "<", ">", "=", "≠", "×", "~"}
+UNITS = {"s", "ms", "min", "h", "d", "days", "b", "kb", "mb", "gb", "tb", "pb", "mib", "gib", "%"}
+
+
+def wrap(s: str, size: float, room: float, over: list, what: str, bold=False) -> list[str]:
+    """Greedy word wrap with the text_w estimate; a word wider than the room is an overflow."""
+    lines, cur = [], ""
+    words = []
+    for word in s.split(" "):  # keep a sign such as ≈ or ≤, and a unit, on the same line as its number
+        last = words[-1].split(" ")[-1] if words else ""
+        if words and (last in GLUE or (last[-1:].isdigit() and (word in GLUE - {"≈", "~"}
+                                                                  or word.rstrip(",;:)").lower() in UNITS))):
+            words[-1] += " " + word
+        else:
+            words.append(word)
+    for word in words:
+        trial = f"{cur} {word}" if cur else word
+        if text_w(trial, size, bold) <= room:
+            cur = trial
+            continue
+        if cur:
+            lines.append(cur)
+        cur = word
+        if text_w(word, size, bold) > room:
+            over.append(f"{what}: word {word!r} is wider than {room:.0f} px")
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+class Body:
+    """SVG elements for one section, drawn from y = 0, with the build's overflow guard."""
+
+    def __init__(self, what: str):
+        self.out: list[str] = []
+        self.over: list[str] = []
+        self.what = what
+
+    def t(self, x, y, s, cls, anchor="start"):
+        a = "" if anchor == "start" else f' text-anchor="{anchor}"'
+        self.out.append(f'<text x="{x:g}" y="{y:.1f}" class="{cls}"{a}>{esc(s)}</text>')
+
+    def rect(self, x, y, w, h, cls, rx=6):
+        self.out.append(f'<rect class="{cls}" x="{x:g}" y="{y:.1f}" width="{w:g}" height="{h:.1f}" rx="{rx:g}"/>')
+
+    def wire(self, pts, kind="r", head=True):
+        d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+        m = f' marker-end="url(#m{kind})"' if head else ""
+        self.out.append(f'<path class="{kind}" d="{d}"{m}/>')
+
+    def fit(self, s, size, room, where, bold=False):
+        need = text_w(s, size, bold)
+        if need > room:
+            self.over.append(f"{self.what} / {where}: {s!r} needs {need:.0f} px, has {room:.0f}")
+
+    def wrap(self, s, size, room, where, bold=False):
+        return wrap(s, size, room, self.over, f"{self.what} / {where}", bold)
+
+
+def section_header(number, title, part, note) -> str:
+    b = Body(f"section {number}")
+    b.t(L, 30, str(number), "sn")
+    x = L + text_w(str(number), 22, True) + 12
+    b.t(x, 30, title, "sx")
+    x += text_w(title, 20, True) + 12
+    if part:
+        b.t(x, 30, part, "p")
+        x += text_w(part, 12, True)
+    if note:
+        b.fit(note, 12, R - x - 24, "note")
+        b.t(R, 30, note, "zn", "end")
+    if b.over:
+        raise SystemExit("text overflows:\n  " + "\n  ".join(b.over))
+    return "\n".join(b.out)
+
+
+CARD_CLS = {"": "c0", "write": "cw", "read": "cr", "gate": "cq", "fail": "cf"}
+
+
+LINT: list[str] = []
+
+
+def card_lines(b, c, w):
+    pad = 12
+    room = (w - 2 * pad - 11) * 0.98  # the width estimate can run a little short
+    lines = []
+    for i, item in enumerate(c["bullets"]):
+        wrapped = b.wrap(item, BUL, room, c["title"])
+        if len(wrapped) > 1 and text_w(wrapped[-1], BUL) < room * 0.3:
+            LINT.append(f"{b.what} / {c['title']}: over by {text_w(item, BUL) - room:.0f} px: {item!r}")
+        for j, ln in enumerate(wrapped):
+            lines.append((i, j, ln))
+    return lines
+
+
+def card_height(b, c, w):
+    lines = card_lines(b, c, w)
+    gaps = len(c["bullets"]) - 1
+    return 40 + len(lines) * BUL_LH + gaps * 2.5 + 8
+
+
+def draw_card(b, c, x, y, w, h):
+    pad = 12
+    b.rect(x, y, w, h, CARD_CLS[c.get("kind", "")], 8)
+    title_room = w - 2 * pad - (36 if c.get("stage") else 0)
+    b.fit(c["title"], 13, title_room, "card title", True)
+    b.t(x + pad, y + 23, c["title"], "cx" if c.get("kind") == "fail" else "ct")
+    if c.get("stage"):
+        b.rect(x + w - 38, y + 11, 26, 15, "stg", 7.5)
+        b.t(x + w - 25, y + 22, c["stage"], "st", "middle")
+    cls = "bx" if c.get("kind") == "fail" else "b"
+    yy = y + 42
+    prev = None
+    for i, j, ln in card_lines(b, c, w):
+        if prev is not None and i != prev:
+            yy += 2.5
+        if j == 0:
+            b.t(x + pad, yy, "•", "bd")
+        b.t(x + pad + 11, yy, ln, cls)
+        yy += BUL_LH
+        prev = i
+
+
+def draw_cards(b, cards, y, x0=L, x1=R, cols=2, gap=12):
+    """Cards in rows of `cols`; a card may span two columns. Each row takes its tallest card."""
+    cw = (x1 - x0 - gap * (cols - 1)) / cols
+    rows, row, used = [], [], 0
+    for c in cards:
+        span = c.get("span", 1)
+        if used + span > cols:
+            rows.append(row)
+            row, used = [], 0
+        row.append((c, used, span))
+        used += span
+    if row:
+        rows.append(row)
+    for row in rows:
+        h = max(card_height(b, c, cw * span + gap * (span - 1)) for c, _, span in row)
+        for c, col, span in row:
+            draw_card(b, c, x0 + col * (cw + gap), y, cw * span + gap * (span - 1), h)
+        y += h + gap
+    return y - gap
+
+
+def draw_flow(b, f, x, y, w):
+    """A small flow: nodes on a (column, row) grid, joined by elbow wires; back edges run below."""
+    g = 3
+    pad = 14
+    nodes = {k: dict(col=c, row=r, text=s, kind=kind) for k, c, r, s, *rest in f["nodes"]
+             for kind in [rest[0] if rest else ""]}
+    ncols = max(n["col"] for n in nodes.values()) + 1
+    inner = w - 2 * pad
+    gaps = [f.get("gap", 24)] * max(ncols - 1, 0)
+    for e in f.get("edges", []):  # a labelled wire into a column widens the gap before it
+        a, z = nodes[e[0]], nodes[e[1]]
+        lab = e[2] if len(e) > 2 else ""
+        if lab and z["col"] > a["col"] and (len(e) < 5 or e[4] in ("straight", "elbow")):
+            k = z["col"] - 1
+            elbow = a["row"] != z["row"]
+            gaps[k] = max(gaps[k], text_w(lab, 10.5) + (24 if elbow else 12))
+    nw = min(f.get("nw", 150), (inner - sum(gaps)) / ncols)
+    spare = inner - ncols * nw - sum(gaps)
+    if ncols > 1 and spare > 0:
+        add = min(spare / (ncols - 1), f.get("gapmax", 70) - min(gaps))
+        gaps = [gp + max(add, 0) for gp in gaps]
+    span = ncols * nw + sum(gaps)
+    x0 = x + pad + (inner - span) / 2
+    colx = [x0]
+    for gp in gaps:
+        colx.append(colx[-1] + nw + gp)
+    for n in nodes.values():
+        n["lines"] = b.wrap(n["text"], NODE, nw - 14, f"{f['title']} node")
+    nh = max(len(n["lines"]) for n in nodes.values()) * NODE_LH + 14
+    pitch = nh + f.get("vgap", 16)
+    above = any(len(e) > 4 and e[4] in ("above", "upleft") for e in f.get("edges", []))
+    top = y + 40 + (16 if f.get("sub") else 0) + (16 if above else 0)
+    for n in nodes.values():
+        n["x"] = colx[n["col"]]
+        n["y"] = top + n["row"] * pitch
+    bottom = max(n["y"] for n in nodes.values()) + nh
+    loops = 0
+    labels = []
+    paths = []
+    for e in f.get("edges", []):
+        a, z = nodes[e[0]], nodes[e[1]]
+        lab = e[2] if len(e) > 2 else ""
+        kind = e[3] if len(e) > 3 else "r"
+        lcls = "elx" if kind == "x" else "el"
+        ay, zy = a["y"] + nh / 2, z["y"] + nh / 2
+        between = [n for n in nodes.values() if n is not a and n is not z and abs(n["y"] - a["y"]) < 1
+                   and min(a["col"], z["col"]) < n["col"] < max(a["col"], z["col"])]
+        route = e[4] if len(e) > 4 else None
+        if route is None:
+            if z["col"] > a["col"] and abs(a["y"] - z["y"]) < 1 and not between:
+                route = "straight"
+            elif z["col"] > a["col"]:
+                route = "elbow"
+            elif z["col"] == a["col"]:
+                route = "vertical"
+            else:
+                route = "below"
+        if route == "straight":
+            dy = -6 if any(len(e2) > 4 and e2[4] == "back" and e2[0] == e[1] and e2[1] == e[0]
+                           for e2 in f.get("edges", [])) else 0
+            ay += dy
+            zy += dy
+            pts = [(a["x"] + nw, ay), (z["x"] - g, zy)]
+            if lab:
+                room = z["x"] - a["x"] - nw - 4
+                b.fit(lab, 10.5, room, f"{f['title']} edge label")
+                labels.append(((a["x"] + nw + z["x"]) / 2, ay - 5, lab, lcls, "middle"))
+        elif route in ("elbow", "late"):
+            gx = a["x"] + nw + min(12, (colx[a["col"] + 1] - a["x"] - nw) / 2)
+            def blocked(row_y, c0, c1):
+                return any(abs(n["y"] - row_y) < 1 and c0 < n["col"] < c1 for n in nodes.values())
+            late = route == "late" or (z["col"] - a["col"] > 1 and blocked(z["y"], a["col"], z["col"])
+                                       and not blocked(a["y"], a["col"], z["col"]))
+            if late:
+                gx = z["x"] - min(12, (z["x"] - colx[z["col"] - 1] - nw) / 2)  # run along a's row, turn late
+            pts = [(a["x"] + nw, ay), (gx, ay), (gx, zy), (z["x"] - g, zy)]
+            if lab:
+                b.fit(lab, 10.5, z["x"] - gx - 8, f"{f['title']} edge label")
+                labels.append((gx + 4, zy - 5, lab, lcls, "start"))
+        elif route == "vertical":
+            cx = a["x"] + nw / 2
+            if z["y"] > a["y"]:
+                pts = [(cx, a["y"] + nh), (cx, z["y"] - g)]
+            else:
+                pts = [(cx, a["y"]), (cx, z["y"] + nh + g)]
+            if lab:
+                labels.append((cx + 6, (pts[0][1] + pts[1][1]) / 2 + 4, lab, lcls, "start"))
+        elif route == "back":  # a second straight wire, leftwards, under the forward one
+            pts = [(a["x"], ay + 6), (z["x"] + nw + g, zy + 6)]
+            if lab:
+                labels.append(((a["x"] + z["x"] + nw) / 2, ay + 18, lab, lcls, "middle"))
+        else:  # below or above: leave and re-enter through the bottom (top) edges
+            if route == "below":
+                loops += 1
+                ly = bottom + 12 + 14 * (loops - 1)
+                pts = [(a["x"] + nw / 2 + 8, a["y"] + nh), (a["x"] + nw / 2 + 8, ly),
+                       (z["x"] + nw / 2 - 8, ly), (z["x"] + nw / 2 - 8, z["y"] + nh + g)]
+            else:
+                ly = top - 12
+                pts = [(a["x"] + nw / 2, a["y"]), (a["x"] + nw / 2, ly), (z["x"] + nw / 2, ly), (z["x"] + nw / 2, z["y"] - g)]
+            if lab:
+                labels.append(((pts[1][0] + pts[2][0]) / 2, ly + 4, lab, lcls, "middle"))
+        paths.append((pts, "x" if kind == "x" else kind))
+    hgt = bottom - y + (12 + 14 * (loops - 1) + 14 if loops else 0) + pad
+    b.rect(x, y, w, hgt, "pn", 8)
+    b.t(x + pad, y + 23, f["title"], "ct")
+    b.fit(f["title"], 13, w - 2 * pad, "flow title", True)
+    if f.get("sub"):
+        b.t(x + pad, y + 40, f["sub"], "d")
+        b.fit(f["sub"], 12, w - 2 * pad, f"{f['title']} sub")
+    for pts, kind in paths:
+        b.wire(pts, kind)
+    ncls = {"": "nd", "q": "nq", "f": "nf", "i": "ni"}
+    for n in nodes.values():
+        b.rect(n["x"], n["y"], nw, nh, ncls[n["kind"]], 6)
+        k = len(n["lines"])
+        ty = n["y"] + nh / 2 - (k - 1) * NODE_LH / 2 + 4
+        for i, ln in enumerate(n["lines"]):
+            b.t(n["x"] + nw / 2, ty + i * NODE_LH, ln, "fn")
+    for lx, ly_, lab, lcls, anchor in labels:
+        if anchor == "middle":  # a label centred on a wire gets a backing, so the wire stops at its edges
+            tw = text_w(lab, 10.5) + 10
+            b.rect(lx - tw / 2, ly_ - 12, tw, 16, "lb", 2)
+        b.t(lx, ly_, lab, lcls, anchor)
+    return hgt
+
+
+def flow_height(f, w):
+    probe = Body("probe")
+    return draw_flow(probe, f, 0, 0, w)
+
+
+def draw_table(b, tb, y, x0=L, x1=R):
+    pad = 12
+    w = x1 - x0
+    fr = [c[1] for c in tb["cols"]]
+    tot = sum(fr)
+    colw = [(w - 2 * pad) * f_ / tot for f_ in fr]
+    rows = []
+    for r in tb["rows"]:
+        cells = [b.wrap(cell, CELL, cw - 12, tb["title"], bold=(i == 0)) for i, (cell, cw) in enumerate(zip(r, colw))]
+        rows.append((cells, max(len(c) for c in cells) * CELL_LH + 9))
+    h = 40 + 22 + sum(rh for _, rh in rows) + 10
+    b.rect(x0, y, w, h, "c0", 8)
+    b.t(x0 + pad, y + 23, tb["title"], "ct")
+    if tb.get("note"):
+        b.t(x1 - pad, y + 23, tb["note"], "zn", "end")
+    yy = y + 40
+    cx = x0 + pad
+    for (head, _), cw in zip(tb["cols"], colw):
+        b.t(cx + 6, yy + 14, head.upper(), "th")
+        cx += cw
+    yy += 22
+    for k, (cells, rh) in enumerate(rows):
+        if k % 2 == 0:
+            b.rect(x0 + pad, yy, w - 2 * pad, rh, "rw", 3)
+        cx = x0 + pad
+        for i, (lines, cw) in enumerate(zip(cells, colw)):
+            for j, ln in enumerate(lines):
+                b.t(cx + 6, yy + 15 + j * CELL_LH, ln, "tdb" if i == 0 else "td")
+            cx += cw
+        yy += rh
+    return y + h
+
+
+def draw_strip(b, st, y, x0=L, x1=R):
+    """Record strips: labelled rows of cells sized in shared units, then plain notes."""
+    pad = 12
+    w = x1 - x0
+    lw = st.get("labelw", 110)
+    units = max(sum(c[1] for c in row[1]) for row in st["rows"])
+    uw = (w - 2 * pad - lw - 6 * (max(len(r[1]) for r in st["rows"]) - 1)) / units
+    rh = 28
+    notes = [b.wrap(n, BUL, w - 2 * pad - 14, st["title"]) for n in st.get("notes", [])]
+    h = 40 + len(st["rows"]) * (rh + 8) + sum(len(n) for n in notes) * BUL_LH + (8 if notes else 0) + 6
+    b.rect(x0, y, w, h, "c0", 8)
+    b.t(x0 + pad, y + 23, st["title"], "ct")
+    if st.get("note"):
+        b.t(x1 - pad, y + 23, st["note"], "zn", "end")
+    yy = y + 40
+    for label, cells in st["rows"]:
+        b.t(x0 + pad, yy + 18, label, "tdb")
+        cx = x0 + pad + lw
+        for text, u, *k in cells:
+            cw = u * uw
+            kind = k[0] if k else ""
+            b.rect(cx, yy, cw, rh, {"": "nd", "f": "nf", "q": "nq", "i": "ni"}[kind], 5)
+            b.fit(text, NODE, cw - 10, f"{st['title']} cell")
+            b.t(cx + cw / 2, yy + 18, text, "fn")
+            cx += cw + 6
+        yy += rh + 8
+    for n in notes:
+        for j, ln in enumerate(n):
+            if j == 0:
+                b.t(x0 + pad, yy + 12, "→", "bd")
+            b.t(x0 + pad + 14, yy + 12, ln, "b")
+            yy += BUL_LH
+    return y + h
+
+
+def vlabel_svg(x, y0, y1, s, cls):
+    mid = (y0 + y1) / 2
+    half = text_w(s, 11, True) * 1.1 / 2 + 10
+    line = "kla" if cls == "ka" else "kl"
+    if y1 - y0 < 2 * half + 20:
+        raise SystemExit(f"margin label {s!r} needs {2 * half + 20:.0f} px, has {y1 - y0:.0f}")
+    return (f'<path class="{line}" d="M{x:g} {y0:g} L{x:g} {mid - half:g} M{x:g} {mid + half:g} L{x:g} {y1:g}"/>'
+            f'<text class="{cls}" text-anchor="middle" transform="translate({x + 4:g} {mid:g}) rotate(-90)">{esc(s)}</text>')
+
+
+def section_body(sec) -> tuple[str, float]:
+    """One section of the design: header, then its blocks in order, then the margin label."""
+    b = Body(f"section {sec['num']}")
+    b.out.append(section_header(sec["num"], sec["title"], sec.get("part"), sec.get("note")))
+    y = 48
+    blocks = sec["blocks"]
+    i = 0
+    while i < len(blocks):
+        blk = blocks[i]
+        kind = blk["type"]
+        if kind == "card":
+            run = []
+            while i < len(blocks) and blocks[i]["type"] == "card":
+                run.append(blocks[i])
+                i += 1
+            y = draw_cards(b, run, y, cols=sec.get("cols", 2)) + 14
+            continue
+        if kind == "flow":
+            if blk.get("half") and i + 1 < len(blocks) and blocks[i + 1]["type"] == "flow" and blocks[i + 1].get("half"):
+                hw = (R - L - 12) / 2
+                h = max(flow_height(blk, hw), flow_height(blocks[i + 1], hw))
+                blk_a, blk_b = dict(blk), dict(blocks[i + 1])
+                draw_flow_fixed(b, blk_a, L, y, hw, h)
+                draw_flow_fixed(b, blk_b, L + hw + 12, y, hw, h)
+                y += h + 14
+                i += 2
+                continue
+            h = draw_flow(b, blk, L, y, R - L)
+            y += h + 14
+        elif kind == "table":
+            y = draw_table(b, blk, y) + 14
+        elif kind == "strip":
+            y = draw_strip(b, blk, y) + 14
+        else:
+            raise SystemExit(f"unknown block type {kind}")
+        i += 1
+    y -= 14
+    b.out.append(vlabel_svg(40, 48, y, sec["margin"], "ka" if sec.get("path") == "read" else "k"))
+    if b.over:
+        raise SystemExit("text overflows:\n  " + "\n  ".join(b.over))
+    return "\n".join(b.out), y + 20
+
+
+def draw_flow_fixed(b, f, x, y, w, h):
+    """A half-width flow drawn to a shared height, so a pair of flows lines up."""
+    probe = Body("probe")
+    natural = draw_flow(probe, f, x, y, w)
+    sub = Body(b.what)
+    draw_flow(sub, f, x, y, w)
+    b.over += sub.over
+    for el in sub.out:
+        if el.startswith('<rect class="pn"'):
+            el = el.replace(f'height="{natural:.1f}"', f'height="{h:.1f}"')
+        b.out.append(el)
+
+
+def svg_doc(body: str, height: float, label: str) -> str:
+    c = SYS
+    style = (SYS_STYLE + SEC_STYLE).format(font=FONT, **c)
     marker = ('<marker id="m{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{s}" markerHeight="{s}" '
               'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{f}"/></marker>')
     defs = "<defs>" + "".join(marker.format(k=k, s=s, f=f) for k, s, f in
-                              (("w", 7, c["ink"]), ("a", 7, c["acc"]), ("r", 6, c["mute"]))) + "</defs>"
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H:g}" viewBox="0 0 {W} {H:g}" '
-            f'role="img" aria-label="{esc(SYSTEM_LABEL)}"><style>{style}</style>{defs}'
-            f'<rect width="100%" height="100%" fill="{c["bg"]}"/>\n' + "\n".join(out) + "\n</svg>\n")
+                              (("w", 7, c["ink"]), ("a", 7, c["acc"]), ("r", 6, c["mute"]),
+                               ("x", 6, c["warn"]))) + "</defs>"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height:g}" '
+            f'viewBox="0 0 {W} {height:g}" role="img" aria-label="{esc(label)}"><style>{style}</style>{defs}'
+            f'<rect width="100%" height="100%" fill="{c["bg"]}"/>\n' + body + "\n</svg>\n")
+
+
+def stack(parts, gap=36) -> tuple[str, float]:
+    """Stack section bodies top to bottom, with a rule between them."""
+    out, y = [], 0.0
+    for k, (body, h) in enumerate(parts):
+        if k:
+            out.append(f'<path class="kl" d="M{L} {y + gap / 2 - 8:g} L{R} {y + gap / 2 - 8:g}"/>')
+            y += gap
+        out.append(f'<g transform="translate(0 {y:g})">\n{body}\n</g>')
+        y += h
+    return "\n".join(out), y
+
+
+def design_header() -> tuple[str, float]:
+    """The full design's title strip: what it is, the legend, and the sections in order."""
+    b = Body("design header")
+    b.t(L, 30, "exa-clone: the whole design, end to end", "title")
+    b.t(R, 30, "a design spec, not a running system; where this differs from the spec, the spec wins", "zn", "end")
+    ly, x = 62, L
+    for kind, label in (("a", "query path"), ("w", "indexing path"), ("r", "next step"), ("x", "failure path")):
+        b.wire([(x, ly - 4), (x + 28, ly - 4)], kind)
+        b.t(x + 36, ly, label, "d")
+        x += 36 + text_w(label, 12) + 22
+    b.rect(x, ly - 12, 26, 15, "stg", 7.5)
+    b.t(x + 13, ly - 1, "C2", "st", "middle")
+    b.t(x + 34, ly, "added after the C0 core (C1–C3)", "d")
+    note = "figures: the design point (Appendix H v4); latencies are targets"
+    b.fit(note, 12, R - x - 34 - text_w("added after the C0 core (C1–C3)", 12) - 30, "legend note")
+    b.t(R, ly, note, "zn", "end")
+    ly, x = 88, L
+    for cls, label in (("cr", "query-path card"), ("cw", "indexing-path card"), ("cq", "gate or guarantee"),
+                       ("cf", "failure or refusal"), ("ni", "outside the system or the flow")):
+        b.rect(x, ly - 12, 26, 16, cls, 4)
+        b.t(x + 34, ly, label, "d")
+        x += 34 + text_w(label, 12) + 22
+    s = ("0 contract · 1 system map · 2 crawl · 3 tables · 4 Knowledge Engine · 5 indexing · 6 serving · "
+         "7 technology · 8 operations")
+    b.fit(s, 12, R - L, "contents")
+    b.t(L, ly + 26, s, "d")
+    ly += 26
+    if b.over:
+        raise SystemExit("text overflows:\n  " + "\n  ".join(b.over))
+    return "\n".join(b.out), ly + 40
+
+
+def body_of(sec) -> tuple[str, float]:
+    return system_body(sec["num"]) if sec.get("map") else section_body(sec)
+
+
+def section_label(sec) -> str:
+    """Alt text for one section's image: its title and the names of its cards and flows."""
+    if sec.get("map"):
+        return SYSTEM_LABEL
+    names = [blk.get("title") for blk in sec["blocks"]]
+    return f"Section {sec['num']} of the exa-clone design, {sec['title']} ({sec['part']}): " + "; ".join(names) + "."
+
+
+def section_text(sec) -> list[str]:
+    """Every label of one section as Markdown, for search and screen readers."""
+    if sec.get("map"):
+        return [SYSTEM_LABEL]
+    out = []
+    for blk in sec["blocks"]:
+        kind = blk["type"]
+        out.append(f"**{blk['title']}**" + (f" ({blk['stage']})" if blk.get("stage") else ""))
+        out.append("")
+        if kind == "card":
+            out += [f"- {x}" for x in blk["bullets"]]
+        elif kind == "flow":
+            names = {n[0]: n[3] for n in blk["nodes"]}
+            for e in blk["edges"]:
+                lab = f" ({e[2]})" if len(e) > 2 and e[2] else ""
+                out.append(f"- {names[e[0]]} → {names[e[1]]}{lab}")
+            linked = {k for e in blk["edges"] for k in e[:2]}
+            out += [f"- {names[k]}" for k in names if k not in linked]
+        elif kind == "table":
+            cols = [c[0] for c in blk["cols"]]
+            out.append("| " + " | ".join(cols) + " |")
+            out.append("|" + "---|" * len(cols))
+            out += ["| " + " | ".join(r) + " |" for r in blk["rows"]]
+        elif kind == "strip":
+            for label, cells in blk["rows"]:
+                out.append(f"- {label}: " + " · ".join(c[0] for c in cells))
+            out += [f"- {n}" for n in blk["notes"]]
+        out.append("")
+    return out
+
+
+def svg_name(sec) -> str:
+    return f"design/{sec['num']:02d}-{sec['slug']}.svg"
+
+
+def design_md(sections) -> str:
+    lines = [
+        "# The exa-clone design, section by section",
+        "",
+        "<!-- Generated by docs/overview/build_svgs.py from design_content.py; edit those, not this file. -->",
+        "",
+        "One canonical design in nine sections, drawn from the spec in [docs/spec_src](../spec_src). Each "
+        "section is one image; select an image to open it full size, or open "
+        "[the whole design as one image](design-dark.svg?raw=true). Under each image, \"Text of this section\" "
+        "holds every label as text. Where this page and the spec differ, the spec wins.",
+        "",
+        "How to read it: mint marks the query path and dark green the indexing path, as in the system map. A "
+        "mint outline marks a gate or a guarantee, warm red a failure or a refusal, and a dashed box something "
+        "outside the system or the flow. In a flow, grey wires are the next step and red wires a failure path. "
+        "Pills mark what arrives after the C0 core (C1 to C3), and every section names the Parts of the spec "
+        "that own it. Figures are the full-scale design point (Appendix H, worksheet v4); latencies are targets.",
+        "",
+        "The original hand-drawn board is kept beside this page as [systems-design.excalidraw]"
+        "(systems-design.excalidraw), with renders in [light](board-light.svg?raw=true) and "
+        "[dark](board-dark.svg?raw=true). It is not maintained; this page is.",
+        "",
+    ]
+    for sec in sections:
+        anchor = f"{sec['num']}-{sec['title'].lower()}"
+        anchor = "".join(ch for ch in anchor.replace(" ", "-") if ch.isalnum() or ch == "-")
+        lines.append(f"- [{sec['num']} · {sec['title']}](#{anchor})")
+    lines.append("")
+    for sec in sections:
+        name = svg_name(sec).split("/", 1)[1]
+        lines += [
+            f"## {sec['num']} {sec['title']}",
+            "",
+            f"*{sec['part']}.*" + (f" {sec['note'][0].upper()}{sec['note'][1:]}." if sec.get("note") else ""),
+            "",
+            f'<a href="design/{name}?raw=true"><img alt="{esc(section_label(sec))}" src="design/{name}"></a>',
+            "",
+            "<details><summary>Text of this section</summary>",
+            "",
+            *section_text(sec),
+            "",
+            "</details>",
+            "",
+        ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+README_LABEL = ("The exa-clone contract and system map. " + "Contract: the product surfaces, the design point, the "
+                "invariants, the read set and clocks, the proposed service levels, and the regions. ") + SYSTEM_LABEL
+
+
+def readme_with_alt(text: str) -> str:
+    """The README embeds system-dark.svg; keep its alt text equal to the image's own label."""
+    head = '<a href="docs/overview/system-dark.svg?raw=true"><img alt="'
+    if text.count(head) != 1:
+        raise SystemExit("README.md must embed docs/overview/system-dark.svg exactly once")
+    a = text.index(head) + len(head)
+    z = text.index('"', a)
+    return text[:a] + esc(README_LABEL) + text[z:]
 
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
+    sys.path.insert(0, str(HERE))
+    import design_content as dc
+    secs = dc.SECTIONS
+    bodies = {sec["num"]: body_of(sec) for sec in secs}
     outputs = {f"board-{t}.svg": (lambda t=t: render_board(THEMES[t])) for t in THEMES}
-    outputs["system-dark.svg"] = render_system
+    outputs["system-dark.svg"] = lambda: svg_doc(*stack([bodies[0], bodies[1]]), README_LABEL)
+    for sec in secs:
+        outputs[svg_name(sec)] = (lambda sec=sec: svg_doc(*bodies[sec["num"]], section_label(sec)))
+    outputs["design-dark.svg"] = lambda: svg_doc(*stack([design_header()] + [bodies[s["num"]] for s in secs]),
+                                                 "The whole exa-clone design, end to end: " +
+                                                 " ".join(section_label(s) for s in secs))
+    outputs["design.md"] = lambda: design_md(secs)
+    readme = HERE.parent.parent / "README.md"
+    outputs["../../README.md"] = lambda: readme_with_alt(readme.read_text())
     stale = []
     for name, render in outputs.items():
         out, text = HERE / name, render()
@@ -647,11 +1274,15 @@ def main() -> int:
             if not out.exists() or out.read_text() != text:
                 stale.append(name)
         else:
+            out.parent.mkdir(exist_ok=True)
             out.write_text(text)
+    if os.environ.get("DESIGN_LINT"):
+        for w in dict.fromkeys(LINT):
+            print("lint:", w)
     if stale:
         print("stale:", ", ".join(stale), "- run docs/overview/build_svgs.py")
         return 1
-    print("svgs up to date" if check else "svgs written")
+    print("design up to date" if check else "design written")
     return 0
 
 

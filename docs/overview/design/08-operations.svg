@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="529.5" viewBox="0 0 1200 529.5" role="img" aria-label="Section 8 of the exa-clone design, Failure drills, build ladder, principles (Parts XII–XV): Inject → detect → recover; Build ladder; At 10× traffic (corpus flat); Principles."><style>
+text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;fill:#eef1ef}
+.z{font-weight:700;font-size:15px}
+.title{font-weight:700;font-size:17px}
+.p{fill:#b8f5d0;font-weight:600;font-size:12px}
+.pi{fill:#a4aca7;font-weight:600;font-size:12px}
+.zn{fill:#a4aca7;font-size:12px}
+.n{font-weight:600;font-size:13px}
+.num{fill:#b8f5d0;font-weight:700}
+.numi{fill:#a4aca7;font-weight:700}
+.d{fill:#a4aca7;font-size:12px}
+.k{fill:#a4aca7;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ka{fill:#b8f5d0;font-size:11px;font-weight:700;letter-spacing:.08em}
+.t{fill:#a4aca7;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.ta{fill:#b8f5d0;font-weight:600;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.tg{fill:#a4aca7;font-size:11.5px}
+.st{fill:#b8f5d0;font-size:10px;font-weight:700}
+.box{fill:#161b22;stroke:#eef1ef;stroke-width:1.1}
+.em{fill:#161b22;stroke:#b8f5d0;stroke-width:2}
+.in{fill:#0d1117;stroke:#a4aca7;stroke-width:1.1}
+.ext{fill:#0d1117;stroke:#eef1ef;stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:#11372a;stroke:#eef1ef;stroke-width:1.4}
+.wz{fill:#0f2219;stroke:#eef1ef;stroke-width:1.1}
+.sh{fill:#0f2219;stroke:#a4aca7;stroke-width:1.1;stroke-dasharray:2 3}
+.tag{fill:#161b22;stroke:#a4aca7;stroke-width:.9}
+.stg{fill:#11372a;stroke:#b8f5d0;stroke-width:.8}
+.w{stroke:#eef1ef;stroke-width:1.4;fill:none;stroke-linejoin:round}
+.a{stroke:#b8f5d0;stroke-width:2.2;fill:none;stroke-linejoin:round}
+.r{stroke:#a4aca7;stroke-width:1.1;fill:none;stroke-linejoin:round}
+.kl{stroke:#a4aca7;stroke-width:1}
+.kla{stroke:#b8f5d0;stroke-width:1}
+
+.sn{fill:#b8f5d0;font-weight:700;font-size:22px}
+.sx{font-weight:700;font-size:20px}
+.ct{font-weight:700;font-size:13px}
+.cx{fill:#f2b6a6;font-weight:700;font-size:13px}
+.b{fill:#d6dcd8;font-size:11.5px}
+.bd{fill:#a4aca7;font-size:11.5px}
+.bx{fill:#f2b6a6;font-size:11.5px}
+.fn{font-size:11px;text-anchor:middle}
+.el{fill:#a4aca7;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.elx{fill:#f2b6a6;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.th{fill:#b8f5d0;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.td{fill:#d6dcd8;font-size:11.5px}
+.tdb{font-weight:600;font-size:11.5px}
+.c0{fill:#161b22;stroke:#a4aca7;stroke-width:1}
+.cw{fill:#0f2219;stroke:#a4aca7;stroke-width:1}
+.cr{fill:#11372a;stroke:#a4aca7;stroke-width:1}
+.cq{fill:#161b22;stroke:#b8f5d0;stroke-width:1.4}
+.cf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.2}
+.pn{fill:#0d1117;stroke:#a4aca7;stroke-width:1}
+.lb{fill:#0d1117}
+.nd{fill:#161b22;stroke:#eef1ef;stroke-width:1}
+.nq{fill:#11372a;stroke:#b8f5d0;stroke-width:1.3}
+.nf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.1}
+.ni{fill:#0d1117;stroke:#eef1ef;stroke-width:1.1;stroke-dasharray:4 3}
+.rw{fill:#1c232c}
+.ru{stroke:#a4aca7;stroke-width:.8}
+.x{stroke:#f2b6a6;stroke-width:1.2;fill:none;stroke-linejoin:round}
+</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker><marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b6a6"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<text x="58" y="30.0" class="sn">8</text>
+<text x="84.9248" y="30.0" class="sx">Failure drills, build ladder, principles</text>
+<text x="467.501" y="30.0" class="p">Parts XII–XV</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">every drill names its injection, its detection and its recovery</text>
+<rect class="c0" x="58" y="48.0" width="1112" height="294.0" rx="8"/>
+<text x="70" y="71.0" class="ct">Inject → detect → recover</text>
+<text x="76" y="102.0" class="th">INJECT</text>
+<text x="380.64" y="102.0" class="th">DETECT</text>
+<text x="674.4" y="102.0" class="th">RECOVER</text>
+<rect class="rw" x="70" y="110.0" width="1088" height="39.0" rx="3"/>
+<text x="76" y="125.0" class="tdb">A fetch cell or publisher pauses past its lease</text>
+<text x="380.64" y="125.0" class="td">epoch rejections at the gateway and publish</text>
+<text x="674.4" y="125.0" class="td">gateway self-fences, registry CAS refuses a stale epoch; a new crawl owner waits</text>
+<text x="674.4" y="140.0" class="td">≈ 33 s; a paused gateway sends ≤ its admitted permits</text>
+<text x="76" y="164.0" class="tdb">Extraction backlog after a fleet outage</text>
+<text x="380.64" y="164.0" class="td">queue age and bytes</text>
+<text x="674.4" y="164.0" class="td">cut fetch admission, keep raw, replay</text>
+<rect class="rw" x="70" y="173.0" width="1088" height="39.0" rx="3"/>
+<text x="76" y="188.0" class="tdb">Write GPUs down for 1 h (vector views lag)</text>
+<text x="380.64" y="188.0" class="td">vector lag and dip counts by tier</text>
+<text x="674.4" y="188.0" class="td">publish never waits; non-fresh T0 updates wait ≤ 30 min, then ship without a vector;</text>
+<text x="674.4" y="203.0" class="td">lexical intact</text>
+<text x="76" y="227.0" class="tdb">One shard slow, and the reranker slow</text>
+<text x="380.64" y="227.0" class="td">coverage, queue age</text>
+<text x="674.4" y="227.0" class="td">hedge at p95 to replicas holding the bound release; heavy → light; PARTIAL_RESULTS</text>
+<rect class="rw" x="70" y="236.0" width="1088" height="24.0" rx="3"/>
+<text x="76" y="251.0" class="tdb">Every replica of one KE partition stalls</text>
+<text x="380.64" y="251.0" class="td">partition stall time; a flat t_safe</text>
+<text x="674.4" y="251.0" class="td">bind an older consistent time (silent ≤ 30 s, stale bind ≤ 7 h); re-seed ≤ 30 min</text>
+<text x="76" y="275.0" class="tdb">The resolver merges two people</text>
+<text x="380.64" y="275.0" class="td">cluster-size jump, birth-year conflict, bridge count</text>
+<text x="674.4" y="275.0" class="td">unmerge in one KE transaction; a cannot-link lock after review</text>
+<rect class="rw" x="70" y="284.0" width="1088" height="24.0" rx="3"/>
+<text x="76" y="299.0" class="tdb">The removal feed goes stale</text>
+<text x="380.64" y="299.0" class="td">heartbeat age</text>
+<text x="674.4" y="299.0" class="td">replicas fail closed past 10 min, and page</text>
+<text x="76" y="323.0" class="tdb">The home region is lost</text>
+<text x="380.64" y="323.0" class="td">heartbeats</text>
+<text x="674.4" y="323.0" class="td">us-east4 serves FROZEN; removals go on through the quorum; spillover</text>
+<rect class="c0" x="58" y="356.0" width="362.667" height="153.5" rx="8"/>
+<text x="70" y="379.0" class="ct">Build ladder</text>
+<text x="70" y="398.0" class="bd">•</text>
+<text x="81" y="398.0" class="b">S0–S3: the C0 core on one host (v0), then gate MG-C0</text>
+<text x="70" y="416.0" class="bd">•</text>
+<text x="81" y="416.0" class="b">S4: C1; S5: read region + removal quorum; S6: C2; S7: C3</text>
+<text x="70" y="434.0" class="bd">•</text>
+<text x="81" y="434.0" class="b">S8–S9: scale-out to the design point, after gate MG-PROD</text>
+<text x="70" y="452.0" class="bd">•</text>
+<text x="81" y="452.0" class="b">Scale-out hooks: off in v0; nightly simulation at N ≥ 2</text>
+<text x="70" y="470.0" class="bd">•</text>
+<text x="81" y="470.0" class="b">Custom indexes ship an exact oracle mode; v0 serves it</text>
+<rect class="c0" x="432.667" y="356.0" width="362.667" height="153.5" rx="8"/>
+<text x="444.667" y="379.0" class="ct">At 10× traffic (corpus flat)</text>
+<text x="444.667" y="398.0" class="bd">•</text>
+<text x="455.667" y="398.0" class="b">Fan-out is the cost (≈ 4.3M shard RPC/s at peak): larger</text>
+<text x="455.667" y="413.5" class="b">shards, tier-first routing</text>
+<text x="444.667" y="431.5" class="bd">•</text>
+<text x="455.667" y="431.5" class="b">Rerank depths stay fixed; levers: the lite share and skips</text>
+<text x="444.667" y="449.5" class="bd">•</text>
+<text x="455.667" y="449.5" class="b">LLM spend becomes most of the cost of goods</text>
+<text x="444.667" y="467.5" class="bd">•</text>
+<text x="455.667" y="467.5" class="b">Never added: global transactions, a second write region</text>
+<rect class="cq" x="807.333" y="356.0" width="362.667" height="153.5" rx="8"/>
+<text x="819.333" y="379.0" class="ct">Principles</text>
+<text x="819.333" y="398.0" class="bd">•</text>
+<text x="830.333" y="398.0" class="b">Immutable, versioned; tables are truth, queues carry refs</text>
+<text x="819.333" y="416.0" class="bd">•</text>
+<text x="830.333" y="416.0" class="b">Late work never becomes current</text>
+<text x="819.333" y="434.0" class="bd">•</text>
+<text x="830.333" y="434.0" class="b">One read set per request</text>
+<text x="819.333" y="452.0" class="bd">•</text>
+<text x="830.333" y="452.0" class="b">Removal beats everything</text>
+<text x="819.333" y="470.0" class="bd">•</text>
+<text x="830.333" y="470.0" class="b">Hints (sitemaps, push) reorder crawl work, never content</text>
+<text x="819.333" y="488.0" class="bd">•</text>
+<text x="830.333" y="488.0" class="b">Fail loud: every partial is disclosed</text>
+<path class="kl" d="M40 48 L40 225.142 M40 332.358 L40 509.5"/><text class="k" text-anchor="middle" transform="translate(44 278.75) rotate(-90)">OPERATIONS</text>
+</svg>

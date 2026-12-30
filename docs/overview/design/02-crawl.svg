@@ -1,0 +1,482 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2359" viewBox="0 0 1200 2359" role="img" aria-label="Section 2 of the exa-clone design, Acquisition: the distributed crawl (Part IV): Discovery + frontier; Schedule + refresh; Politeness + identity; Fetch fleet; Rendering; Live fetch; Contracts; Crawl failures; Frontier: from a discovered link to a fetch cell; Scheduler: when to fetch again; Robots, per host; Politeness, then a fenced fetch; A stalled owner cannot fetch: fencing, step by step; Render a page, or fetch one live."><style>
+text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;fill:#eef1ef}
+.z{font-weight:700;font-size:15px}
+.title{font-weight:700;font-size:17px}
+.p{fill:#b8f5d0;font-weight:600;font-size:12px}
+.pi{fill:#a4aca7;font-weight:600;font-size:12px}
+.zn{fill:#a4aca7;font-size:12px}
+.n{font-weight:600;font-size:13px}
+.num{fill:#b8f5d0;font-weight:700}
+.numi{fill:#a4aca7;font-weight:700}
+.d{fill:#a4aca7;font-size:12px}
+.k{fill:#a4aca7;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ka{fill:#b8f5d0;font-size:11px;font-weight:700;letter-spacing:.08em}
+.t{fill:#a4aca7;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.ta{fill:#b8f5d0;font-weight:600;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.tg{fill:#a4aca7;font-size:11.5px}
+.st{fill:#b8f5d0;font-size:10px;font-weight:700}
+.box{fill:#161b22;stroke:#eef1ef;stroke-width:1.1}
+.em{fill:#161b22;stroke:#b8f5d0;stroke-width:2}
+.in{fill:#0d1117;stroke:#a4aca7;stroke-width:1.1}
+.ext{fill:#0d1117;stroke:#eef1ef;stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:#11372a;stroke:#eef1ef;stroke-width:1.4}
+.wz{fill:#0f2219;stroke:#eef1ef;stroke-width:1.1}
+.sh{fill:#0f2219;stroke:#a4aca7;stroke-width:1.1;stroke-dasharray:2 3}
+.tag{fill:#161b22;stroke:#a4aca7;stroke-width:.9}
+.stg{fill:#11372a;stroke:#b8f5d0;stroke-width:.8}
+.w{stroke:#eef1ef;stroke-width:1.4;fill:none;stroke-linejoin:round}
+.a{stroke:#b8f5d0;stroke-width:2.2;fill:none;stroke-linejoin:round}
+.r{stroke:#a4aca7;stroke-width:1.1;fill:none;stroke-linejoin:round}
+.kl{stroke:#a4aca7;stroke-width:1}
+.kla{stroke:#b8f5d0;stroke-width:1}
+
+.sn{fill:#b8f5d0;font-weight:700;font-size:22px}
+.sx{font-weight:700;font-size:20px}
+.ct{font-weight:700;font-size:13px}
+.cx{fill:#f2b6a6;font-weight:700;font-size:13px}
+.b{fill:#d6dcd8;font-size:11.5px}
+.bd{fill:#a4aca7;font-size:11.5px}
+.bx{fill:#f2b6a6;font-size:11.5px}
+.fn{font-size:11px;text-anchor:middle}
+.el{fill:#a4aca7;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.elx{fill:#f2b6a6;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.th{fill:#b8f5d0;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.td{fill:#d6dcd8;font-size:11.5px}
+.tdb{font-weight:600;font-size:11.5px}
+.c0{fill:#161b22;stroke:#a4aca7;stroke-width:1}
+.cw{fill:#0f2219;stroke:#a4aca7;stroke-width:1}
+.cr{fill:#11372a;stroke:#a4aca7;stroke-width:1}
+.cq{fill:#161b22;stroke:#b8f5d0;stroke-width:1.4}
+.cf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.2}
+.pn{fill:#0d1117;stroke:#a4aca7;stroke-width:1}
+.lb{fill:#0d1117}
+.nd{fill:#161b22;stroke:#eef1ef;stroke-width:1}
+.nq{fill:#11372a;stroke:#b8f5d0;stroke-width:1.3}
+.nf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.1}
+.ni{fill:#0d1117;stroke:#eef1ef;stroke-width:1.1;stroke-dasharray:4 3}
+.rw{fill:#1c232c}
+.ru{stroke:#a4aca7;stroke-width:.8}
+.x{stroke:#f2b6a6;stroke-width:1.2;fill:none;stroke-linejoin:round}
+</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker><marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b6a6"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<text x="58" y="30.0" class="sn">2</text>
+<text x="84.9248" y="30.0" class="sx">Acquisition: the distributed crawl</text>
+<text x="428.069" y="30.0" class="p">Part IV</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">owner unit: a domain partition, H(registrable domain) mod 4,096 · mechanisms proposed</text>
+<rect class="cw" x="58" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="70" y="71.0" class="ct">Discovery + frontier</text>
+<text x="70" y="90.0" class="bd">•</text>
+<text x="81" y="90.0" class="b">url_key = 128-bit hash of the normalised URL; host_key = 64-bit hash; policy version in row</text>
+<text x="70" y="108.0" class="bd">•</text>
+<text x="81" y="108.0" class="b">Normalise only safe parts: scheme/host case, port, IDNA, dot-segments, fragment, utm_*</text>
+<text x="70" y="126.0" class="bd">•</text>
+<text x="81" y="126.0" class="b">Registry row ≈ 60 B, cold, columnar (120 TB): identity, discovery stats, outcomes, schedule</text>
+<text x="70" y="144.0" class="bd">•</text>
+<text x="81" y="144.0" class="b">Seen index: 24 B per URL in TiKV, 48 TB a copy, rebuildable</text>
+<text x="70" y="162.0" class="bd">•</text>
+<text x="81" y="162.0" class="b">Seen test: a batched stream join at the owner, 3.46 M links/s mean, not a lookup each</text>
+<text x="70" y="180.0" class="bd">•</text>
+<text x="81" y="180.0" class="b">A 2.4 TB Bloom filter (1% false positives) only ever says &quot;definitely new&quot;</text>
+<text x="70" y="198.0" class="bd">•</text>
+<text x="81" y="198.0" class="b">Hot due set: URLs due in ≤ 7 days (7×10¹⁰ × 200 B), by (partition, host, next_due, −priority)</text>
+<text x="70" y="216.0" class="bd">•</text>
+<text x="81" y="216.0" class="b">Workbench in RAM: a heap of ready hosts, ≤ 32 URLs queued per host in priority order</text>
+<text x="70" y="234.0" class="bd">•</text>
+<text x="81" y="234.0" class="b">Traps: domain budgets defer, never delete; never-fetched low-trust URLs expire at 180 d</text>
+<rect class="cw" x="620" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="632" y="71.0" class="ct">Schedule + refresh</text>
+<text x="632" y="90.0" class="bd">•</text>
+<text x="643" y="90.0" class="b">One writer: next_due, priority, refresh class, schedule generation, owner epoch; CAS writes</text>
+<text x="632" y="108.0" class="bd">•</text>
+<text x="643" y="108.0" class="b">Change model ≈ 32 B: 8 buckets spaced ×4 (15 min to 170 days), decayed; half-life 90 days</text>
+<text x="632" y="126.0" class="bd">•</text>
+<text x="643" y="126.0" class="b">A fetch only says &quot;changed or not&quot;: if every sample says changed, probe at ¼ interval (≤ 2%)</text>
+<text x="632" y="144.0" class="bd">•</text>
+<text x="643" y="144.0" class="b">Value ≈ 12 B: prior, demand posterior (capped at 16× the prior), freshness sensitivity</text>
+<text x="632" y="162.0" class="bd">•</text>
+<text x="643" y="162.0" class="b">Recrawl if value beats price; class floors T0 21%, T1 12%, T2 21%, discovery 26%, fresh 5%</text>
+<text x="632" y="180.0" class="bd">•</text>
+<text x="643" y="180.0" class="b">At the daily-changer price, pages changing ≥ 4× a day never fall due; T_max recrawls them</text>
+<text x="632" y="198.0" class="bd">•</text>
+<text x="643" y="198.0" class="b">Max-age ceilings: 3 / 21 / 120 days for tiers T0 / T1 / T2</text>
+<text x="632" y="216.0" class="bd">•</text>
+<text x="643" y="216.0" class="b">RecrawlRequest {reason, deadline, idempotency key}; owner-removal checks: 1 h deadline</text>
+<rect class="cw" x="58" y="267.5" width="550" height="243.5" rx="8"/>
+<text x="70" y="290.5" class="ct">Politeness + identity</text>
+<text x="70" y="309.5" class="bd">•</text>
+<text x="81" y="309.5" class="b">Four identities (crawler, user, two reserved for images): own token, user agent, robots, keys</text>
+<text x="70" y="327.5" class="bd">•</text>
+<text x="81" y="327.5" class="b">Crawler: own robots group if present, else * AND the first engine group if stricter</text>
+<text x="70" y="345.5" class="bd">•</text>
+<text x="81" y="345.5" class="b">Robots unknown → host not ready; fresh → rules; a 4xx other than 429 → allow for 24 h</text>
+<text x="70" y="363.5" class="bd">•</text>
+<text x="81" y="363.5" class="b">5xx, 429, timeout or DNS → hold 12 h → the last good copy if ≤ 30 days old → else hold</text>
+<text x="70" y="381.5" class="bd">•</text>
+<text x="81" y="381.5" class="b">200 HTML with no rules (or a challenge) is suspect: last good copy, else allow at r₀</text>
+<text x="70" y="399.5" class="bd">•</text>
+<text x="81" y="399.5" class="b">Host policy: rate, burst, concurrency, user reserve, backoff; AIMD: add slowly, halve on error</text>
+<text x="70" y="417.5" class="bd">•</text>
+<text x="81" y="417.5" class="b">Group budget leases ≤ 10 s: shared IP, operator, subresource host, user region</text>
+<text x="70" y="435.5" class="bd">•</text>
+<text x="81" y="435.5" class="b">Crawler and user fetches share one budget; users get ≤ ½ the host rate plus a reserved token</text>
+<text x="70" y="453.5" class="bd">•</text>
+<text x="81" y="453.5" class="b">≥ 3 hosts of a domain get 429/503 in one 10 s window → halve its active hosts</text>
+<text x="70" y="471.5" class="bd">•</text>
+<text x="81" y="471.5" class="b">A blocked host gets one probe an hour; never change IP, user agent or fingerprint</text>
+<rect class="cw" x="620" y="267.5" width="550" height="243.5" rx="8"/>
+<text x="632" y="290.5" class="ct">Fetch fleet</text>
+<text x="632" y="309.5" class="bd">•</text>
+<text x="643" y="309.5" class="b">42 cells: 39 active + 3 spare, ≈ 105 partitions each; losing one cell costs ≈ 1/39</text>
+<text x="632" y="327.5" class="bd">•</text>
+<text x="643" y="327.5" class="b">Assignment row per partition: owner, assignment epoch, quiet_until (4,096 rows in etcd)</text>
+<text x="632" y="345.5" class="bd">•</text>
+<text x="643" y="345.5" class="b">Node lease 10 s, renewed every 1 s; a gateway self-fences when its view is 3 s stale</text>
+<text x="632" y="363.5" class="bd">•</text>
+<text x="643" y="363.5" class="b">Fetch generation g = (epoch:32 | seq:32); permits: single-use, owner-fenced, identity-bound</text>
+<text x="632" y="381.5" class="bd">•</text>
+<text x="643" y="381.5" class="b">The egress gateway is the only HTTP client: resolve, check, pin and re-check on every hop</text>
+<text x="632" y="399.5" class="bd">•</text>
+<text x="643" y="399.5" class="b">One FetchOutcome per checkout, committed before the ack; every attempt goes to a log</text>
+<text x="632" y="417.5" class="bd">•</text>
+<text x="643" y="417.5" class="b">Caps: HTML 16 MiB, office 32, PDF 64, sitemap 50, robots 512 KiB; decompression ≤ 100:1</text>
+<text x="632" y="435.5" class="bd">•</text>
+<text x="643" y="435.5" class="b">HTTP/2 or HTTP/1.1, TLS ≥ 1.2, DNS cached 30 s to 1 h; own resolvers at S8</text>
+<text x="632" y="453.5" class="bd">•</text>
+<text x="643" y="453.5" class="b">Spool backpressure: background dispatch slows at 50% full and stops at 90%</text>
+<text x="632" y="471.5" class="bd">•</text>
+<text x="643" y="471.5" class="b">A clock offset &gt; 1 s stops the gateway stamping fetch times and admitting work</text>
+<text x="632" y="489.5" class="bd">•</text>
+<text x="643" y="489.5" class="b">114,997 attempts/s mean, 149,496 at peak; 1.30 attempts per success</text>
+<rect class="cw" x="58" y="523.0" width="550" height="189.5" rx="8"/>
+<text x="70" y="546.0" class="ct">Rendering</text>
+<text x="70" y="565.0" class="bd">•</text>
+<text x="81" y="565.0" class="b">Render if p_gain × value ≥ price × expected browser-seconds; payoff learned per template</text>
+<text x="70" y="583.0" class="bd">•</text>
+<text x="81" y="583.0" class="b">Hard refusals skip the render: a challenge, 402, non-200, noindex or robots</text>
+<text x="70" y="601.0" class="bd">•</text>
+<text x="81" y="601.0" class="b">A render grant: ≤ 150 subresource requests and ≤ 8 MiB decoded, owner-fenced</text>
+<text x="70" y="619.0" class="bd">•</text>
+<text x="81" y="619.0" class="b">A rendered page is its own observation: the render mode is in its key, with its own g</text>
+<text x="70" y="637.0" class="bd">•</text>
+<text x="81" y="637.0" class="b">Chromium has no network route: requests go to the owning cell&#x27;s gateway or a zonal cache</text>
+<text x="70" y="655.0" class="bd">•</text>
+<text x="81" y="655.0" class="b">Templates are predicted from URL shape, for never-fetched URLs</text>
+<text x="70" y="673.0" class="bd">•</text>
+<text x="81" y="673.0" class="b">A URL shape whose last 100 predictions miss &gt; 5% is suspended for 7 days</text>
+<text x="70" y="691.0" class="bd">•</text>
+<text x="81" y="691.0" class="b">Renders: ≈ 12% of successful fetches (10,615/s), each ≈ 0.8 MB of extra bytes</text>
+<rect class="cr" x="620" y="523.0" width="550" height="189.5" rx="8"/>
+<text x="632" y="546.0" class="ct">Live fetch</text>
+<text x="632" y="565.0" class="bd">•</text>
+<text x="643" y="565.0" class="b">For /contents or /search when no copy meets maxAgeHours (0 = fetched ≤ 60 s ago)</text>
+<text x="632" y="583.0" class="bd">•</text>
+<text x="643" y="583.0" class="b">Profile = {actor, region, retention, tenant, render, class}</text>
+<text x="632" y="601.0" class="bd">•</text>
+<text x="643" y="601.0" class="b">One flight per (url_key, profile): owner cell at home, url_key shard elsewhere; RAM only</text>
+<text x="632" y="619.0" class="bd">•</text>
+<text x="643" y="619.0" class="b">Recent-live entries last ≤ 60 s; negatives: 404 for 60 s, 5xx 10 s, 429 until Retry-After</text>
+<text x="632" y="637.0" class="bd">•</text>
+<text x="643" y="637.0" class="b">≤ 1 retry, never hedged; fails fast when host wait + p50 fetch would miss the deadline</text>
+<text x="632" y="655.0" class="bd">•</text>
+<text x="643" y="655.0" class="b">maxAgeHours N &gt; 0 falls back to the stale copy on failure; 0 never does</text>
+<text x="632" y="673.0" class="bd">•</text>
+<text x="643" y="673.0" class="b">Write-back is a trust boundary: shared head only if all 8 conditions hold; ZDR writes nothing</text>
+<text x="632" y="691.0" class="bd">•</text>
+<text x="643" y="691.0" class="b">404, 410 and NXDOMAIN map to CRAWL_NOT_FOUND</text>
+<rect class="c0" x="58" y="724.5" width="550" height="171.5" rx="8"/>
+<text x="70" y="747.5" class="ct">Contracts</text>
+<text x="70" y="766.5" class="bd">•</text>
+<text x="81" y="766.5" class="b">Checkout of due URLs: a 120 s lease, at least once, applied once per g</text>
+<text x="70" y="784.5" class="bd">•</text>
+<text x="81" y="784.5" class="b">In: UrlCandidate, RecrawlRequest. Out: FetchOutcome to the observation commit</text>
+<text x="70" y="802.5" class="bd">•</text>
+<text x="81" y="802.5" class="b">FetchOutcome is a closed enum: ok_200, 304, 3xx, 4xx, 429, 5xx, dns, tls, timeout, guard…</text>
+<text x="70" y="820.5" class="bd">•</text>
+<text x="81" y="820.5" class="b">Host feedback: gateway → politeness every 10 s</text>
+<text x="70" y="838.5" class="bd">•</text>
+<text x="81" y="838.5" class="b">A 429 or 503 pauses the host until Retry-After (1 s to 24 h, default 60 s)</text>
+<text x="70" y="856.5" class="bd">•</text>
+<text x="81" y="856.5" class="b">The head moves only by CAS on a greater g; an older g goes to history only</text>
+<text x="70" y="874.5" class="bd">•</text>
+<text x="81" y="874.5" class="b">Background: cross-host redirects recorded, not followed; ≤ 5 same-host; user: ≤ 5 hops</text>
+<rect class="cf" x="620" y="724.5" width="550" height="171.5" rx="8"/>
+<text x="632" y="747.5" class="cx">Crawl failures</text>
+<text x="632" y="766.5" class="bd">•</text>
+<text x="643" y="766.5" class="bx">Split brain: the epoch check refuses; the old view expires; the residual is bounded, not zero</text>
+<text x="632" y="784.5" class="bd">•</text>
+<text x="643" y="784.5" class="bx">A challenge on every request: back off, mark blocked, never evade</text>
+<text x="632" y="802.5" class="bd">•</text>
+<text x="643" y="802.5" class="bx">Downstream stall: RED pressure halves discovery intake; accepted observations never drop</text>
+<text x="632" y="820.5" class="bd">•</text>
+<text x="643" y="820.5" class="bx">Parser release: re-derive under a new version, raw kept; no false wave of changes</text>
+<text x="632" y="838.5" class="bd">•</text>
+<text x="643" y="838.5" class="bx">429: the whole host waits for Retry-After, and AIMD cuts its rate</text>
+<text x="632" y="856.5" class="bd">•</text>
+<text x="643" y="856.5" class="bx">Cell lost: ≈ 1/39 of capacity; its partitions move after the 10 s lease and ≈ 33 s quiet</text>
+<rect class="pn" x="58" y="910.0" width="1112" height="222.0" rx="8"/>
+<text x="72" y="933.0" class="ct">Frontier: from a discovered link to a fetch cell</text>
+<path class="r" d="M186.5 1000.0 L207.5 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M325.0 1000.0 L346.0 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M463.5 1000.0 L484.5 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M602.0 1000.0 L623.0 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M740.5 1000.0 L761.5 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M879.0 1000.0 L900.0 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M1017.5 1000.0 L1038.5 1000.0" marker-end="url(#mr)"/>
+<path class="r" d="M683.2 1050.0 L683.2 1037.0" marker-end="url(#mr)"/>
+<path class="r" d="M960.2 1050.0 L960.2 1037.0" marker-end="url(#mr)"/>
+<path class="r" d="M1098.8 966.0 L1098.8 954.0 L683.2 954.0 L683.2 963.0" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="129.25" y="990.5" class="fn">Sources: outlinks,</text>
+<text x="129.25" y="1004.0" class="fn">sitemaps, feeds,</text>
+<text x="129.25" y="1017.5" class="fn">push</text>
+<rect class="nd" x="210.5" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="267.75" y="990.5" class="fn">Normalise (pinned</text>
+<text x="267.75" y="1004.0" class="fn">rules), url_key,</text>
+<text x="267.75" y="1017.5" class="fn">shuffle to owner</text>
+<rect class="nd" x="349" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="406.25" y="997.2" class="fn">Owner: sort, exact</text>
+<text x="406.25" y="1010.8" class="fn">seen-test</text>
+<rect class="nd" x="487.5" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="544.75" y="983.8" class="fn">Admit: drop</text>
+<text x="544.75" y="997.2" class="fn">denied, then</text>
+<text x="544.75" y="1010.8" class="fn">domain budget</text>
+<text x="544.75" y="1024.2" class="fn">(defer)</text>
+<rect class="nq" x="626" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="683.25" y="997.2" class="fn">Registry + change</text>
+<text x="683.25" y="1010.8" class="fn">feed</text>
+<rect class="nd" x="764.5" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="821.75" y="997.2" class="fn">Hot due set: due</text>
+<text x="821.75" y="1010.8" class="fn">≤ 7 days</text>
+<rect class="nd" x="903" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="960.25" y="997.2" class="fn">Workbench: heap</text>
+<text x="960.25" y="1010.8" class="fn">of ready hosts</text>
+<rect class="nq" x="1041.5" y="966.0" width="114.5" height="68.0" rx="6"/>
+<text x="1098.75" y="1004.0" class="fn">Fetch cell</text>
+<rect class="ni" x="626" y="1050.0" width="114.5" height="68.0" rx="6"/>
+<text x="683.25" y="1081.2" class="fn">schedule fields</text>
+<text x="683.25" y="1094.8" class="fn">from the scheduler</text>
+<rect class="ni" x="903" y="1050.0" width="114.5" height="68.0" rx="6"/>
+<text x="960.25" y="1081.2" class="fn">readiness from</text>
+<text x="960.25" y="1094.8" class="fn">politeness</text>
+<rect class="lb" x="835.705" y="946.0" width="110.59" height="16.0" rx="2"/>
+<text x="891" y="958.0" class="el" text-anchor="middle">outcomes, in g order</text>
+<rect class="pn" x="58" y="1146.0" width="550" height="282.0" rx="8"/>
+<text x="72" y="1169.0" class="ct">Scheduler: when to fetch again</text>
+<path class="r" d="M184.5 1206.5 L205.5 1206.5" marker-end="url(#mr)"/>
+<path class="r" d="M184.5 1263.5 L205.5 1263.5" marker-end="url(#mr)"/>
+<path class="r" d="M184.5 1320.5 L205.5 1320.5" marker-end="url(#mr)"/>
+<path class="r" d="M321.0 1206.5 L333.0 1206.5 L333.0 1263.5 L342.0 1263.5" marker-end="url(#mr)"/>
+<path class="r" d="M321.0 1263.5 L342.0 1263.5" marker-end="url(#mr)"/>
+<path class="r" d="M321.0 1320.5 L333.0 1320.5 L333.0 1263.5 L342.0 1263.5" marker-end="url(#mr)"/>
+<path class="r" d="M321.0 1377.5 L333.0 1377.5 L333.0 1263.5 L342.0 1263.5" marker-end="url(#mr)"/>
+<path class="r" d="M457.5 1263.5 L478.5 1263.5" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="1186.0" width="112.5" height="41.0" rx="6"/>
+<text x="128.25" y="1203.8" class="fn">Outcome: changed</text>
+<text x="128.25" y="1217.2" class="fn">or not</text>
+<rect class="nd" x="72" y="1243.0" width="112.5" height="41.0" rx="6"/>
+<text x="128.25" y="1260.8" class="fn">Demand: served,</text>
+<text x="128.25" y="1274.2" class="fn">≥ 3 teams</text>
+<rect class="nd" x="72" y="1300.0" width="112.5" height="41.0" rx="6"/>
+<text x="128.25" y="1317.8" class="fn">Feeds, push</text>
+<text x="128.25" y="1331.2" class="fn">signals</text>
+<rect class="nd" x="208.5" y="1186.0" width="112.5" height="41.0" rx="6"/>
+<text x="264.75" y="1203.8" class="fn">Change model:</text>
+<text x="264.75" y="1217.2" class="fn">censored rate</text>
+<rect class="nd" x="208.5" y="1243.0" width="112.5" height="41.0" rx="6"/>
+<text x="264.75" y="1260.8" class="fn">Value: shrunk</text>
+<text x="264.75" y="1274.2" class="fn">posterior</text>
+<rect class="nd" x="208.5" y="1300.0" width="112.5" height="41.0" rx="6"/>
+<text x="264.75" y="1324.5" class="fn">Effective age</text>
+<rect class="ni" x="208.5" y="1357.0" width="112.5" height="41.0" rx="6"/>
+<text x="264.75" y="1374.8" class="fn">Prices: host,</text>
+<text x="264.75" y="1388.2" class="fn">render, class</text>
+<rect class="nq" x="345" y="1243.0" width="112.5" height="41.0" rx="6"/>
+<text x="401.25" y="1267.5" class="fn">Value vs price</text>
+<rect class="nd" x="481.5" y="1243.0" width="112.5" height="41.0" rx="6"/>
+<text x="537.75" y="1260.8" class="fn">next_due, capped,</text>
+<text x="537.75" y="1274.2" class="fn">jittered → dispatch</text>
+<rect class="pn" x="620" y="1146.0" width="550" height="282.0" rx="8"/>
+<text x="634" y="1169.0" class="ct">Robots, per host</text>
+<path class="r" d="M752.0 1308.0 L764.0 1308.0 L764.0 1222.5 L773.7 1222.5" marker-end="url(#mr)"/>
+<path class="r" d="M752.0 1308.0 L764.0 1308.0 L764.0 1279.5 L773.7 1279.5" marker-end="url(#mr)"/>
+<path class="r" d="M752.0 1308.0 L764.0 1308.0 L764.0 1336.5 L773.7 1336.5" marker-end="url(#mr)"/>
+<path class="r" d="M752.0 1308.0 L764.0 1308.0 L764.0 1393.5 L773.7 1393.5" marker-end="url(#mr)"/>
+<path class="r" d="M835.7 1259.0 L835.7 1246.0" marker-end="url(#mr)"/>
+<path class="r" d="M894.7 1279.5 L1035.0 1279.5" marker-end="url(#mr)"/>
+<path class="r" d="M1097.0 1259.0 L1097.0 1190.0 L835.7 1190.0 L835.7 1199.0" marker-end="url(#mr)"/>
+<rect class="nd" x="634" y="1287.5" width="118" height="41.0" rx="6"/>
+<text x="693" y="1312.0" class="fn">unknown: not ready</text>
+<rect class="nq" x="776.69" y="1202.0" width="118" height="41.0" rx="6"/>
+<text x="835.69" y="1226.5" class="fn">fresh: obey rules</text>
+<rect class="nf" x="776.69" y="1259.0" width="118" height="41.0" rx="6"/>
+<text x="835.69" y="1276.8" class="fn">hold 12 h: 5xx, 429,</text>
+<text x="835.69" y="1290.2" class="fn">timeout, DNS</text>
+<rect class="nd" x="776.69" y="1316.0" width="118" height="41.0" rx="6"/>
+<text x="835.69" y="1333.8" class="fn">4xx except 429:</text>
+<text x="835.69" y="1347.2" class="fn">allow for 24 h</text>
+<rect class="nd" x="776.69" y="1373.0" width="118" height="41.0" rx="6"/>
+<text x="835.69" y="1390.8" class="fn">suspect: 200</text>
+<text x="835.69" y="1404.2" class="fn">HTML, no rules</text>
+<rect class="nd" x="1038" y="1259.0" width="118" height="41.0" rx="6"/>
+<text x="1097" y="1276.8" class="fn">stale: last good</text>
+<text x="1097" y="1290.2" class="fn">copy ≤ 30 days</text>
+<text x="841.69" y="1256.5" class="el">success</text>
+<rect class="lb" x="896.035" y="1262.5" width="140.62" height="16.0" rx="2"/>
+<text x="966.345" y="1274.5" class="el" text-anchor="middle">after 12 h, if a copy ≤ 30 d</text>
+<rect class="lb" x="940.765" y="1182.0" width="51.16" height="16.0" rx="2"/>
+<text x="966.345" y="1194.0" class="el" text-anchor="middle">success</text>
+<rect class="pn" x="58" y="1442.0" width="1112" height="259.0" rx="8"/>
+<text x="72" y="1465.0" class="ct">Politeness, then a fenced fetch</text>
+<path class="r" d="M171.1 1522.8 L192.1 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M294.2 1522.8 L315.2 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M417.3 1522.8 L438.3 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M540.4 1522.8 L561.4 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M663.6 1522.8 L684.6 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M786.7 1522.8 L807.7 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M909.8 1522.8 L930.8 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M1032.9 1522.8 L1053.9 1522.8" marker-end="url(#mr)"/>
+<path class="r" d="M244.7 1563.5 L244.7 1576.5" marker-end="url(#mr)"/>
+<path class="x" d="M622.0 1563.5 L622.0 1673.0 L359.8 1673.0 L359.8 1566.5" marker-end="url(#mx)"/>
+<rect class="nd" x="72" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="121.556" y="1526.8" class="fn">Ready host</text>
+<rect class="nd" x="195.111" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="244.667" y="1513.2" class="fn">do-not-fetch</text>
+<text x="244.667" y="1526.8" class="fn">check, robots</text>
+<text x="244.667" y="1540.2" class="fn">verdict in RAM</text>
+<rect class="nd" x="318.222" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="367.778" y="1513.2" class="fn">Host bucket +</text>
+<text x="367.778" y="1526.8" class="fn">user reserve +</text>
+<text x="367.778" y="1540.2" class="fn">group leases</text>
+<rect class="nd" x="441.333" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="490.889" y="1513.2" class="fn">Reserve g, mint</text>
+<text x="490.889" y="1526.8" class="fn">a single-use</text>
+<text x="490.889" y="1540.2" class="fn">permit</text>
+<rect class="nq" x="564.444" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="614" y="1499.8" class="fn">Egress</text>
+<text x="614" y="1513.2" class="fn">gateway:</text>
+<text x="614" y="1526.8" class="fn">epoch, view</text>
+<text x="614" y="1540.2" class="fn">≤ 3 s, quiet</text>
+<text x="614" y="1553.8" class="fn">over</text>
+<rect class="nd" x="687.556" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="737.111" y="1513.2" class="fn">Resolve, check,</text>
+<text x="737.111" y="1526.8" class="fn">pin, sign every</text>
+<text x="737.111" y="1540.2" class="fn">hop</text>
+<rect class="nd" x="810.667" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="860.222" y="1520.0" class="fn">Fetch within</text>
+<text x="860.222" y="1533.5" class="fn">caps</text>
+<rect class="nd" x="933.778" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="983.333" y="1526.8" class="fn">Local spool</text>
+<rect class="nq" x="1056.89" y="1482.0" width="99.1111" height="81.5" rx="6"/>
+<text x="1106.44" y="1513.2" class="fn">Commit the</text>
+<text x="1106.44" y="1526.8" class="fn">observation,</text>
+<text x="1106.44" y="1540.2" class="fn">then ack</text>
+<rect class="nf" x="195.111" y="1579.5" width="99.1111" height="81.5" rx="6"/>
+<text x="244.667" y="1604.0" class="fn">robots</text>
+<text x="244.667" y="1617.5" class="fn">unknown: not</text>
+<text x="244.667" y="1631.0" class="fn">ready; fetch</text>
+<text x="244.667" y="1644.5" class="fn">robots.txt</text>
+<rect class="lb" x="379.629" y="1665.0" width="222.52" height="16.0" rx="2"/>
+<text x="490.889" y="1677.0" class="elx" text-anchor="middle">429 / 503 feedback: AIMD lowers the rate</text>
+<rect class="pn" x="58" y="1715.0" width="1112" height="290.0" rx="8"/>
+<text x="72" y="1738.0" class="ct">A stalled owner cannot fetch: fencing, step by step</text>
+<path class="r" d="M249.0 1873.0 L316.0 1873.0" marker-end="url(#mr)"/>
+<path class="r" d="M469.0 1873.0 L481.0 1873.0 L481.0 1789.0 L536.0 1789.0" marker-end="url(#mr)"/>
+<path class="r" d="M689.0 1789.0 L756.0 1789.0" marker-end="url(#mr)"/>
+<path class="r" d="M909.0 1789.0 L976.0 1789.0" marker-end="url(#mr)"/>
+<path class="r" d="M469.0 1873.0 L536.0 1873.0" marker-end="url(#mr)"/>
+<path class="r" d="M689.0 1873.0 L756.0 1873.0" marker-end="url(#mr)"/>
+<path class="x" d="M469.0 1873.0 L481.0 1873.0 L481.0 1957.0 L536.0 1957.0" marker-end="url(#mx)"/>
+<rect class="nd" x="99" y="1839.0" width="150" height="68.0" rx="6"/>
+<text x="174" y="1877.0" class="fn">Owner A holds epoch 8</text>
+<rect class="nd" x="319" y="1839.0" width="150" height="68.0" rx="6"/>
+<text x="394" y="1863.5" class="fn">A stalls; its gateway</text>
+<text x="394" y="1877.0" class="fn">self-fences at a 3 s stale</text>
+<text x="394" y="1890.5" class="fn">view</text>
+<rect class="nd" x="539" y="1755.0" width="150" height="68.0" rx="6"/>
+<text x="614" y="1786.2" class="fn">Lease ends at 10 s; epoch</text>
+<text x="614" y="1799.8" class="fn">9 goes to B</text>
+<rect class="nd" x="759" y="1755.0" width="150" height="68.0" rx="6"/>
+<text x="834" y="1786.2" class="fn">B waits ≈ 33 s: old view</text>
+<text x="834" y="1799.8" class="fn">+ longest fetch</text>
+<rect class="nq" x="979" y="1755.0" width="150" height="68.0" rx="6"/>
+<text x="1054" y="1793.0" class="fn">B fetches under epoch 9</text>
+<rect class="nf" x="539" y="1839.0" width="150" height="68.0" rx="6"/>
+<text x="614" y="1863.5" class="fn">A wakes: view stale or</text>
+<text x="614" y="1877.0" class="fn">8 ≠ 9, so the gateway</text>
+<text x="614" y="1890.5" class="fn">refuses</text>
+<rect class="nf" x="759" y="1839.0" width="150" height="68.0" rx="6"/>
+<text x="834" y="1863.5" class="fn">A&#x27;s pre-stall fetch</text>
+<text x="834" y="1877.0" class="fn">commits late: history</text>
+<text x="834" y="1890.5" class="fn">only; head unmoved</text>
+<rect class="nf" x="539" y="1923.0" width="150" height="68.0" rx="6"/>
+<text x="614" y="1940.8" class="fn">Paused after its check: A</text>
+<text x="614" y="1954.2" class="fn">sends ≤ its admitted</text>
+<text x="614" y="1967.8" class="fn">permits; old-epoch log</text>
+<text x="614" y="1981.2" class="fn">alarms</text>
+<rect class="pn" x="58" y="2019.0" width="1112" height="320.0" rx="8"/>
+<text x="72" y="2042.0" class="ct">Render a page, or fetch one live</text>
+<path class="r" d="M202.0 2086.2 L255.1 2086.2" marker-end="url(#mr)"/>
+<path class="r" d="M388.1 2086.2 L458.9 2086.2" marker-end="url(#mr)"/>
+<path class="r" d="M591.9 2086.2 L650.7 2086.2" marker-end="url(#mr)"/>
+<path class="r" d="M783.7 2086.2 L836.9 2086.2" marker-end="url(#mr)"/>
+<path class="r" d="M969.9 2086.2 L1023.0 2086.2" marker-end="url(#mr)"/>
+<path class="r" d="M388.1 2086.2 L400.1 2086.2 L400.1 2156.8 L458.9 2156.8" marker-end="url(#mr)"/>
+<path class="r" d="M526.9 2113.5 L526.9 2126.5" marker-end="url(#mr)"/>
+<path class="r" d="M202.0 2227.2 L255.1 2227.2" marker-end="url(#mr)"/>
+<path class="r" d="M388.1 2227.2 L458.9 2227.2" marker-end="url(#mr)"/>
+<path class="r" d="M591.9 2227.2 L650.7 2227.2" marker-end="url(#mr)"/>
+<path class="r" d="M783.7 2227.2 L836.9 2227.2" marker-end="url(#mr)"/>
+<path class="r" d="M969.9 2227.2 L1023.0 2227.2" marker-end="url(#mr)"/>
+<path class="r" d="M526.9 2254.5 L526.9 2267.5" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="137" y="2090.2" class="fn">Static observation</text>
+<rect class="nd" x="258.144" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="323.144" y="2076.8" class="fn">Hard refusal?</text>
+<text x="323.144" y="2090.2" class="fn">challenge, 402,</text>
+<text x="323.144" y="2103.8" class="fn">noindex, robots</text>
+<rect class="nq" x="461.928" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="526.928" y="2083.5" class="fn">Price test: p_gain</text>
+<text x="526.928" y="2097.0" class="fn">× value ≥ price?</text>
+<rect class="nd" x="653.712" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="718.712" y="2076.8" class="fn">Reserve</text>
+<text x="718.712" y="2090.2" class="fn">browser-seconds;</text>
+<text x="718.712" y="2103.8" class="fn">grant</text>
+<rect class="nd" x="839.856" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="904.856" y="2083.5" class="fn">Browser: no network</text>
+<text x="904.856" y="2097.0" class="fn">route</text>
+<rect class="nq" x="1026" y="2059.0" width="130" height="54.5" rx="6"/>
+<text x="1091" y="2083.5" class="fn">Own rendered</text>
+<text x="1091" y="2097.0" class="fn">observation</text>
+<rect class="nd" x="461.928" y="2129.5" width="130" height="54.5" rx="6"/>
+<text x="526.928" y="2160.8" class="fn">Keep the static copy</text>
+<rect class="ni" x="72" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="137" y="2224.5" class="fn">User fetch (/contents,</text>
+<text x="137" y="2238.0" class="fn">/search)</text>
+<rect class="nd" x="258.144" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="323.144" y="2224.5" class="fn">Deny check, view</text>
+<text x="323.144" y="2238.0" class="fn">shape</text>
+<rect class="nq" x="461.928" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="526.928" y="2224.5" class="fn">Stored or ≤ 60 s copy</text>
+<text x="526.928" y="2238.0" class="fn">meets maxAge?</text>
+<rect class="nd" x="653.712" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="718.712" y="2224.5" class="fn">Join an in-flight fetch,</text>
+<text x="718.712" y="2238.0" class="fn">else start one</text>
+<rect class="nd" x="839.856" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="904.856" y="2224.5" class="fn">Gateway fetch, user</text>
+<text x="904.856" y="2238.0" class="fn">identity</text>
+<rect class="nd" x="1026" y="2200.0" width="130" height="54.5" rx="6"/>
+<text x="1091" y="2217.8" class="fn">Write-back: shared</text>
+<text x="1091" y="2231.2" class="fn">head only if 8</text>
+<text x="1091" y="2244.8" class="fn">conditions hold</text>
+<rect class="nd" x="461.928" y="2270.5" width="130" height="54.5" rx="6"/>
+<text x="526.928" y="2301.8" class="fn">Serve that copy</text>
+<rect class="lb" x="414.156" y="2069.2" width="21.76" height="16.0" rx="2"/>
+<text x="425.036" y="2081.2" class="el" text-anchor="middle">no</text>
+<rect class="lb" x="609" y="2069.2" width="27.64" height="16.0" rx="2"/>
+<text x="622.82" y="2081.2" class="el" text-anchor="middle">yes</text>
+<text x="404.144" y="2151.8" class="el">yes</text>
+<text x="532.928" y="2124.0" class="el">no</text>
+<rect class="lb" x="611.94" y="2210.2" width="21.76" height="16.0" rx="2"/>
+<text x="622.82" y="2222.2" class="el" text-anchor="middle">no</text>
+<text x="532.928" y="2265.0" class="el">yes</text>
+<path class="kl" d="M40 48 L40 1074.99 M40 1312.01 L40 2339"/><text class="k" text-anchor="middle" transform="translate(44 1193.5) rotate(-90)">INDEXING PATH · ACQUISITION</text>
+</svg>
