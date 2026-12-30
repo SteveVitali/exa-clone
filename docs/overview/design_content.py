@@ -26,7 +26,7 @@ def strip(title, rows, notes=(), note=None, labelw=110):
 
 
 CRAWL = dict(
-    slug="crawl", num=2, title="Acquisition: the distributed crawl", part="Part IV", margin="INDEXING PATH · ACQUISITION",
+    slug="crawl", short="Crawl", num=2, title="Acquisition: the distributed crawl", part="Part IV", margin="INDEXING PATH · ACQUISITION",
     note="owner unit: a domain partition, H(registrable domain) mod 4,096 · mechanisms proposed",
     blocks=[
         card("Discovery + frontier", [
@@ -207,7 +207,7 @@ CRAWL = dict(
 )
 
 PROCESSING = dict(
-    slug="tables", num=3, title="Processing + the data platform", part="Parts V–VI", margin="INDEXING PATH · TABLES",
+    slug="tables", short="Tables", num=3, title="Processing + the data platform", part="Parts V–VI", margin="INDEXING PATH · TABLES",
     note="versioned tables are truth; queues carry pointers",
     blocks=[
         card("Extract + metadata", [
@@ -330,7 +330,7 @@ PROCESSING = dict(
 )
 
 KE = dict(
-    slug="knowledge-engine", num=4, title="The Knowledge Engine", part="Part VII", margin="INDEXING PATH · KNOWLEDGE ENGINE",
+    slug="knowledge-engine", short="Knowledge Engine", num=4, title="The Knowledge Engine", part="Part VII", margin="INDEXING PATH · KNOWLEDGE ENGINE",
     note="claims, entities, truth and queries are this design's own; how Exa does it is unknown",
     blocks=[
         card("Records", [
@@ -517,7 +517,7 @@ KE = dict(
 )
 
 INDEXING = dict(
-    slug="indexing", num=5, title="Indexing: keyword, vector, filters, publish", part="Part VIII", margin="INDEXING PATH · WEB INDEX",
+    slug="indexing", short="Indexing", num=5, title="Indexing: keyword, vector, filters, publish", part="Part VIII", margin="INDEXING PATH · WEB INDEX",
     note="all views of a segment share one ordinal space",
     blocks=[
         card("Keyword index", [
@@ -667,7 +667,7 @@ INDEXING = dict(
 )
 
 SERVING = dict(
-    slug="serving", num=6, title="Serving, ranking, agentic products, platform shell", part="Parts IX–XI", path="read",
+    slug="serving", short="Serving", num=6, title="Serving, ranking, agentic products, platform shell", part="Parts IX–XI", path="read",
     margin="QUERY PATH · SERVING", note="one search surface; the agentic products own no index",
     blocks=[
         card("Query path", [
@@ -810,7 +810,7 @@ SERVING = dict(
 )
 
 CONTRACT = dict(
-    slug="contract", num=0, title="Contract, numbers, invariants", part="Parts I–III", margin="THE CONTRACT",
+    slug="contract", short="Contract", num=0, title="Contract, numbers, invariants", part="Parts I–III", margin="THE CONTRACT",
     note="every figure is this spec's design point or public contract, not Exa telemetry",
     blocks=[
         card("Product surfaces", [
@@ -874,7 +874,7 @@ CONTRACT = dict(
 )
 
 TECHNOLOGY = dict(
-    slug="technology", num=7, title="Technology choices", part="Part XIV", margin="TECHNOLOGY",
+    slug="technology", short="Technology", num=7, title="Technology choices", part="Part XIV", margin="TECHNOLOGY",
     note="build if the contract is the mechanism, a top cost lever or a product needs workarounds",
     blocks=[
         table("The §XIV.3 matrix (+ §XIV.2 languages): every component, its pick, and when to switch", [
@@ -942,7 +942,7 @@ TECHNOLOGY = dict(
 )
 
 OPERATIONS = dict(
-    slug="operations", num=8, title="Failure drills, build ladder, principles", part="Parts XII–XV", margin="OPERATIONS",
+    slug="operations", short="Operations", num=8, title="Failure drills, build ladder, principles", part="Parts XII–XV", margin="OPERATIONS",
     note="every drill names its injection, its detection and its recovery", cols=3,
     blocks=[
         table("Inject → detect → recover", [("Inject", 28), ("Detect", 27), ("Recover", 45)], [
@@ -988,7 +988,7 @@ OPERATIONS = dict(
 )
 
 # Section 1 is the system map, drawn by build_svgs.system_body().
-SYSTEM = dict(slug="system", num=1, title="The system at a glance", part="Part III", map=True,
+SYSTEM = dict(slug="system", short="System map", num=1, title="The system at a glance", part="Part III", map=True,
               note="the layers of HLD v2; every zone names its Part of the spec")
 
 SECTIONS = [CONTRACT, SYSTEM, CRAWL, PROCESSING, KE, INDEXING, SERVING, TECHNOLOGY, OPERATIONS]
