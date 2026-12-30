@@ -27,27 +27,996 @@ nothing has been measured yet.**
 
 ## The design at a glance
 
-<a href="docs/overview/system-dark.svg?raw=true"><img alt="The exa-clone contract and system map. Contract: the product surfaces, the design point, the invariants, the read set and clocks, the proposed service levels, and the regions. The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer." src="docs/overview/system-dark.svg"></a>
+The whole design, in nine sections drawn from the spec: the contract, the system map, the distributed crawl, the
+table platform, the Knowledge Engine, indexing, serving and the agentic products, the technology matrix, and the
+failure drills, build ladder and principles. Select an image to open it full size; under each one, "Text of this
+section" holds every label as text. The same sections are also on [a page of their own](docs/overview/design.md),
+and the whole design is [one image](docs/overview/design-dark.svg?raw=true).
 
-The image opens with the contract (the API surfaces, the design point, the invariants, the read set, the proposed
-service levels and the regions), then maps the system; select it to open it full size. Read the mint zones top down
-for a query and the dark-green zones bottom up for a page. Numbers mark the order of steps inside a zone. A request
-passes the gateway, binds one read set (an index release, a Knowledge Engine cut and a model set) and reads only what
-that set pins; the agentic products own no index and call search as a tool. A fetched page becomes an immutable
-observation, flows through versioned tables into the web index and the Knowledge Engine, and goes live only when a
-release is published; vendor data and live feeds skip the crawler and go straight to the Knowledge Engine. One GPU
-plane serves both paths, and removal spans every layer: it applies before any ranking cut and again at hydration.
-Pills mark what arrives after the core (C1 to C3), and each zone names the Part of the spec that specifies it. The
-layers are the spec's HLD v2 ([§III.1](docs/spec_src/03_III_architecture.md#iii1-system-shape-hld-v2)).
+**How to read it.** Mint marks the query path and dark green the indexing path; in the map, read the mint zones top
+down for a query and the dark-green zones bottom up for a page. A mint outline marks a gate or a guarantee, warm red
+a failure or a refusal, and a dashed box something outside the system or the flow. In a flow, grey wires are the
+next step and red wires a failure path. Pills mark what arrives after the C0 core (C1 to C3), and every section names
+the Parts of the spec it draws on. Figures are the full-scale design point (Appendix H, worksheet v4); latencies are
+targets.
 
-**The full design** continues in [seven more sections](docs/overview/design.md): the distributed crawl, the table
-platform, the Knowledge Engine, indexing, serving and the agentic products, the technology matrix, and the failure
-drills, build ladder and principles. Each section has the same style and lays out its mechanisms as cards and flows
-(owner fencing, robots, publish P1 to P7, entity resolution, cited answers), with every label also given as text.
-The whole design is also [one image](docs/overview/design-dark.svg?raw=true). The original hand-drawn board is kept
-beside it ([light](docs/overview/board-light.svg?raw=true), [dark](docs/overview/board-dark.svg?raw=true),
-[source](docs/overview/systems-design.excalidraw)) but is no longer maintained. Everything is rendered from
-`docs/overview/design_content.py` by `docs/overview/build_svgs.py`; where it differs from the spec, the spec wins.
+**The system in one paragraph.** A request passes the gateway, binds one read set (an index release, a Knowledge
+Engine cut and a model set) and reads only what that set pins; the agentic products own no index and call search as
+a tool. A fetched page becomes an immutable observation, flows through versioned tables into the web index and the
+Knowledge Engine, and goes live only when a release is published; vendor data and live feeds skip the crawler and go
+straight to the Knowledge Engine. One GPU plane serves both paths, and removal spans every layer: it applies before
+any ranking cut and again at hydration. The layers are the spec's HLD v2
+([§III.1](docs/spec_src/03_III_architecture.md#iii1-system-shape-hld-v2)).
+
+Everything below is rendered from `docs/overview/design_content.py` by `docs/overview/build_svgs.py`; where it
+differs from the spec, the spec wins. The original hand-drawn board is kept
+([light](docs/overview/board-light.svg?raw=true), [dark](docs/overview/board-dark.svg?raw=true),
+[source](docs/overview/systems-design.excalidraw)) but is no longer maintained.
+
+<!-- The design sections below are generated by docs/overview/build_svgs.py from design_content.py; edit those, not this block. -->
+
+Sections: [0 Contract](#0-contract-numbers-invariants) · [1 System map](#1-the-system-at-a-glance) · [2 Crawl](#2-acquisition-the-distributed-crawl) · [3 Tables](#3-processing--the-data-platform) · [4 Knowledge Engine](#4-the-knowledge-engine) · [5 Indexing](#5-indexing-keyword-vector-filters-publish) · [6 Serving](#6-serving-ranking-agentic-products-platform-shell) · [7 Technology](#7-technology-choices) · [8 Operations](#8-failure-drills-build-ladder-principles).
+
+### 0 Contract, numbers, invariants
+
+*Parts I–III.* Every figure is this spec's design point or public contract, not Exa telemetry.
+
+<a href="docs/overview/design/00-contract.svg?raw=true"><img alt="Section 0 of the exa-clone design, Contract, numbers, invariants (Parts I–III): Product surfaces; Design point; Invariants; Read set + clocks; Service levels (proposed); Regions + resilience." src="docs/overview/design/00-contract.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Product surfaces**
+
+- POST /search: ranked docs; tiers lite, auto, deep-lite, deep; the type fixes the tier
+- POST /contents: text, highlights, per-URL status, maxAgeHours
+- POST /answer: grounded text with citations; optional SSE streaming
+- POST /agent/runs: a durable job with budgets, stop vs cancel, event replay
+- Websets: discover → verify → enrich; criteria yes, no or unclear; only all-yes become items
+- Monitors (C1): scheduled, single-flight, deduplicated, signed webhooks
+- Every degradation is disclosed; a partial Search result carries PARTIAL_RESULTS
+
+**Design point**
+
+- 10¹¹ served docs · 2×10¹² tracked URLs · 1.99×10¹² history rows: never ratio them
+- 4,000 requests/s mean, 10,000 peak; sized on executions: 4,460/s mean, 11,151 peak
+- 114,997 fetch attempts/s mean = 9.94×10⁹ a day, at 1.30 attempts per success
+- Refreshing every served doc daily needs 1.50M attempts/s (≈ 13× the mean): refresh by value
+- Index: 46.4 TB RAM + 191.2 TB NVMe per replica × 5 (3 home + 2 us-east4)
+- 45 shards a replica (T0 15, T1 9, T2 21); 38.7 shard RPCs per execution
+- ≈ $14.8M a month at list price incl. LLM ($9.18M committed); $1.41 per 1,000 requests
+- 828 GPUs at C0: 448 write + 335 read + 45 Websets; H100 list $11.06 per GPU-hour
+- Crawl history 60.8 PB, kept 180 days, cold after 30
+
+**Invariants**
+
+- Observations are immutable (only a purge or expiry leaves a stub); one per fetch outcome
+- A removed doc is never served: checked on every path and every copy
+- Publish is a fenced, forward-only pointer
+- A request binds one read set and never mixes versions
+- Late work from an old version may be stored but never becomes current
+- Replay converges to the same logical state (entity resolution and truth: at each promotion)
+- Copies of one source count as one witness
+- Retract only with proof of coverage
+- Fail loud: every partial is disclosed
+
+**Read set + clocks**
+
+- Read set = {region, R release, M model set, K KE (ts, D), C content head, TC corpora, E deny epoch, S live-store versions}
+- E is a floor and never pinned; live stores read their latest version
+- Bind after the cache check, before classification: the router lives in the release
+- The deny epoch is not in the cache key, so cache hits are filtered
+- Clocks kept apart: t_pub (untrusted), t_fetch, t_derive, t_rel_pub, t_act, t_req
+- Facts are bitemporal: when a fact holds vs when the KE recorded it
+- Exactly-once effects: keys + an idempotent sink + an outbox + fencing
+
+**Service levels (proposed)**
+
+- Latency, server side: lite p50 200 / p99 600 ms; auto p50 1,000 / p99 2,500 ms
+- 30-day availability: 99.9% lite, auto, cached Contents, jobs; 99.5% deep and Answer
+- Crawl → retrievable: p50 ≤ 300 s (fresh class 120 s), p99 ≤ 1,800 s
+- A web release every ≈ 60 s; KE commit → queryable: p50 ≤ 5 s, p99 ≤ 30 s
+- Removal: hidden ≤ 15 min p99; purged in ≤ 30 days when its basis needs a purge
+- Hot binding window 900 s; h_min = 2 in-sync replicas per shard group in each region
+
+**Regions + resilience**
+
+- us-central1 is home and takes every write; us-east4 is a read region
+- us-west1 holds disaster recovery and the removal quorum's witness
+- Home lost: us-east4 serves the last release FROZEN; removals go on through the quorum
+- us-east4 spillover covers ≈ 12% of home peak, degraded
+- Write-plane recovery ≤ 24 h
+- Drills: shard N−1 weekly, AZ evacuation monthly, a home-loss game day quarterly
+
+
+</details>
+
+### 1 The system at a glance
+
+*Part III.* The layers of HLD v2; every zone names its Part of the spec.
+
+<a href="docs/overview/design/01-system.svg?raw=true"><img alt="The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer." src="docs/overview/design/01-system.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer.
+
+</details>
+
+### 2 Acquisition: the distributed crawl
+
+*Part IV.* Owner unit: a domain partition, H(registrable domain) mod 4,096 · mechanisms proposed.
+
+<a href="docs/overview/design/02-crawl.svg?raw=true"><img alt="Section 2 of the exa-clone design, Acquisition: the distributed crawl (Part IV): Discovery + frontier; Schedule + refresh; Politeness + identity; Fetch fleet; Rendering; Live fetch; Contracts; Crawl failures; Frontier: from a discovered link to a fetch cell; Scheduler: when to fetch again; Robots, per host; Politeness, then a fenced fetch; A stalled owner cannot fetch: fencing, step by step; Render a page, or fetch one live." src="docs/overview/design/02-crawl.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Discovery + frontier**
+
+- url_key = 128-bit hash of the normalised URL; host_key = 64-bit hash; policy version in row
+- Normalise only safe parts: scheme/host case, port, IDNA, dot-segments, fragment, utm_*
+- Registry row ≈ 60 B, cold, columnar (120 TB): identity, discovery stats, outcomes, schedule
+- Seen index: 24 B per URL in TiKV, 48 TB a copy, rebuildable
+- Seen test: a batched stream join at the owner, 3.46 M links/s mean, not a lookup each
+- A 2.4 TB Bloom filter (1% false positives) only ever says "definitely new"
+- Hot due set: URLs due in ≤ 7 days (7×10¹⁰ × 200 B), by (partition, host, next_due, −priority)
+- Workbench in RAM: a heap of ready hosts, ≤ 32 URLs queued per host in priority order
+- Traps: domain budgets defer, never delete; never-fetched low-trust URLs expire at 180 d
+
+**Schedule + refresh**
+
+- One writer: next_due, priority, refresh class, schedule generation, owner epoch; CAS writes
+- Change model ≈ 32 B: 8 buckets spaced ×4 (15 min to 170 days), decayed; half-life 90 days
+- A fetch only says "changed or not": if every sample says changed, probe at ¼ interval (≤ 2%)
+- Value ≈ 12 B: prior, demand posterior (capped at 16× the prior), freshness sensitivity
+- Recrawl if value beats price; class floors T0 21%, T1 12%, T2 21%, discovery 26%, fresh 5%
+- At the daily-changer price, pages changing ≥ 4× a day never fall due; T_max recrawls them
+- Max-age ceilings: 3 / 21 / 120 days for tiers T0 / T1 / T2
+- RecrawlRequest {reason, deadline, idempotency key}; owner-removal checks: 1 h deadline
+
+**Politeness + identity**
+
+- Four identities (crawler, user, two reserved for images): own token, user agent, robots, keys
+- Crawler: own robots group if present, else * AND the first engine group if stricter
+- Robots unknown → host not ready; fresh → rules; a 4xx other than 429 → allow for 24 h
+- 5xx, 429, timeout or DNS → hold 12 h → the last good copy if ≤ 30 days old → else hold
+- 200 HTML with no rules (or a challenge) is suspect: last good copy, else allow at r₀
+- Host policy: rate, burst, concurrency, user reserve, backoff; AIMD: add slowly, halve on error
+- Group budget leases ≤ 10 s: shared IP, operator, subresource host, user region
+- Crawler and user fetches share one budget; users get ≤ ½ the host rate plus a reserved token
+- ≥ 3 hosts of a domain get 429/503 in one 10 s window → halve its active hosts
+- A blocked host gets one probe an hour; never change IP, user agent or fingerprint
+
+**Fetch fleet**
+
+- 42 cells: 39 active + 3 spare, ≈ 105 partitions each; losing one cell costs ≈ 1/39
+- Assignment row per partition: owner, assignment epoch, quiet_until (4,096 rows in etcd)
+- Node lease 10 s, renewed every 1 s; a gateway self-fences when its view is 3 s stale
+- Fetch generation g = (epoch:32 | seq:32); permits: single-use, owner-fenced, identity-bound
+- The egress gateway is the only HTTP client: resolve, check, pin and re-check on every hop
+- One FetchOutcome per checkout, committed before the ack; every attempt goes to a log
+- Caps: HTML 16 MiB, office 32, PDF 64, sitemap 50, robots 512 KiB; decompression ≤ 100:1
+- HTTP/2 or HTTP/1.1, TLS ≥ 1.2, DNS cached 30 s to 1 h; own resolvers at S8
+- Spool backpressure: background dispatch slows at 50% full and stops at 90%
+- A clock offset > 1 s stops the gateway stamping fetch times and admitting work
+- 114,997 attempts/s mean, 149,496 at peak; 1.30 attempts per success
+
+**Rendering**
+
+- Render if p_gain × value ≥ price × expected browser-seconds; payoff learned per template
+- Hard refusals skip the render: a challenge, 402, non-200, noindex or robots
+- A render grant: ≤ 150 subresource requests and ≤ 8 MiB decoded, owner-fenced
+- A rendered page is its own observation: the render mode is in its key, with its own g
+- Chromium has no network route: requests go to the owning cell's gateway or a zonal cache
+- Templates are predicted from URL shape, for never-fetched URLs
+- A URL shape whose last 100 predictions miss > 5% is suspended for 7 days
+- Renders: ≈ 12% of successful fetches (10,615/s), each ≈ 0.8 MB of extra bytes
+
+**Live fetch**
+
+- For /contents or /search when no copy meets maxAgeHours (0 = fetched ≤ 60 s ago)
+- Profile = {actor, region, retention, tenant, render, class}
+- One flight per (url_key, profile): owner cell at home, url_key shard elsewhere; RAM only
+- Recent-live entries last ≤ 60 s; negatives: 404 for 60 s, 5xx 10 s, 429 until Retry-After
+- ≤ 1 retry, never hedged; fails fast when host wait + p50 fetch would miss the deadline
+- maxAgeHours N > 0 falls back to the stale copy on failure; 0 never does
+- Write-back is a trust boundary: shared head only if all 8 conditions hold; ZDR writes nothing
+- 404, 410 and NXDOMAIN map to CRAWL_NOT_FOUND
+
+**Contracts**
+
+- Checkout of due URLs: a 120 s lease, at least once, applied once per g
+- In: UrlCandidate, RecrawlRequest. Out: FetchOutcome to the observation commit
+- FetchOutcome is a closed enum: ok_200, 304, 3xx, 4xx, 429, 5xx, dns, tls, timeout, guard…
+- Host feedback: gateway → politeness every 10 s
+- A 429 or 503 pauses the host until Retry-After (1 s to 24 h, default 60 s)
+- The head moves only by CAS on a greater g; an older g goes to history only
+- Background: cross-host redirects recorded, not followed; ≤ 5 same-host; user: ≤ 5 hops
+
+**Crawl failures**
+
+- Split brain: the epoch check refuses; the old view expires; the residual is bounded, not zero
+- A challenge on every request: back off, mark blocked, never evade
+- Downstream stall: RED pressure halves discovery intake; accepted observations never drop
+- Parser release: re-derive under a new version, raw kept; no false wave of changes
+- 429: the whole host waits for Retry-After, and AIMD cuts its rate
+- Cell lost: ≈ 1/39 of capacity; its partitions move after the 10 s lease and ≈ 33 s quiet
+
+**Frontier: from a discovered link to a fetch cell**
+
+- Sources: outlinks, sitemaps, feeds, push → Normalise (pinned rules), url_key, shuffle to owner
+- Normalise (pinned rules), url_key, shuffle to owner → Owner: sort, exact seen-test
+- Owner: sort, exact seen-test → Admit: drop denied, then domain budget (defer)
+- Admit: drop denied, then domain budget (defer) → Registry + change feed
+- Registry + change feed → Hot due set: due ≤ 7 days
+- Hot due set: due ≤ 7 days → Workbench: heap of ready hosts
+- Workbench: heap of ready hosts → Fetch cell
+- schedule fields from the scheduler → Registry + change feed
+- readiness from politeness → Workbench: heap of ready hosts
+- Fetch cell → Registry + change feed (outcomes, in g order)
+
+**Scheduler: when to fetch again**
+
+- Outcome: changed or not → Change model: censored rate
+- Demand: served, ≥ 3 teams → Value: shrunk posterior
+- Feeds, push signals → Effective age
+- Change model: censored rate → Value vs price
+- Value: shrunk posterior → Value vs price
+- Effective age → Value vs price
+- Prices: host, render, class → Value vs price
+- Value vs price → next_due, capped, jittered → dispatch
+
+**Robots, per host**
+
+- unknown: not ready → fresh: obey rules
+- unknown: not ready → hold 12 h: 5xx, 429, timeout, DNS
+- unknown: not ready → 4xx except 429: allow for 24 h
+- unknown: not ready → suspect: 200 HTML, no rules
+- hold 12 h: 5xx, 429, timeout, DNS → fresh: obey rules (success)
+- hold 12 h: 5xx, 429, timeout, DNS → stale: last good copy ≤ 30 days (after 12 h, if a copy ≤ 30 d)
+- stale: last good copy ≤ 30 days → fresh: obey rules (success)
+
+**Politeness, then a fenced fetch**
+
+- Ready host → do-not-fetch check, robots verdict in RAM
+- do-not-fetch check, robots verdict in RAM → Host bucket + user reserve + group leases
+- Host bucket + user reserve + group leases → Reserve g, mint a single-use permit
+- Reserve g, mint a single-use permit → Egress gateway: epoch, view ≤ 3 s, quiet over
+- Egress gateway: epoch, view ≤ 3 s, quiet over → Resolve, check, pin, sign every hop
+- Resolve, check, pin, sign every hop → Fetch within caps
+- Fetch within caps → Local spool
+- Local spool → Commit the observation, then ack
+- do-not-fetch check, robots verdict in RAM → robots unknown: not ready; fetch robots.txt
+- Egress gateway: epoch, view ≤ 3 s, quiet over → Host bucket + user reserve + group leases (429 / 503 feedback: AIMD lowers the rate)
+
+**A stalled owner cannot fetch: fencing, step by step**
+
+- Owner A holds epoch 8 → A stalls; its gateway self-fences at a 3 s stale view
+- A stalls; its gateway self-fences at a 3 s stale view → Lease ends at 10 s; epoch 9 goes to B
+- Lease ends at 10 s; epoch 9 goes to B → B waits ≈ 33 s: old view + longest fetch
+- B waits ≈ 33 s: old view + longest fetch → B fetches under epoch 9
+- A stalls; its gateway self-fences at a 3 s stale view → A wakes: view stale or 8 ≠ 9, so the gateway refuses
+- A wakes: view stale or 8 ≠ 9, so the gateway refuses → A's pre-stall fetch commits late: history only; head unmoved
+- A stalls; its gateway self-fences at a 3 s stale view → Paused after its check: A sends ≤ its admitted permits; old-epoch log alarms
+
+**Render a page, or fetch one live**
+
+- Static observation → Hard refusal? challenge, 402, noindex, robots
+- Hard refusal? challenge, 402, noindex, robots → Price test: p_gain × value ≥ price? (no)
+- Price test: p_gain × value ≥ price? → Reserve browser-seconds; grant (yes)
+- Reserve browser-seconds; grant → Browser: no network route
+- Browser: no network route → Own rendered observation
+- Hard refusal? challenge, 402, noindex, robots → Keep the static copy (yes)
+- Price test: p_gain × value ≥ price? → Keep the static copy (no)
+- User fetch (/contents, /search) → Deny check, view shape
+- Deny check, view shape → Stored or ≤ 60 s copy meets maxAge?
+- Stored or ≤ 60 s copy meets maxAge? → Join an in-flight fetch, else start one (no)
+- Join an in-flight fetch, else start one → Gateway fetch, user identity
+- Gateway fetch, user identity → Write-back: shared head only if 8 conditions hold
+- Stored or ≤ 60 s copy meets maxAge? → Serve that copy (yes)
+
+
+</details>
+
+### 3 Processing + the data platform
+
+*Parts V–VI.* Versioned tables are truth; queues carry pointers.
+
+<a href="docs/overview/design/03-tables.svg?raw=true"><img alt="Section 3 of the exa-clone design, Processing + the data platform (Parts V–VI): Extract + metadata; Dedup + selection; Storage; Derived columns; Change feeds; Model plane; Migrations; Removal copies; Observation commit: write once, then one fenced commit; Derived-column planner; Re-embed or migrate: expand, prove, then contract; Removal that is proved." src="docs/overview/design/03-tables.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Extract + metadata**
+
+- content_key = H(applied definition, payload digest, fetch context incl. url_key)
+- Blocks: kind, 1 of 7 section labels, visibility, NFC text, source anchor; span locators
+- Block tree stored once, rendered per request; content record 4,470 B/doc, 447 TB a region
+- Change class per projection: identical, cosmetic (Hamming ≤ 3) or material
+- Only material changes re-embed: 1.29×10⁹ a day, against 2.31×10⁹ cosmetic ones
+- Evidence → metadata: date candidates with provenance; publication date or "unknown"
+- Determinism per column: deterministic (audited), numeric-equivalent, stochastic (kept)
+
+**Dedup + selection**
+
+- simhash64 + exact hash; 20 bit-permuted sorted tables on NVMe, then MinHash verify
+- 20 tables = C(6,3): ≈ 470 checks per lookup, against ≈ 6×10⁶ with 4 tables
+- Cluster {id@generation, canonical, members (role, similarity, origin), election reason}
+- Verdict: eligibility + reasons, cluster role, value, tier target; folded with hysteresis
+- Select runs before embedding: ≤ 2 ms of CPU, ≤ 10 s p50; 5×10⁸ admits a day
+- A byte-identical refresh reuses the prior verdict and runs no selection work
+- Collapse by cluster only after hard filters, so a domain filter still finds its copy
+- Unselected docs stay tracked: a verdict never deletes anything
+
+**Storage**
+
+- Observations: 64 shards by url_key prefix, day partitions; docs: 64 shards by H(doc_key)
+- Payload packs kept 180 days (30 standard, then Coldline); citation stubs 400 days
+- Docs row (doc_key, obs_id) with a stable row id; fragments open → sealed → compacted
+- A physical address always carries its logical key and validity scope
+- Commit = a fenced table version (etcd CAS), not a message; ≈ 64 obs shard commits/s
+- Observation commit: pack durable → one fenced shard commit → ack
+
+**Derived columns**
+
+- Binding: row + stable row id · state · 16 B artifact_key · inline value or content ref
+- artifact_key = H(definition digest, immediate inputs, context); never the obs_id
+- State sits beside the value: missing (pending) is not a known-empty value
+- Bind only if generation desired, digest + inputs match, row current, lineage unrevoked
+- Readiness is per-row completeness over committed version ranges, never a watermark
+- Backfill uses the same planner diff: shadow → building (priced impact plan) → serving
+- A version waits ≤ 90 s for its vectors, then ships lexical-only (non-fresh T0: ≤ 30 min)
+
+**Change feeds**
+
+- Docs feed: each processed doc → the KE, pre-selection; entity-revision feed → page renderer
+- Partition manifest {fragments, emitted-through version, retention 7 days, lineage}
+- Cursor row CAS on (position, epoch); RESYNC_REQUIRED only past the 7-day retention
+- Doorbells over version logs: losing a doorbell costs ≤ the 5 s poll, never data
+- Backpressure never drops an accepted observation; discovery is shed first
+
+**Model plane**
+
+- vLLM; read sub-pools per region, write pools at home; idle read GPUs lent, back in ≤ 2 s
+- C0 write: 448 GPUs at home (embedding 222, claim extraction 195); read: 335 in 2 regions
+- A manifest names ≤ 2 model sets; each request binds exactly one
+- A runtime binds only with a certificate of numerical equivalence
+- Protection order: fresh > refresh > discovery > dual-write > repair > backfill > shadow
+- A canary row per write batch: a deviation rejects it; 2 in 10 min quarantine the GPU
+
+**Migrations**
+
+- proposed → approved → expand → backfill → verify → cut over → bake → contract → done
+- Modes: atomic, convergent, bucket-atomic, aggregate-diff; at most two live versions
+- Re-embed: 181,309 GPU-hours; 2,048 GPUs booked for 96 h; 247 h end to end, ≈ $1.32M
+- Dual write; cutover is one structural release per region; a 72 h bake keeps old T0 + T1
+
+**Removal copies**
+
+- Deny set: 5-voter quorum; hides ≤ 15 min p99; fails closed if its heartbeat is > 10 min old
+- 35 registered copy classes: packs, segments, caches, KE claims, entity pages, stats
+- Mechanisms: read filter, rewrite per cycle, compaction, TTL, substitute, crypto-shred
+- Purge within 30 days: cycles every 3.5 days ride compaction, forced by day 20
+- Verified only by per-class, per-region receipts; a legal hold delays purge, never hiding
+
+**Observation commit: write once, then one fenced commit**
+
+- Decoded body → Digest = head digest?
+- Digest = head digest? → Pointer observation, no payload (same)
+- Digest = head digest? → Create-only payload pack (64 MiB) (new)
+- Pointer observation, no payload → Shard committer: CAS on epoch
+- Create-only payload pack (64 MiB) → Shard committer: CAS on epoch
+- Shard committer: CAS on epoch → Table version = the commit point
+- Table version = the commit point → Docs fragments + packs (new payloads only)
+- Docs fragments + packs (new payloads only) → Hydrate: deny check, one ranged GET (published)
+
+**Derived-column planner**
+
+- New table version or summary diff → Planner: desired minus actual
+- Definition registry → Planner: desired minus actual
+- Planner: desired minus actual → Work descriptors (refs only)
+- Work descriptors (refs only) → CPU groups
+- Work descriptors (refs only) → GPU groups
+- CPU groups → Shard commit authority: binding check
+- GPU groups → Shard commit authority: binding check
+- Shard commit authority: binding check → Bound value: active (holds)
+- Shard commit authority: binding check → Inactive candidate: kept, never bound (fails)
+
+**Re-embed or migrate: expand, prove, then contract**
+
+- Proposed, approved → Expand: dual write on
+- Expand: dual write on → Backfill T0 ▸ gate ▸ T1 ▸ gate ▸ T2
+- Backfill T0 ▸ gate ▸ T1 ▸ gate ▸ T2 → Verify parity + gates
+- Verify parity + gates → Cut over: home, then the second region after 24 h
+- Cut over: home, then the second region after 24 h → Bake 72 h; old space kept on T0 + T1
+- Bake 72 h; old space kept on T0 + T1 → Contract: retire old; pinned releases served ≥ 7 days
+- Bake 72 h; old space kept on T0 + T1 → Rollback: one release per region to the old space (rollback)
+
+**Removal that is proved**
+
+- Removal request → Quorum deny set
+- Quorum deny set → Hidden before the top-k cut and at hydration (≤ 15 min p99)
+- Quorum deny set → Closure over the copy classes (after all regions ack)
+- Closure over the copy classes → Ride compaction, rewrite packs
+- Ride compaction, rewrite packs → Receipt per class and region
+- Receipt per class and region → Purge log, replayed on restore
+
+
+</details>
+
+### 4 The Knowledge Engine
+
+*Part VII.* Claims, entities, truth and queries are this design's own; how Exa does it is unknown.
+
+<a href="docs/overview/design/04-knowledge-engine.svg?raw=true"><img alt="Section 4 of the exa-clone design, The Knowledge Engine (Part VII): Records; Claim extraction; Entity resolution; Truth discovery; KE query engine; Consistency; KE quality; KE failures; Claim extraction, and vendor data beside it; Entity resolution; Truth for one fact slot; KE query serving; A stale extraction cannot win a race; A wrong merge, and its undo; Entity resolution on three rows." src="docs/overview/design/04-knowledge-engine.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Records**
+
+- mention_key = 128-bit hash of (source_key, signature, signature version)
+- Claim {claim_id, source_key, mention, predicate@v, value, valid interval, lifecycle}
+- Claims never carry entity ids: a merge or split never rewrites a claim
+- Evidence (claim_id, obs_id) has a grounded span; an unchanged recrawl adds a witness row
+- Membership (mention → entity, transaction interval, decision_id); redirects: one hop, acyclic
+- Statement: one entity's claims grouped by value, with truth status, rank and supports
+- Bitemporal: the stated valid time vs the KE commit time
+- Kept: fine-grained versions 1 h, bases 7 days, history 365 days
+- Scale: 1.2×10¹¹ mentions, 6×10¹¹ claims, 3×10¹¹ statements, 3×10⁹ entities
+
+**Claim extraction**
+
+- Usage gate after the order check: AI use reserved → no claims, lineage retracted
+- Cascade: markup and identifiers, then wrappers, then a grounded LLM on residual value only
+- Precision floors: markup and identifiers 0.98, wrappers 0.95, LLM 0.90
+- GPU cap: ≤ 7.64×10⁸ docs a day reach a model, of ≤ 1.5B parameters
+- Assertion set: one run's claims, evidence, retractions, completeness; idempotent on its key
+- Work item H(doc_key, generation, template@v); a newer one supersedes it only if unstarted
+- Vendor deliveries: snapshot, incremental, correction, retraction, revocation; in order
+- Manifest: counts, checksums, positions, licence; > 5% shrink: hold, upserts apply
+- Retract only from a complete set with a coverage proof; absence is never NO_VALUE
+
+**Entity resolution**
+
+- 3×10⁹ entities; 1.2×10¹¹ mentions make 7.2×10²¹ pairs, hence blocking
+- Blocking: a 64-bit key per (route, normalised key); ≥ 3 routes, ≤ 50 candidates
+- Score: rules → Fellegi–Sunter → a model verifier on the uncertain ≤ 5% → review
+- Attach if P(match) ≥ r/(1+r): person 0.91, org 0.83, place 0.75; locks and cannot-links veto
+- A merge needs ≥ 2 copy groups or a hard link; a lone bridge stays pending
+- Decisions: mint, attach, nil, pend, merge, unmerge, split, move, type fix, lock, unlock
+- decision_id = H(kind, inputs + read versions, policy@v, evidence): replay-safe
+- Survivor = the oldest-minted id; ids are keyed, so a replay mints the same one
+- Profile ≈ 600 B; an alias or domain needs ≥ 2 copy groups or a strong key
+- Unmerge closes the redirect and the old id lives again; effective = redirect*(membership)
+
+**Truth discovery**
+
+- Slot = (entity, predicate@v, separator key); ≤ 256 copy-group summaries + margin
+- Copy groups (lineage, origin, template, host family) cast one vote per value
+- Source trust: a hierarchical Beta posterior, scored at its 10% lower bound
+- Status: accepted, disputed or unknown; a fragile flag; the margin over the runner-up
+- Accept at τ = r/(1+r) with a margin ≥ 0.15; hysteresis 0.05; ≤ 3 flips a day
+- A new value needs an established group or authority; an erratum needs a signal
+- Absence is not false: NO_VALUE only from a declared closed-world scope
+- Explanations stored for contested slots, ≈ 10% (a placeholder until v0 measures it)
+- Lane targets p99: claims committed 10 min (CPU), resolution 5 min, truth 60 s
+
+**KE query engine**
+
+- A typed three-valued plan: scope, bind, valid, root, output, limits
+- Operators: Scan, Ids, Match, Traverse, Resolve, Similar, TextSearch, Near, Agg
+- Six classes (proposed, hot): point 5 / 25 ms p50 / p99 … enumeration 150 / 1,000 ms
+- Measure first: exact leaf counts and degree fan-out; sample only after a hop
+- Partition = (primary type, H(entity_id) mod N); ≈ 4.4 RPCs a query, 20 for multi-hop
+- Read base@c + delta(c, w]; t_safe = the newest time every needed partition has applied
+- Out of declared scope, or at(K) above t_safe: wait ≤ 50 ms, then backend_lag
+- Kleene logic: a disputed or missing fact is unknown, never yes
+- Hot set 8.03 TB per replica on 9 RAM nodes; $0.0324 per 1,000 queries
+
+**Consistency**
+
+- K = (timestamp, D): D is the encoder, alias and closure definitions, never mixed
+- A cursor pins one K ≤ 1 h; long traversals re-pin; expiry: CURSOR_VERSION_EXPIRED
+- Adjacency kept both ways; a hub hop is reversed or semi-joined, else partial
+- Entity pages enter the web index as synthetic KE observations, never re-extracted
+- Each web release records the KE cut it was built against
+- Commit → queryable in a region (L6): p50 ≤ 5 s, p99 ≤ 30 s
+
+**KE quality**
+
+- Labels are immutable: (unit, item digest, rubric@v), with a fixed fit / eval split
+- Slices gate (block) or monitor (watch), each with a floor and a tolerance
+- Gates: false merges, NIL rate, id churn, precision at the accept rate; coverage is reported
+- Planner gate: plan-independence oracles at zero diffs, plus shadow regret
+- Every F1–F5 activation needs a gate PASS or a waiver of ≤ 14 days
+
+**KE failures**
+
+- A page bridges two people: unmerge in one transaction, then a cannot-link lock
+- A late gen-7 extraction after gen 8 is refused by the generation check
+- The feed is replayed twice and reordered: the same state
+- Every replica stalls: an older consistent read, stale bind ≤ 7 h, re-seed
+
+**Claim extraction, and vendor data beside it**
+
+- Docs-feed record → Order, then the usage gate
+- Order, then the usage gate → Change gate
+- Change gate → CPU extractors: markup, ids, wrappers
+- CPU extractors: markup, ids, wrappers → Router: residual value left?
+- Router: residual value left? → Grounded LLM (≤ 1.5B) (yes)
+- Grounded LLM (≤ 1.5B) → CPU verifier: grounding, type, injection
+- CPU verifier: grounding, type, injection → Assertion set
+- Assertion set → Group commit at one timestamp
+- Order, then the usage gate → AI use reserved: no claims; lineage retracted
+- Change gate → Unchanged: evidence rows only
+- Vendor delivery → Accept, diff by row hash, map
+- Accept, diff by row hash, map → CPU verifier: grounding, type, injection
+- CPU extractors: markup, ids, wrappers → CPU verifier: grounding, type, injection
+
+**Entity resolution**
+
+- Trigger: new or changed mention, lock, type fix → Route by role: subject or reference
+- Route by role: subject or reference → Blocking routes (union, ≤ 50)
+- Blocking routes (union, ≤ 50) → Rules + locks
+- Rules + locks → Fellegi–Sunter score
+- Fellegi–Sunter score → Uncertain band (≤ 5%): model verifier
+- Fellegi–Sunter score → Decision: P ≥ τ, merge rule, locks veto
+- Uncertain band (≤ 5%): model verifier → Review, or pending
+- Uncertain band (≤ 5%): model verifier → Decision: P ≥ τ, merge rule, locks veto
+- Review, or pending → Decision: P ≥ τ, merge rule, locks veto
+- Decision: P ≥ τ, merge rule, locks veto → Attach / nil / pend
+- Decision: P ≥ τ, merge rule, locks veto → Mint: CAS on a strong key
+- Decision: P ≥ τ, merge rule, locks veto → Merge / split / move: one KE transaction
+
+**Truth for one fact slot**
+
+- Slot work item → Attribute claims via memberships + redirects
+- Attribute claims via memberships + redirects → Group copies: one vote each
+- Group copies: one vote each → Typed fusion policy per predicate family
+- Typed fusion policy per predicate family → Accepted / disputed / unknown; rank, P, fragile
+- Accepted / disputed / unknown; rank, P, fragile → Write if changed, in one KE txn; feed to the page renderer
+- Source trust: Beta, lower bound → Typed fusion policy per predicate family
+- Dependence discount (C1) → Typed fusion policy per predicate family
+- Accepted / disputed / unknown; rank, P, fragile → Recrawl + split hints
+
+**KE query serving**
+
+- Commit service → log per bucket → Entity partitions: statements, postings, adjacency, series, vectors
+- Commit service → log per bucket → Alias + geo servers
+- Entity partitions: statements, postings, adjacency, series, vectors → Watermarks → t_safe
+- Watermarks → t_safe → Router: type-check, measure, bind one K (K = t_safe)
+- Query: a typed plan → Router: type-check, measure, bind one K
+- Alias + geo servers → Router: type-check, measure, bind one K (names)
+- Router: type-check, measure, bind one K → Read at one t: base + delta
+- Read at one t: base + delta → Yes + unknown rows, counts, coverage, citations, K
+
+**A stale extraction cannot win a race**
+
+- Page gen 8 observed: 40 → Gen 8 extracted; assertion set committed
+- Gen 7 extraction already running → Gen 7 finishes: 300
+- Gen 7 finishes: 300 → Commit check: gen 7 ≤ last applied gen 8
+- Gen 8 extracted; assertion set committed → Commit check: gen 7 ≤ last applied gen 8 (sets gen 8)
+- Commit check: gen 7 ≤ last applied gen 8 → Refused: never applied, adds no claim or witness
+- Gen 8 extracted; assertion set committed → 40 accepted only if its group is established or an authority
+- Three mirrors of an old copy (300) → One copy group = one vote
+- One copy group = one vote → 40 accepted only if its group is established or an authority
+
+**A wrong merge, and its undo**
+
+- Mentions m1, m2, m3 → E1: m1 + m2
+- Mentions m1, m2, m3 → E2: m3
+- E1: m1 + m2 → Merge (≥ 2 copy groups or a hard link): redirect E2 → E1
+- E2: m3 → Merge (≥ 2 copy groups or a hard link): redirect E2 → E1
+- Merge (≥ 2 copy groups or a hard link): redirect E2 → E1 → Wrong merge found: size jump, conflict or audit
+- Wrong merge found: size jump, conflict or audit → Unmerge: close the redirect, E2 lives again; rebuild both in the same txn
+- Unmerge: close the redirect, E2 lives again; rebuild both in the same txn → Cannot-link lock after review; 30-day cooldown
+
+**Entity resolution on three rows**
+
+- m1 page: Juniper Cafe · 12 Main St · 555-0101 · juniper.example · attach to E1
+- m2 vendor: Juniper Cafe · 12 Main Street · 555-0101 · — · attach to E1
+- m3 page: Juniper Cafe · 9 Oak Ave · 555-0101 · juniper.example · pending, or review
+- Name and phone routes bring all three together (≥ 3 unioned routes, ≤ 50 candidates)
+- m1 + m2: same name and phone, and the addresses normalise equal; Fellegi–Sunter P ≥ τ (place 0.75), so attach
+- m3: a phone or a domain is a reusable identifier, evidence and not a hard link; with another address it lands in the uncertain band → verifier → review or pending, and pending adds no claims
+- If m3 is a move, attach, and truth closes the old address as an inferred transition; if it is a second branch, mint
+
+
+</details>
+
+### 5 Indexing: keyword, vector, filters, publish
+
+*Part VIII.* All views of a segment share one ordinal space.
+
+<a href="docs/overview/design/05-indexing.svg?raw=true"><img alt="Section 5 of the exa-clone design, Indexing: keyword, vector, filters, publish (Part VIII): Keyword index; Vector index; Filters; Embeddings; Build + publish; Value tiers; Index contracts; Index failures; Keyword: write, then query; Vector: filtered search (S8; a flat exact scan before); Publish: a release every 60 seconds; One keyword query across shards; Inside a keyword block, a vector entry and a segment." src="docs/overview/design/05-indexing.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Keyword index**
+
+- Doc-partitioned in each tier; families text (every tier) and nav (T0)
+- Ordinal-ascending blocks of 128; docids Elias–Fano or bit-packed, whichever is smaller
+- Block header: first and last ordinal, ≤ 4 Pareto (tf′, norm) pairs that bound its best score
+- BM25F with integer stream weights; k1, b and average lengths travel with the query
+- The query carries fixed-point weights from global df; shards hold no stats
+- A shard refuses an analyzer or stats generation unlike its release's: BAD_QUERY
+- Rank-safe block-max MaxScore (exact top-k); over 32 terms, keep the 32 of highest IDF
+- Positions in T0 only; T1 and T2 phrase hits are flagged, then verified on stored text
+- 103 TB of postings; T2 on NVMe in 4 KiB pages, ≈ 250 reads per shard-query
+- Integer scores and doc_key ties: replicas and CPUs agree byte for byte
+- Nightly audit: pruned = exhaustive top-k on ≥ 10⁴ queries per tier
+
+**Vector index**
+
+- IVF over 1,024-bit sign codes, no graph (HNSW would need ≈ 461 TB a copy); from S8
+- Before S8, vectors are served by a flat exact int8 scan
+- Stage A: 256-bit prefix keeps 2,000; stage B: full 1,024 bits; stage C: int8; fp16 kept
+- nlist 2¹⁸ for T0 and T1, 2²⁰ for T2 (proposed)
+- RAM 136 B per vector on T1/T2: code + ordinal + position slot; a 4 B tag beside it
+- Filtered: Σ exact count over segments ≤ 2×10⁵ → EXACT, else budgeted FILTERED-IVF
+- Every returned vector is re-checked on forward columns: zero filter violations
+- Recall@100 vs exact int8 search: ≥ 0.95 on T0 and T1, ≥ 0.90 on T2 (from S8)
+- Updates append, mask with a deletion bitmap, compact, then re-cluster
+- Codes 14.4 TB of RAM; int8 108.5 TB (RAM on T0, NVMe on T1/T2); fp16 ≈ 217 TB
+
+**Filters**
+
+- Ordinals sorted by reversed host + path, so a domain filter is a set of intervals
+- ≤ 1,200 domains → ≤ 2,400 intervals, in ≤ 19 KB
+- Forward columns: day, language, category, safety, country, entity links, release stamps
+- Per-value bitmaps + sparse count tables: O(1) counts when no domain filter is set
+- Exact count if the intervals hold ≤ 10⁷ ordinals (a ≈ 2.5 ms scan); else an upper bound
+
+**Embeddings**
+
+- Space = digest of weights, tokenizer, pooling, padding, templates, dims, dtype
+- Off-the-shelf 0.6B-class multilingual bi-encoder, 1,024 dims; 20,668 docs/s
+- A runtime needs a numerical-equivalence certificate; uncertified pairs are refused
+- Key = H(space, input digest); a Simhash gate carries small edits forward
+- Publish refuses a manifest whose encoder space differs from a vector view's
+- One query encode per execution: 15 ms on auto, 10 ms on lite (p50)
+- A full re-embed: 181,309 GPU-hours, ≈ $1.0–1.3M
+
+**Build + publish**
+
+- Segments: base + level-0 (each release), level-1 10 min, level-2 1 h; immutable
+- Overlays per shard: deletions, doc → observation map, scalars
+- Manifest: segment ids + checksums, overlays, model sets, KE cut, stats gen; parent + diff
+- Every 60 s: P1 cut → P2 build → P3 ready → P4 check → P5 CAS → P6 flip → P7 retire
+- Publish p50 ≤ 60 s; activation p50 ≤ 30 s
+- Every view that holds a doc agrees on it; the vector view may lack it, never hold older
+- Vector waits ≤ 90 s, then ships without it; non-fresh T0 updates require it ≤ 30 min
+- Shard map: doc_key → 2¹⁶ buckets → weighted rendezvous, per tier
+- Rollback = forward release with today's deletions; pins 7 days (C2); GC if unreachable
+- To us-east4: segments, not rows; 76.6 TB a day, 56.8 TB of it segments
+
+**Value tiers**
+
+- T0 head / T1 / T2 tail; each doc in exactly one tier, chosen before embedding
+- 45 shards (T0 15, T1 9, T2 21) × 5 replicas = 225 nodes; 46.4 TB RAM a replica
+- T0: 8×10⁹ vectors; passages in T0 only
+- A T2 node runs at 90% RAM; the alarm is at 99%
+- lite: T0 + T1 first; T2 on under-fill with time left, or for a rare literal
+- Re-insert only when a segment view key changed: 11.4 TB of new bytes a day
+
+**Index contracts**
+
+- Release manifest → serving replicas: stage → check → flip
+- Bind on h_min = 2 in-sync replicas per shard group; fewer binds degraded
+- A 15-min hot window: every release in it is servable on every in-sync replica
+- A replica stops serving if the deny-set heartbeat is older than 10 min
+- Entity pages: obs_id = H(entity_id, revision, render version)
+
+**Index failures**
+
+- Corrupt segment: refetch or rebuild the same segment id, never skip it silently
+- Late shard: hedge at p95, else PARTIAL_RESULTS (shard_timeout)
+- Encoder ahead of the vector view: publish refused; a drifting runtime quarantined
+- Crash before the CAS: nothing visible; mid-flip, each request still binds one release
+- A lost CAS reply is resolved by an op_id lookup, never by re-publishing
+
+**Keyword: write, then query**
+
+- Lexical column (analysed text) → Gate: rare term, nav, > 2% BM25 change, or old carry
+- Gate: rare term, nav, > 2% BM25 change, or old carry → Level-0 segment (yes)
+- Level-0 segment → P3 readiness: score bounds recomputed
+- Gate: rare term, nav, > 2% BM25 change, or old carry → Below the gate: CARRY, overlay only (no)
+- P3 readiness: score bounds recomputed → Manifest
+- Query + fixed-point weights at a stats gen → Check analyzer and stats gen
+- Check analyzer and stats gen → Filter set, lead rule
+- Filter set, lead rule → Block-max MaxScore over every segment
+- Manifest → Block-max MaxScore over every segment
+- Block-max MaxScore over every segment → Deny check, then top k per shard
+- Deny check, then top k per shard → Merge → fusion
+
+**Vector: filtered search (S8; a flat exact scan before)**
+
+- Query vector → Probe centroids once per tier
+- Probe centroids once per tier → Exact filter count m, summed over segments
+- Exact filter count m, summed over segments → m_seg = 0: skip that segment
+- Exact filter count m, summed over segments → Σm ≤ 2×10⁵: EXACT over the set
+- Exact filter count m, summed over segments → Else FILTERED-IVF, budget 4×10⁶ (lite 10⁶)
+- Σm ≤ 2×10⁵: EXACT over the set → Stage B: full 1,024 bits
+- Else FILTERED-IVF, budget 4×10⁶ (lite 10⁶) → Stage A: 256-bit prefix, keep 2,000
+- Stage A: 256-bit prefix, keep 2,000 → Stage B: full 1,024 bits
+- Stage B: full 1,024 bits → Stage C: int8 rescore
+- Stage C: int8 rescore → MaxP on T0, deny + over-fetch, top k
+
+**Publish: a release every 60 seconds**
+
+- P1 cut: what goes in → P2 pure builders (≈ 45, one per tier-shard)
+- P2 pure builders (≈ 45, one per tier-shard) → P3 readiness: each view output-complete
+- P3 readiness: each view output-complete → P4 manifest + checker
+- P4 manifest + checker → P5 fenced CAS
+- P5 fenced CAS → P6 stage, checksum, self-test, flip
+- P6 stage, checksum, self-test, flip → Serving directory binds in-sync replicas
+- P6 stage, checksum, self-test, flip → P7 retire: GC after the 15-min window + pins
+- P4 manifest + checker → Crash before P5: nothing visible
+
+**One keyword query across shards**
+
+- red AND boat + global term weights → Router fans out to every shard of the tier
+- Router fans out to every shard of the tier → Shard 1: red₁ AND boat₁ → top k_s
+- Router fans out to every shard of the tier → Shard 2: red₂ AND boat₂ → top k_s
+- Router fans out to every shard of the tier → Shard N: redₙ AND boatₙ → top k_s
+- Shard 1: red₁ AND boat₁ → top k_s → Merge the per-shard top k → fusion
+- Shard 2: red₂ AND boat₂ → top k_s → Merge the per-shard top k → fusion
+- Shard N: redₙ AND boatₙ → top k_s → Merge the per-shard top k → fusion
+
+**Inside a keyword block, a vector entry and a segment**
+
+- posting block: first..last ordinal · ≤ 4 Pareto (tf′, norm) pairs · 128 docids: Elias–Fano or bit-packed · tf′ (≤ 255), bit-packed
+- vector entry: code prefix: 256 bits (stage A) · code tail: 768 bits (stage B) · ordinal u32 · tag 4 B: day, language, flags
+- one segment: keyword view · vector view · filter columns + bitmaps · deletion bitmap · doc → observation map
+- One ordinal space per segment, so a filter or a deletion lines up with every view
+- Pareto pairs bound a block's best score: skip the block when it cannot beat the current k-th
+- 136 B of RAM per vector on T1/T2 = 128 B code + 4 B ordinal + 4 B position slot; the tag is sized apart
+
+
+</details>
+
+### 6 Serving, ranking, agentic products, platform shell
+
+*Parts IX–XI.* One search surface; the agentic products own no index.
+
+<a href="docs/overview/design/06-serving.svg?raw=true"><img alt="Section 6 of the exa-clone design, Serving, ranking, agentic products, platform shell (Parts IX–XI): Query path; Fuse + rerank; Passages + answers; Agentic jobs; Gateway + metering; Tenancy; Security; Evaluate + operate; One request at run time; Fusion and rerank; A durable job, one step; An answer with checked citations." src="docs/overview/design/06-serving.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Query path**
+
+- Admit (503 before any work) → normalise → exact-repeat cache → bind → router → plan
+- Cache key = request + tenant + policy class + (R, M), never the deny epoch; hits re-filtered
+- Strict-R result cache: ≈ 5% hits, TTL ≤ 600 s, 35.5 GB per region
+- Router: R1 explicit params, R2 detectors, R3 one encode + exemplar kNN, R4 LLM on deep
+- The type fixes the tier profile; the router may add generators, never escalate
+- Hard filters come verbatim from the request; inference adds priors or generators
+- The deadline is set at ingress; each hop gets the time remaining, never more
+- ≈ 39 shard RPCs; only 67.8% of executions get all on time, ≈ 96% with a p95 hedge
+- Hedges ≤ 5% of RPCs per backend, off under overload; scatter and hedging off at v0
+- Overload sheds 503 before any work: batch, then deep, then auto, then lite
+- lite budgets 197 of its 200 ms p50; 3 ms of slack rules out any LLM call
+- Memo + interest counts: shared work cancels at zero interest or on a root cancel
+
+**Fuse + rerank**
+
+- fused = Σ w·⌊2³²/(k + rank)⌋ in u64, k = 60; weights off at v0, so plain RRF
+- Keyword and vector baselines always planned; ≥ 1 must answer, and any loss is disclosed
+- Deny filter before the cut; collapse copies; bands: 0 pinned, 1 containment, 2 the rest
+- Reserved window slots: auto lexical 10 + dense 15, lite 5 + 5; ≤ ¼ of the window per site
+- auto: light 50 → heavy 15 (a 0.6B model); lite: light 20 only
+- Fallback: heavy fails → light order; light fails → fused order
+- Heavy is ≈ 81% of an auto execution's rerank GPU (14.6 of 17.96 GPU-ms)
+- Light pairs: passage windows ≤ 176 tokens; scores quantised to 1/64 logit
+- Blend features clipped to [−2, +3] logits, against a 13–19 relevance gap
+- No LLM ranks on lite or auto; deep's LLM select may keep or drop, never promote
+- A reranker cannot add a missed doc: each stage only reorders or removes
+
+**Passages + answers**
+
+- Hydrate: one ranged GET of the ranked obs_id; a live copy only under maxAgeHours
+- ContextPack: a token budget, with cite ids tied to the pack
+- Usage gate before ContextPack and every LLM call; highlights are a separate branch
+- Answer: retrieve → pack → generate → verify each statement → re-cite or drop
+- Every factual statement needs a cite and a "supported" verdict; re-cite to ≤ 2 others first
+- The stream is sentence-gated; buffered output may be repaired once
+- No segment above the floor: a template naming the searched facets, no LLM call
+- ZDR: records are text-free, and the result cache is never touched
+
+**Agentic jobs**
+
+- States: accepted, queued, running, cancelling, completed, failed, cancelled, expired
+- Steps fenced by state, version and lease generation; reserve before any spend
+- Two ledgers: billable, and COGS for every attempt
+- Spend arrives in envelope chunks of ≤ 60 s; cancel acks ≤ 1 s, terminal ≤ 6 s p99
+- Billing is log-ordered: only steps committed before the cancel are billed
+- Events are gap-free through an outbox, kept 60 days after terminal; ZDR keeps none
+- The LLM gateway is the only generative egress and the only model-call retry layer
+- Websets: candidates → verdicts → items; an item needs every criterion "yes"
+- Monitors (C1): ≥ 1 h interval, single-flight, release-id windows, seen-set dedup
+
+**Gateway + metering**
+
+- Key lookup by hash; GCRA rate cells live in RAM, so losing them is safe
+- SpendLease {scope, granted, consumed, epoch}; credit lots spent soonest-expiring first
+- Micro-dollar integers; the MeteringEvent log is kept 190 days, dedup window 48 h
+- Meter log down: spool ≥ 1 h, then 503; no billable work goes unmetered
+- Home region lost: spend runs on a regional outage journal, replayed later
+
+**Tenancy**
+
+- Every tenant row leads with team_id; caches and coalescing keys are tenant-scoped
+- A per-team data key wrapped by a region master key; deleting the team shreds it (C1)
+- Corpora (C3): own manifest, tombstone log, opt-in KE extraction
+- Doc delete hides ≤ 30 s; corpus delete ≤ 15 min, key shred ≤ 24 h; no hold defers
+- A legally held copy moves to a sealed legal-records store first
+
+**Security**
+
+- SSRF guard on every hop; caps on bytes, time and decompression
+- Page text is data, never authority
+- Cursors are MAC'd and bound to their filters
+- A separate admin API on service keys; data-plane keys get 403
+- Every secret read is audited
+
+**Evaluate + operate**
+
+- Gate every slice and the worst slice: one-sided 95% non-inferiority, never a mean
+- Canaries and shadow traffic are monitors and rollback triggers, not gates
+- Migrate: expand → backfill → verify (gate) → cut over → bake; rollback keeps removals
+- SLIs per surface and region: availability, latency, completeness, freshness, correctness
+- PARTIAL_RESULTS counts as available and feeds completeness
+- OpenTelemetry, Prometheus, Jaeger; page only on SLO burn rate or an invariant breach
+
+**One request at run time**
+
+- Gateway: shed (503) before auth, admit → Normalise, repeat cache
+- Normalise, repeat cache → Bind the read set (miss)
+- Bind the read set → Router: the type fixes the profile
+- Router: the type fixes the profile → Executor: deadlines, hedge, memo
+- Executor: deadlines, hedge, memo → Keyword + vector + KE + filters
+- Keyword + vector + KE + filters → Fuse, then rerank
+- Fuse, then rerank → Hydrate, deny recheck
+- Hydrate, deny recheck → Serialize + meter
+- Normalise, repeat cache → Serialize + meter (hit: deny-filtered on read)
+
+**Fusion and rerank**
+
+- Lexical lists → Hard filters, then deny
+- Dense lists → Hard filters, then deny
+- KE lists → Hard filters, then deny
+- Hard filters, then deny → Collapse copies, renumber
+- Collapse copies, renumber → RRF k = 60, integer (no weights at v0)
+- RRF k = 60, integer (no weights at v0) → Window: reserved slots, site cap
+- Window: reserved slots, site cap → Light cross-encoder (auto 50)
+- Light cross-encoder (auto 50) → Heavy 15 (0.6B) (auto: top 15)
+- Heavy 15 (0.6B) → Blend, quantise
+- Blend, quantise → Ranked list
+- Light cross-encoder (auto 50) → Ranked list (lite, or heavy fails)
+
+**A durable job, one step**
+
+- Create: id first → Envelope lease, in the create txn
+- Envelope lease, in the create txn → Controller decides steps
+- Controller decides steps → P1 intent + reservation, fenced
+- P1 intent + reservation, fenced → P2 dispatch with a step key
+- P2 dispatch with a step key → Result + usage
+- Result + usage → P3 settle + event, fenced
+- P3 settle + event, fenced → Event log, SSE, webhooks
+- Cancel: fences P1 and P3, aborts calls in flight → P3 settle + event, fenced
+- P3 settle + event, fenced → Stale or late result: orphan, unbilled (fence fails)
+- P3 settle + event, fenced → Controller decides steps (next step)
+
+**An answer with checked citations**
+
+- Query → Search, one read set
+- Search, one read set → Hydrate + deny → usage gate
+- Hydrate + deny → usage gate → ContextPack: cite ids + token budget
+- ContextPack: cite ids + token budget → Generate
+- Generate → Verify each statement
+- Verify each statement → Answer + citations (supported)
+- ContextPack: cite ids + token budget → Nothing above the floor: "not enough evidence", no LLM call
+- Verify each statement → Re-cite, else drop (buffered: repair once) (unsupported)
+- Re-cite, else drop (buffered: repair once) → Answer + citations
+
+
+</details>
+
+### 7 Technology choices
+
+*Part XIV.* Build if the contract is the mechanism, a top cost lever or a product needs workarounds.
+
+<a href="docs/overview/design/07-technology.svg?raw=true"><img alt="Section 7 of the exa-clone design, Technology choices (Part XIV): The §XIV.3 matrix (+ §XIV.2 languages): every component, its pick, and when to switch." src="docs/overview/design/07-technology.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**The §XIV.3 matrix (+ §XIV.2 languages): every component, its pick, and when to switch**
+
+| Component | Build or buy | Pick | Stage | Runner-up | Why · switch when |
+|---|---|---|---|---|---|
+| Object storage | buy | GCS through the object_store crate; local files in v0 | S0, S8 | Amazon S3 or Azure, same crate | price or portability needs outside GCP |
+| Table format | buy format, build commit | Lance; fenced commits through etcd CAS | S0 | Iceberg with vertical partitioning | 2-D fragments for backfill · Lance breaks pinned-version reads |
+| Derivation control | build | registry, planner and committer in Rust | S0 | — | — |
+| Executors + work queues | build workers, buy queue | Rust workers; Postgres SKIP LOCKED lease queues; KEDA | S0, S8 | managed queues; Ray actors for GPU stages | tables are truth, queues carry refs · > 5×10³ msg/s per class |
+| Relational batch | buy | DataFusion in-process, per bucket | S0 | Spark | shuffle misses the 24 h rebuild SLO |
+| Coordination | buy | etcd: 1 node in v0, 5 voters across 3 AZs | S0 | FoundationDB | leases, CAS · > 5×10³ writes/s: shard |
+| Removal quorum | buy consensus, build service | a separate etcd: 2 home + 2 us-east4 voters + a us-west1 witness | S5 | — | records > 4 GiB: tail + Postgres |
+| Transactional stores | buy | PostgreSQL self-run on GKE, one cluster per role | S0, S8 | Cloud SQL or AlloyDB | transactions + outbox · ops cost > premium |
+| Crawl-state KV | buy | TiKV ×3 behind an adapter; RocksDB before S8 | S0, S8 | Bigtable | ordered keys, conditional writes |
+| Lexical index | build | a custom Rust crate with an oracle mode | S0 | Tantivy | > 25% over p99 or size at S8 |
+| Vector index | build | a custom crate, SIMD through Rust intrinsics | S0 | FAISS through FFI; DiskANN for T2 | > 20% behind FAISS QPS at equal recall |
+| Filters, special indexes | build | on roaring-rs | S0 | — | — |
+| Build, shard, tier, publish | build | manifests on GCS; registry head on etcd | S0 | Vespa, whole engine | rejected |
+| Request runtime | build | a typed plan executor on tokio; tonic RPC | S0 | — | — |
+| KE query engine | build | partition servers on the same crates | S1 | QLever, an optional analyst projection (C2) | one safe timestamp across projections |
+| KE construction | build | Rust jobs on DataFusion; LLM extraction via the model-plane gateway | S1 | Spark for cross-bucket shuffles | one bucket's join exceeds one node |
+| Model serving | buy engine, build envelope | vLLM for every role | S0 | TEI for encoders; SGLang for generation | batching, prefix cache · TEI > 20% tokens/s per GPU (embed) |
+| LLM gateway | build | Rust: routing, compliance filter, ledgers, quota broker | S2 | LiteLLM proxy; Envoy AI gateway | a proxy once it takes our ledger hooks |
+| Durable job runtime | build | controllers over PostgreSQL ledgers | S3 | Temporal | 60 MB histories vs a 50 MB cap · an engine with no history cap |
+| Fetch cells + egress | build | hyper, rustls, hickory resolver client | S0 | — | — |
+| DNS tier | buy | Unbound in each zone | S8 | — | — |
+| Render fleet | buy browser, build worker | Chromium via Playwright; service workers blocked; every request via the gateway | S0 | CDP from Rust (chromiumoxide) | intercepts every request · > 10% added cost per render |
+| HTML extraction | build | page-type rules on html5ever or lol-html | S0 | — (Trafilatura: the evaluation baseline only) | never Python in production |
+| PDF + OCR tiers | buy | P0 text layer in Rust; P1 Docling; P2 an olmOCR-class model on shared GPUs | S0, S4, S6 | — | olmOCR-class maintenance state |
+| API gateway + metering | build | axum + hyper behind a cloud load balancer; sharded in-memory GCRA rate limiter; metering spooled to Postgres | S0 | Envoy at the edge | edge TLS or HTTP/3 needs |
+| Developer surfaces | build spec, buy generator | one OpenAPI source; Python + TypeScript SDKs; MCP adapter | S0, S4, S7 | — | — |
+| Observability | buy | OpenTelemetry, Prometheus, Jaeger | S0 | managed equivalents | — |
+| Evaluation + quality | build harness, buy libraries | Python on Polars + pylance; Label Studio | S0 | — | — |
+| Infrastructure | buy | GKE Standard + KEDA; OpenTofu; GCP us-central1 + us-east4 | S8 | — (not Autopilot: GPU and large-node pools) | GCP ruled at gate G2 |
+| Code context | build index, buy parser | tree-sitter | S4 | — | — |
+| Billing provider | buy | a payments provider at the contract boundary | S0 | — | — |
+| Languages | — | Rust services; Python: models, eval, Python SDK; TypeScript: render, TS SDK, MCP | — | Go control plane | no tracing GC on byte-priced paths |
+
+
+</details>
+
+### 8 Failure drills, build ladder, principles
+
+*Parts XII–XV.* Every drill names its injection, its detection and its recovery.
+
+<a href="docs/overview/design/08-operations.svg?raw=true"><img alt="Section 8 of the exa-clone design, Failure drills, build ladder, principles (Parts XII–XV): Inject → detect → recover; Build ladder; At 10× traffic (corpus flat); Principles." src="docs/overview/design/08-operations.svg"></a>
+
+<details><summary>Text of this section</summary>
+
+**Inject → detect → recover**
+
+| Inject | Detect | Recover |
+|---|---|---|
+| A fetch cell or publisher pauses past its lease | epoch rejections at the gateway and publish | gateway self-fences, registry CAS refuses a stale epoch; a new crawl owner waits ≈ 33 s; a paused gateway sends ≤ its admitted permits |
+| Extraction backlog after a fleet outage | queue age and bytes | cut fetch admission, keep raw, replay |
+| Write GPUs down for 1 h (vector views lag) | vector lag and dip counts by tier | publish never waits; non-fresh T0 updates wait ≤ 30 min, then ship without a vector; lexical intact |
+| One shard slow, and the reranker slow | coverage, queue age | hedge at p95 to replicas holding the bound release; heavy → light; PARTIAL_RESULTS |
+| Every replica of one KE partition stalls | partition stall time; a flat t_safe | bind an older consistent time (silent ≤ 30 s, stale bind ≤ 7 h); re-seed ≤ 30 min |
+| The resolver merges two people | cluster-size jump, birth-year conflict, bridge count | unmerge in one KE transaction; a cannot-link lock after review |
+| The removal feed goes stale | heartbeat age | replicas fail closed past 10 min, and page |
+| The home region is lost | heartbeats | us-east4 serves FROZEN; removals go on through the quorum; spillover |
+
+**Build ladder**
+
+- S0–S3: the C0 core on one host (v0), then gate MG-C0
+- S4: C1; S5: read region + removal quorum; S6: C2; S7: C3
+- S8–S9: scale-out to the design point, after gate MG-PROD
+- Scale-out hooks: off in v0; nightly simulation at N ≥ 2
+- Custom indexes ship an exact oracle mode; v0 serves it
+
+**At 10× traffic (corpus flat)**
+
+- Fan-out is the cost (≈ 4.3M shard RPC/s at peak): larger shards, tier-first routing
+- Rerank depths stay fixed; levers: the lite share and skips
+- LLM spend becomes most of the cost of goods
+- Never added: global transactions, a second write region
+
+**Principles**
+
+- Immutable, versioned; tables are truth, queues carry refs
+- Late work never becomes current
+- One read set per request
+- Removal beats everything
+- Hints (sitemaps, push) reorder crawl work, never content
+- Fail loud: every partial is disclosed
+
+
+</details>
+
+<!-- End of the generated design sections. -->
 
 ## Ten design decisions worth arguing with
 
@@ -219,7 +1188,7 @@ docs/
   OUTLINE_TRACE.md             the trace from the brief's outline to the spec
   CHANGELOG.md                 revision history
   decomposition-prompt.md      the hand-off to the build pipeline
-  overview/                    the README diagrams, the design board (.excalidraw) and build_svgs.py
+  overview/                    the design (design.md, its sources and build_svgs.py) and the original board
   README.md                    a map of docs/
 ```
 
@@ -232,7 +1201,7 @@ bash docs/spec_src/BUILD.sh                      # assemble the spec and the dig
 bash docs/spec_src/BUILD.sh --check              # verify the generated files are current
 python3 docs/spec_src/tools/check_spec.py        # requirement coverage, anchors, separation lints
 python3 docs/design/capacity/capacity.py --check # re-derive the capacity worksheet
-python3 docs/overview/build_svgs.py --check      # verify the README diagrams match their sources
+python3 docs/overview/build_svgs.py --check      # verify the design images and pages match their sources
 ```
 
 ## Contributing
