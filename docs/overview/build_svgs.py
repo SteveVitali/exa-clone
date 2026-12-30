@@ -168,227 +168,341 @@ def render_board(theme: dict) -> str:
 
 # ---------------------------------------------------------------- the system diagram
 
-# The README's one diagram: the HLD v2 layers of spec §III.1.1, read top-down for the read path
-# and bottom-up for the write path. The shared model-serving plane sits in a rail beside the
-# rows that use it, so the publication arrows need not cross it. Every figure is the spec's.
-W, H = 1200, 1188
-L, MR = 30, 990            # main column; the rail runs from 1010 to 1170
-RX, RW = 1010, 160
-STORE_X = [L + i * 196 for i in range(5)]
-STORE_W = 176
+# The README's one diagram: the HLD v2 layers of spec §III.1, read top down for a query and
+# bottom up for a page, in the style of the episteme-search README: one accent colour for the
+# read path, mint zones for the read side, pale zones for the write side, dashed boxes outside
+# the system. Every figure and hop id is the spec's.
+SYS_THEMES = {
+    "light": dict(ink="#101211", mute="#585f5b", card="#ffffff", field="#b8f5d0", pale="#ecfbf2",
+                  acc="#08774c", bg="#ffffff"),
+    "dark": dict(ink="#eef1ef", mute="#a4aca7", card="#161b22", field="#11372a", pale="#0f2219",
+                 acc="#b8f5d0", bg="#0d1117"),
+}
 
+SYS_STYLE = """
+text{{font-family:{font};font-size:12px;fill:{ink}}}
+.h{{font-weight:700;font-size:14px}}
+.n{{font-weight:600;font-size:12px}}
+.m{{fill:{mute};font-size:11.5px}}
+.s{{fill:{mute};font-size:11px}}
+.k{{fill:{mute};font-size:10.5px;font-weight:700;letter-spacing:.06em}}
+.t{{fill:{mute};font-size:11px;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
+.ta{{fill:{acc};font-size:11px;font-weight:600;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
+.tz{{fill:{mute};font-size:11px;paint-order:stroke;stroke:{field};stroke-width:4px;stroke-linejoin:round}}
+.box{{fill:{card};stroke:{ink};stroke-width:1.1}}
+.em{{fill:{card};stroke:{ink};stroke-width:2}}
+.tag{{fill:{card};stroke:{mute};stroke-width:.9}}
+.ext{{fill:{bg};stroke:{ink};stroke-width:1.2;stroke-dasharray:5 4}}
+.zone{{fill:{field};stroke:{ink};stroke-width:1.5}}
+.wz{{fill:{pale};stroke:{ink};stroke-width:1.2}}
+.sh{{fill:{pale};stroke:{ink};stroke-width:1;stroke-dasharray:2 3}}
+.w{{stroke:{ink};stroke-width:1.3;fill:none}}
+.a{{stroke:{acc};stroke-width:2.2;fill:none}}
+.tip{{fill:{ink}}}
+.tipa{{fill:{acc}}}
+"""
+
+W, H = 1200, 1686
+L, R = 30, 1170
 SYSTEM_LABEL = (
-    "The exa-clone system, after spec Part III, HLD v2. Read path, top down: clients call the gateway "
-    "and platform shell, which admits each request; the search surface binds one read set, classifies "
-    "and routes, fans out to the index shards, fuses with the deny set applied first, reranks, hydrates "
-    "and responds; the agentic products own no index and call search as a tool. Below them sit the "
-    "read-side stores: web-index serving in three value tiers, the content store, the Knowledge Engine "
-    "query engine, live stores and tenant corpora. Write path, bottom up: sources feed shared "
-    "acquisition, which writes an immutable observation layer; a table and dataflow substrate parses, "
-    "extracts, classifies, selects and embeds; the web-index build publishes a release about every 60 "
-    "seconds, and Knowledge Engine construction resolves claims into entities and commits them. A shared "
-    "GPU model plane serves both paths with isolated read pools. Cross-cutting planes for removal, "
-    "evaluation, observability and cost span every layer."
+    "The exa-clone system, after spec Part III, HLD v2. Read path, top down: clients call the gateway, "
+    "whose edge stages assign a request id, check the key and deny channel, admit under GCRA cells, "
+    "lease spend and meter. The search surface admits, normalises, checks a result cache, binds one read "
+    "set, classifies and routes, plans the tier, fans out to about 39 shards, generates lexical, dense, "
+    "entity, geo and live candidates, applies the deny set before any cut, fuses, reranks 50 to 15, "
+    "hydrates one record, gates usage and responds. The agentic products (Answer, Agent runs, Websets, "
+    "Monitors, code search) own no index and call search as a tool on a durable job runtime with an LLM "
+    "gateway. The read-side stores are web-index serving in three value tiers, the content store, tenant "
+    "corpora, the Knowledge Engine query engine and live stores. Write path, bottom up: sources feed "
+    "acquisition (frontier, refresh, politeness, fetch, render, live fetch), which writes an immutable "
+    "observation layer; the table and dataflow substrate parses, extracts, classifies, selects and embeds; "
+    "the web-index build selects, plans tiers, builds views and publishes a release about every 60 "
+    "seconds; Knowledge Engine construction extracts claims, resolves entities, discovers truth, commits "
+    "and promotes. A shared GPU model plane of 828 GPUs serves both paths, and cross-cutting planes for "
+    "removal, evaluation, observability, cost and control span every layer."
 )
 
+# Text-width guard: a rough average glyph width per font size, so the build fails before a
+# label overflows its box instead of after someone notices on GitHub.
+_EM = {"h": 0.60, "n": 0.60, "m": 0.55, "s": 0.55}
 
-def render_system(theme: dict) -> str:
-    cv = Canvas(theme)
-    ink, mute, bg = theme["ink"], theme["mute"], theme["bg"]
-    red, read_c, write_c = theme["#e03131"], theme["#2f9e44"], theme["#1971c2"]
-    card = colour(theme, "#ffffff")
-    g = 3  # arrows stop just short of a box edge
 
-    def label(x, y, s, anchor="start", fill=None, size=11.5):
-        cv.parts.append(
-            f'<text x="{x:g}" y="{y:g}" font-size="{size:g}" fill="{fill or mute}" text-anchor="{anchor}" '
-            f'paint-order="stroke" stroke="{bg}" stroke-width="4" stroke-linejoin="round">{esc(s)}</text>'
-        )
+def _check_fit(text, cls, size, room, where):
+    if len(text) * size * _EM[cls] > room:
+        raise SystemExit(f"text overflows {where}: {text!r} ({len(text) * size * _EM[cls]:.0f} > {room:.0f} px)")
 
-    def container(x, y, w, h, fill, title, note=None):
-        cv.rect(x, y, w, h, colour(theme, fill), ink, rx=10, width=1.2)
-        cv.text(x + 14, y + 6, [title], 14, ink, weight=700)
+
+def render_system(theme_name: str) -> str:
+    th = SYS_THEMES[theme_name]
+    out: list[str] = []
+    g = 3
+
+    def t(x, y, s, cls="", anchor="start"):
+        a = "" if anchor == "start" else f' text-anchor="{anchor}"'
+        c = f' class="{cls}"' if cls else ""
+        out.append(f'<text x="{x:g}" y="{y:g}"{c}{a}>{esc(s)}</text>')
+
+    def rect(x, y, w, h, cls, rx=6):
+        out.append(f'<rect class="{cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}"/>')
+
+    def path(pts, read=False):
+        d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts)
+        out.append(f'<path class="{"a" if read else "w"}" d="{d}" marker-end="url(#{"aa" if read else "ar"})"/>')
+
+    def line(pts, read=False):
+        d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts)
+        out.append(f'<path class="{"a" if read else "w"}" d="{d}"/>')
+
+    def zone(x, y, w, h, cls, title, note=None):
+        rect(x, y, w, h, cls, 10)
+        _check_fit(title, "h", 14, w - 28 - (len(note) * 11.5 * 0.55 + 16 if note else 0), title)
+        t(x + 14, y + 23, title, "h")
         if note:
-            cv.text(x + w - 14, y + 7, [note], 11.5, mute, "right")
+            t(x + w - 14, y + 23, note, "m", "end")
 
-    def chip(x, y, w, h, lines, fill=None, second=None):
-        cv.rect(x, y, w, h, fill or card, ink, rx=6, width=1)
-        block = 16 + 14 * (len(lines) - 1)
-        top = y + (h - block) / 2
-        cv.text(x + w / 2, top - 1.5, lines[:1], 12.5, ink, "center", 600, line_height=1.4)
-        cv.text(x + w / 2, top + 15, lines[1:], 11, second or mute, "center", line_height=1.3)
+    def chip(x, y, w, h, name, details=(), cls="box"):
+        rect(x, y, w, h, cls)
+        n = 1 + len(details)
+        top = y + (h - (13 + 14.5 * (n - 1))) / 2 + 10.5
+        _check_fit(name, "n", 12, w - 16, name)
+        t(x + 8, top, name, "n")
+        for i, d in enumerate(details):
+            _check_fit(d, "s", 11, w - 16, name)
+            t(x + 8, top + 14.5 * (i + 1), d, "s")
 
-    def store(x, y, w, h, fill, title, lines):
-        cv.rect(x, y, w, h, colour(theme, fill), ink, rx=8, width=1.2)
-        block = 19 + 15 * len(lines)
-        top = y + (h - block) / 2
-        cv.text(x + w / 2, top - 1, [title], 13.5, ink, "center", 700, line_height=1.4)
-        cv.text(x + w / 2, top + 19, lines, 11.5, mute, "center", line_height=1.3)
-
-    def row_of_chips(x0, x1, y, h, items, arrows=True, fill=None):
-        n = len(items)
-        gap = 16
+    def slots(x0, x1, n, gap=12):
         w = (x1 - x0 - gap * (n - 1)) / n
-        xs = [x0 + i * (w + gap) for i in range(n)]
-        for x, lines in zip(xs, items):
-            chip(x, y, w, h, lines, fill)
-        if arrows:
-            for i in range(n - 1):
-                cv.arrow([(xs[i] + w, y + h / 2), (xs[i + 1] - g, y + h / 2)], ink, 1.1)
-        return xs, w
+        return [x0 + i * (w + gap) for i in range(n)], w
 
-    def up(x, y_from, y_to, text=None, colour_=None, dx=8):
-        cv.arrow([(x, y_from), (x, y_to + g)], colour_ or write_c, 1.6)
-        if text:
-            label(x + dx, (y_from + y_to) / 2 + 4, text)
+    def flow(xs, w, y, h, order, items):
+        """Draw chips in the slots given by `order`, with arrows between consecutive ones."""
+        for slot, (name, *details) in zip(order, items):
+            chip(xs[slot], y, w, h, name, details)
+        for a, b in zip(order, order[1:]):
+            if b > a:
+                path([(xs[a] + w, y + h / 2), (xs[b] - g, y + h / 2)])
+            else:
+                path([(xs[a], y + h / 2), (xs[b] + w + g, y + h / 2)])
 
-    def down(x, y_from, y_to, text=None, colour_=None, dx=8):
-        cv.arrow([(x, y_from), (x, y_to - g)], colour_ or read_c, 1.6)
-        if text:
-            label(x + dx, (y_from + y_to) / 2 + 4, text)
+    def label(x, y, s, cls="t", anchor="start"):
+        t(x, y, s, cls, anchor)
 
-    # ---- clients and the shell
-    cv.rect(L, 16, 1140, 40, colour(theme, "#f1f3f5"), ink, rx=20, width=1.2)
-    cv.text(L + 570, 23, ["Clients: agents · SDKs · MCP adapter · webhook receivers"], 13.5, ink, "center", 600)
-    down(510, 56, 96, "/search · /contents · /findSimilar · /answer · /agent/runs · /websets")
-    container(L, 96, 1140, 58, "#ffffff", "Gateway + platform shell, kept thin",
-              "Rust · 4,000 requests/s average, 10,000 peak")
-    cv.text(L + 14, 124, ["request id → key + deny channel → team standing → admission (GCRA cells, queue "
-                          "before reject) → spend leases → metering"], 12, mute)
+    # ---- clients and the gateway
+    rect(L, 16, R - L, 40, "ext", 20)
+    t(600, 41, "Clients: agents · SDKs · MCP adapter · webhook receivers", "n", "middle")
+    path([(600, 56), (600, 96 - g)], read=True)
+    label(608, 80, "R1  /search · /contents · /findSimilar · /answer · /agent/runs · /websets", "ta")
+
+    GY, GH = 96, 96
+    zone(L, GY, R - L, GH, "zone", "Gateway + platform shell, kept thin",
+         "Rust · 4,000 requests/s average, 10,000 peak · one TenantContext per request")
+    xs, w = slots(L + 14, R - 14, 9)
+    flow(xs, w, GY + 38, 44, list(range(9)), [
+        ("request id", "S0, ingress time"), ("geo-block", "S0a"), ("route", "S1, 410 if gone"),
+        ("overload gate", "S2, sheds once"), ("key + deny", "S3a / S3"), ("team standing", "S4"),
+        ("parse", "S5 · data class"), ("admission", "S6–S11 · GCRA"),
+        ("spend leases", "metering events")])
 
     # ---- serving and agentic
-    SY, SH = 194, 168
-    down(325, 154, SY)
-    down(837, 154, SY, "jobs, idempotent")
-    container(L, SY, 590, SH, "#b2f2bb", "Serving: one search surface", "targets: lite p50 200 ms · auto p50 1 s")
-    r1 = [["result cache", "5% hits"], ["bind one read set", "region, R, K_R,", "E_min, M"],
-          ["classify + route", "type fixes the tier"], ["fan out", "≈ 39 shard RPCs"]]
-    xs, cw = row_of_chips(L + 14, L + 576, SY + 40, 46, r1)
-    r2 = [["respond", "release token"], ["hydrate", "recheck the deny set"],
-          ["rerank", "light 50 → heavy 15"], ["fuse", "deny set first, then cut"]]
-    y2 = SY + 108
-    for x, lines in zip(xs, r2):
-        chip(x, y2, cw, 46, lines, second=red if lines[0] in ("fuse", "hydrate") else None)
-    cv.arrow([(xs[3] + cw / 2, SY + 86), (xs[3] + cw / 2, y2 - g)], ink, 1.1)
-    for i in (3, 2, 1):
-        cv.arrow([(xs[i], y2 + 23), (xs[i - 1] + cw + g, y2 + 23)], ink, 1.1)
+    SY, SH = 230, 280
+    SX1, AX0 = 790, 846
+    path([(410, GY + GH), (410, SY - g)], read=True)
+    label(418, GY + GH + 22, "R2", "ta")
+    path([(1008, GY + GH), (1008, SY - g)], read=True)
+    label(1000, GY + GH + 22, "O3  jobs: one charge per idempotency key", "ta", "end")
 
-    AX = 684
-    container(AX, SY, MR - AX, SH, "#ffec99", "Agentic: owns no index")
-    aw = (MR - AX - 28 - 12) / 2
-    for i, lines in enumerate([["Answer", "grounding verifier"], ["Agent runs", "deep tiers as tools"],
-                               ["Websets + Monitors", "one collection engine"], ["code search", "query class + corpus"]]):
-        chip(AX + 14 + (i % 2) * (aw + 12), SY + 38 + (i // 2) * 50, aw, 42, lines)
-    cv.text(AX + 14, SY + 138, ["durable job runtime: terminal ≤ cancel + 5 s"], 11, mute)
-    cv.text(AX + 14, SY + 152, ["LLM gateway: reserve, then settle"], 11, mute)
-    cv.arrow([(AX, SY + 70), (L + 590 + g, SY + 70)], ink, 1.3)
-    label(652, SY + 48, "search", "middle")
-    label(652, SY + 62, "as a tool", "middle")
+    zone(L, SY, SX1 - L, SH, "zone", "Serving: one search surface", "targets: lite p50 200 ms · auto p50 1 s")
+    xs, w = slots(L + 14, SX1 - 14, 5)
+    rows = (SY + 40, SY + 110, SY + 180)
+    ch = 56
+    flow(xs, w, rows[0], ch, [0, 1, 2, 3, 4], [
+        ("admit", "R1, overload signal"), ("normalise", "model-free"), ("result cache", "5% hits", "deny-filtered"),
+        ("bind read set", "R, K_R, E_min, M", "+ region · R3a"), ("classify + route", "4-stage cascade", "R3b")])
+    path([(xs[4] + w / 2, rows[0] + ch), (xs[4] + w / 2, rows[1] - g)])
+    flow(xs, w, rows[1], ch, [4, 3, 2, 1, 0], [
+        ("plan", "type fixes the tier", "R3c"), ("fan out", "≈ 39 shard RPCs", "hedged · R4"),
+        ("generate", "lexical ∪ dense ∪", "entity ∪ geo ∪ live"), ("eligibility", "deny set first · R6", "then collapse"),
+        ("fuse", "one RRF order", "elect · bands")])
+    path([(xs[0] + w / 2, rows[1] + ch), (xs[0] + w / 2, rows[2] - g)])
+    flow(xs, w, rows[2], ch, [0, 1, 2, 3, 4], [
+        ("light rerank", "50 kept · R7"), ("heavy rerank", "50 → 15 → k", "deep: pool, rerank"),
+        ("hydrate", "one-GET record · R8", "deny set again"), ("usage gate", "→ ContextPack", "highlights"),
+        ("respond", "release token", "metering · R9")])
+    t(L + 14, SY + SH - 12, "Contents: the content head, or a live fetch through C6 when maxAgeHours is 0 "
+      "(fetched within 60 s); deep tiers loop inside serving", "s")
 
-    # ---- read-side stores, fed by one bus from serving
-    TY, TH = 406, 92
+    zone(AX0, SY, R - AX0, SH, "zone", "Agentic: owns no index")
+    xs2, w2 = slots(AX0 + 14, R - 14, 2, 10)
+    for i, (name, *d) in enumerate([("Answer", "one synthesis engine", "grounding verifier"),
+                                    ("Agent runs", "controller, ledgers", "deep tiers as tools"),
+                                    ("Websets, Monitors", "one shared engine", "pin a KE base · O6"),
+                                    ("code search", "a query class", "+ a code corpus")]):
+        chip(xs2[i % 2], SY + 40 + (i // 2) * 64, w2, 54, name, d)
+    chip(AX0 + 14, SY + 168, R - AX0 - 28, 50, "durable job runtime (I4)",
+         ["one job model, two ledgers, cancel fence", "terminal ≤ cancel + 5 s · replay, webhooks"])
+    chip(AX0 + 14, SY + 226, R - AX0 - 28, 42, "LLM gateway", ["reserve, then settle · external or self-hosted"])
+    path([(AX0, SY + 70), (SX1 + g, SY + 70)], read=True)
+    label((SX1 + AX0) / 2, SY + 48, "O4", "ta", "middle")
+    label((SX1 + AX0) / 2, SY + 62, "tool", "ta", "middle")
+
+    # ---- read-side stores on one bus
+    TY, TH = 560, 104
+    sx, sw = slots(L, R, 5, 14)
     bus = (SY + SH + TY) / 2
-    cv.parts.append(f'<path d="M325 {SY + SH} L325 {bus:g}" fill="none" stroke="{read_c}" stroke-width="1.6"/>')
-    cv.parts.append(f'<path d="M{STORE_X[0] + STORE_W / 2:g} {bus:g} L{STORE_X[4] + STORE_W / 2:g} {bus:g}" '
-                    f'fill="none" stroke="{read_c}" stroke-width="1.6"/>')
-    for x in STORE_X:
-        cv.arrow([(x + STORE_W / 2, bus), (x + STORE_W / 2, TY - g)], read_c, 1.6)
-    label(640, bus - 6, "every read pinned to the bound read set")
-    stores = [("#b2f2bb", "Web-index serving", ["value tiers T0 · T1 · T2", "lexical · vector · filter", "10¹¹ docs · 232 TB RAM"]),
-              ("#b2f2bb", "Content store", ["GCS + NVMe cache", "one GET per record", "version index"]),
-              ("#d0bfff", "KE query engine", ["graph · entity vectors", "full text · time series", "geo · one safe timestamp"]),
-              ("#d0bfff", "Live stores", ["live feeds, e.g. flights", "per-key order", "template render, no LLM"]),
-              ("#b2f2bb", "Tenant corpora", ["private corpora", "beside the public shards", "one manifest each"])]
-    for x, (fill, title, lines) in zip(STORE_X, stores):
-        store(x, TY, STORE_W, TH, fill, title, lines)
+    line([(410, SY + SH), (410, bus)], read=True)
+    line([(sx[0] + sw / 2, bus), (sx[4] + sw / 2, bus)], read=True)
+    for x in sx:
+        path([(x + sw / 2, bus), (x + sw / 2, TY - g)], read=True)
+    label(sx[2] + sw / 2 + 8, bus - 7, "R4–R8  every read pinned to the bound read set", "ta")
+    for x, (name, *d) in zip(sx, [
+            ("Web-index serving", "value tiers T0 · T1 · T2", "lexical · vector · filter", "fresh segments · entity pages",
+             "10¹¹ docs · 232 TB RAM"),
+            ("Content store", "object store (GCS) + NVMe", "content head per document", "IR record by one GET",
+             "version index (Snapshot)"),
+            ("Tenant corpora", "a segment set per corpus", "beside the public shards", "bound as TC in the read set",
+             "deletes by tombstone log"),
+            ("KE query engine", "graph · entity vectors · FTS", "time series · geo", "K = (ts, D) · t_safe(scope)",
+             "hot and warm tiers"),
+            ("Live stores", "live feeds, e.g. flights", "per-key sequence order", "template render, no LLM",
+             "applied version recorded")]):
+        rect(x, TY, sw, TH, "box")
+        _check_fit(name, "n", 12, sw - 20, name)
+        t(x + 10, TY + 21, name, "n")
+        for i, line_ in enumerate(d):
+            _check_fit(line_, "m", 11.5, sw - 20, name)
+            t(x + 10, TY + 40 + i * 15, line_, "m")
 
     # ---- build and construction
-    BY, BH2 = 544, 118
-    container(L, BY, 468, BH2, "#a5d8ff", "Web-index build + publication", "custom Rust crates")
-    row_of_chips(L + 14, L + 454, BY + 38, 54, [["select + dedup", "value-tier plan"],
-                                                ["build views", "lexical · embeddings", "vectors · filters"],
-                                                ["publish", "one fenced manifest", "every ≈ 60 s"]])
-    KX = 522
-    container(KX, BY, MR - KX, BH2, "#d0bfff", "Knowledge Engine construction")
-    row_of_chips(KX + 14, MR - 14, BY + 38, 54, [["claims", "+ vendor ingest"], ["resolve", "reversible"],
-                                                 ["truth", "discovery"], ["commit", "one watermark"]])
-    up(STORE_X[0] + STORE_W / 2, BY, TY + TH, "publish")
-    up(560, BY, TY + TH, "promote snapshots")
-    up(STORE_X[3] + STORE_W / 2, BY, TY + TH, "ordered live updates")
+    BY, BH = 712, 186
+    BX1, KX0 = 590, 610
+    zone(L, BY, BX1 - L, BH, "wz", "Web-index build + publication", "custom Rust crates")
+    xs, w = slots(L + 14, BX1 - 14, 4)
+    r1, r2 = BY + 40, BY + 116
+    flow(xs, w, r1, 58, [0, 1, 2, 3], [
+        ("select", "D3, on the stream", "+ dedup"), ("tier plan", "T0 · T1 · T2", "exclusive"),
+        ("views G1–G4", "lexical · embed", "vector · filter"), ("release", "G5, every ≈ 60 s",
+                                                                          "one manifest")])
+    path([(xs[3] + w / 2, r1 + 58), (xs[3] + w / 2, r2 - g)])
+    flow(xs, w, r2, 52, [3, 2, 1], [("fenced registry", "forward-only"), ("replicate", "to each region"),
+                                     ("activate", "per region · W6")])
+    t(xs[0], r2 + 22, "entity pages enter", "s")
+    t(xs[0], r2 + 36, "from the KE (E4)", "s")
 
-    # ---- the shared model plane, beside the rows that use it
-    cv.rect(RX, SY, RW, BY + BH2 - SY, colour(theme, "#f1f3f5"), ink, rx=10, width=1.2)
-    cv.text(RX + RW / 2, SY + 8, ["Shared model plane"], 13.5, ink, "center", 700)
-    cv.text(RX + RW / 2, SY + 26, ["GPU · vLLM"], 11.5, mute, "center")
-    yy = SY + 60
-    for head, lines in (("read pool · 335", ["query embed, classify,", "rerank, answer"]),
-                        ("write pool · 448", ["embed, extract,", "classify, resolve"]),
-                        ("LLM lane · 45", ["self-hosted, Websets"])):
-        chip(RX + 12, yy, RW - 24, 30 + 14 * len(lines), [head] + lines)
-        yy += 30 + 14 * len(lines) + 14
-    cv.text(RX + RW / 2, yy + 4, ["= 828 GPUs"], 13.5, ink, "center", 700)
-    cv.text(RX + RW / 2, yy + 30, ["read pools isolated", "from write work"], 11, mute, "center", line_height=1.35)
-    cv.arrow([(MR, SY + 64), (RX - g, SY + 64)], ink, 1.1)
-    cv.arrow([(MR, BY + 64), (RX - g, BY + 64)], ink, 1.1)
+    zone(KX0, BY, R - KX0, BH, "wz", "Knowledge Engine construction", "lanes L8 → (L9) → L10 → L6")
+    xs, w = slots(KX0 + 14, R - 14, 4)
+    flow(xs, w, r1, 58, [0, 1, 2, 3], [
+        ("claims", "F2, selective", "+ vendor ingest"), ("resolve", "F3, reversible", "verifier"),
+        ("truth", "F4 discovery"), ("statements", "F1, bitemporal")])
+    path([(xs[3] + w / 2, r1 + 58), (xs[3] + w / 2, r2 - g)])
+    flow(xs, w, r2, 52, [3, 2, 1], [("commit", "F5, one watermark"), ("promote", "snapshots, live"),
+                                     ("quality", "F6 → K1 gates")])
+
+    up_l = (BY + TY + TH) / 2 + 4
+    path([(sx[0] + 40, BY), (sx[0] + 40, TY + TH + g)])
+    label(sx[0] + 48, up_l, "W6  publish P1–P7")
+    path([(sx[3] + 60, BY), (sx[3] + 60, TY + TH + g)])
+    label(sx[3] + 68, up_l, "E3  commit, promote")
+    path([(sx[4] + 60, BY), (sx[4] + 60, TY + TH + g)])
+    label(sx[4] + 68, up_l, "ordered updates")
 
     # ---- substrate, observations, acquisition, sources
-    DY, DH = 700, 84
-    container(L, DY, 1140, DH, "#a5d8ff", "Table + dataflow substrate: versioned tables are truth, queues carry pointers",
-              "Lance on GCS · Postgres queues · DataFusion")
-    row_of_chips(L + 14, L + 1126, DY + 38, 32, [["parse"], ["extract"], ["classify"], ["select"],
-                                                ["embed admitted rows"], ["passages + features"]])
-    up(264, DY, BY + BH2, "document-table cut")
-    up(756, DY, BY + BH2, "every processed doc, before selection")
+    DY, DH = 944, 120
+    zone(L, DY, R - L, DH, "wz", "Table + dataflow substrate: versioned tables are truth, queues carry pointers",
+         "Lance on GCS · Postgres queues · DataFusion")
+    xs, w = slots(L + 14, R - 14, 6)
+    flow(xs, w, DY + 38, 40, list(range(6)), [
+        ("parse", "70,602 docs/s"), ("extract", "metadata, text"), ("classify", "change class"),
+        ("select", "H3b, before embedding"), ("embed", "admitted rows only"), ("passages + features", "derived columns")])
+    xt, wt = slots(L + 14, R - 14, 8, 8)
+    for x, s_ in zip(xt, ["doorbells", "keyed feeds", "outbox", "outlinks → frontier", "link graph",
+                          "robots directives", "migrations (E5)", "purges"]):
+        rect(x, DY + 88, wt, 22, "tag", 11)
+        t(x + wt / 2, DY + 103, s_, "s", "middle")
+    path([(300, DY), (300, BY + BH + g)])
+    label(308, (DY + BY + BH) / 2 + 4, "W5  document-table cut V_n")
+    path([(890, DY), (890, BY + BH + g)])
+    label(898, (DY + BY + BH) / 2 + 4, "E1  every processed doc, before selection")
 
-    OY, OH = 820, 34
-    container(L, OY, 1140, OH, "#ffffff", "Observation layer: immutable",
-              "crawl history 1.99×10¹² rows, 180 days · a render is its own observation · one clock per source")
-    up(600, OY, DY + DH, "70,602 docs/s parsed")
+    OY, OH = 1104, 90
+    zone(L, OY, R - L, OH, "wz", "Observation layer: immutable, one clock per source")
+    xs, w = slots(L + 14, R - 14, 5)
+    for x, (name, *d) in zip(xs, [("crawl history", "1.99×10¹² rows · 180 days"),
+                                  ("vendor deliveries", "manifests, enter the KE · E2"),
+                                  ("live-feed logs", "events, enter the KE"),
+                                  ("P-OBS commit", "create-only pack → outbox"),
+                                  ("digest", "SHA-256 of the decoded body")]):
+        chip(x, OY + 38, w, 40, name, d)
+    path([(600, OY), (600, DY + DH + g)])
+    label(608, (OY + DY + DH) / 2 + 4, "W3b  1.28×10⁵ observation rows/s committed")
 
-    QY, QH = 898, 88
-    container(L, QY, 1140, QH, "#a5d8ff", "Acquisition, shared by every consumer")
-    xs, cw = row_of_chips(L + 14, L + 1126, QY + 36, 40,
-                          [["frontier", "2×10¹² URLs · TiKV"], ["refresh", "per-page intervals"],
-                           ["politeness", "robots never looser than *"], ["fetch fleet", "9.94×10⁹ attempts/day"],
-                           ["render fleet", "12% of fetches · Playwright"], ["live fetch", "/contents, ≤ 60 s old"]],
-                          arrows=False)
-    for i in range(4):
-        cv.arrow([(xs[i] + cw, QY + 56), (xs[i + 1] - g, QY + 56)], ink, 1.1)
-    up(600, QY, OY + OH, "observations")
+    QY, QH = 1234, 92
+    zone(L, QY, R - L, QH, "wz", "Acquisition, shared by every consumer")
+    xs, w = slots(L + 14, R - 14, 6)
+    flow(xs, w, QY + 38, 42, [0, 1, 2, 3, 4], [
+        ("C1 frontier", "2×10¹² URLs · TiKV"), ("C2 refresh", "per-page intervals"),
+        ("C3 politeness", "robots never looser than *"), ("C4 fetch fleet", "9.94×10⁹ attempts/day"),
+        ("C5 render fleet", "12% of fetches, Playwright")])
+    chip(xs[5], QY + 38, w, 42, "C6 live fetch", ["/contents, home write-back"])
+    path([(600, QY), (600, OY + OH + g)])
+    label(608, (QY + OY + OH) / 2 + 4, "W3  a render is its own observation")
 
-    SRY = 1020
-    cv.rect(L, SRY, 1140, 32, colour(theme, "#f1f3f5"), ink, rx=16, width=1.2)
-    cv.text(L + 570, SRY + 7, ["Sources: the web · sitemaps + feeds · vendor datasets + APIs · live feeds"], 12.5, ink, "center", 600)
-    up(600, SRY, QY + QH)
+    SRY = 1362
+    rect(L, SRY, R - L, 36, "ext", 18)
+    t(600, SRY + 23, "Sources: the web · sitemaps + feeds · vendor datasets + APIs · live feeds · "
+      "partner DBs (agent tools only)", "n", "middle")
+    path([(600, SRY), (600, QY + QH + g)])
 
-    # ---- cross-cutting planes and the legend
-    CY = 1088
-    cv.text(L, CY - 22, ["CROSS-CUTTING PLANES, ACROSS EVERY LAYER ABOVE"], 11, mute, weight=700)
-    planes = [("#ffc9c9", ["removal", "cross-region quorum · deny before", "top-k and at hydration · fails closed"]),
-              ("#f1f3f5", ["evaluation", "per-slice release gates", "recall floor 0.90"]),
-              ("#f1f3f5", ["observability + reliability", "SLOs, freshness lanes, drills", "us-central1 + us-east4"]),
-              ("#f1f3f5", ["cost", "price book, unit costs", "$1.41 per 1,000 requests"])]
-    pw = (1140 - 3 * 16) / 4
-    for i, (fill, lines) in enumerate(planes):
-        chip(L + i * (pw + 16), CY, pw, 56, lines, colour(theme, fill))
+    # ---- shared planes
+    PY = 1436
+    t(L, PY - 10, "SHARED BY BOTH PATHS", "k")
+    zone(L, PY, R - L, 98, "sh", "Model-serving plane: GPU · vLLM · off-the-shelf models · 828 GPUs",
+         "read pools isolated from write work")
+    xs, w = slots(L + 14, R - 14, 4)
+    for x, (name, *d) in zip(xs, [("read pool · 335", "Q 6 · H 180 · L 111 · V 36 · archive 2",
+                                   "classify, rerank, highlights, Answer"),
+                                  ("write pool · 448", "EMB 222 · EXT 195 · CLS 17 · resolve 14",
+                                   "processing, KE, embeddings"),
+                                  ("LLM lane · 45", "self-hosted small model", "for Websets"),
+                                  ("class register", "origin × stage priority",
+                                   "fresh > refresh > … > shadow")]):
+        chip(x, PY + 38, w, 50, name, d)
 
-    ly = H - 24
-    cv.arrow([(L, ly), (L + 34, ly)], read_c, 1.6)
-    cv.text(L + 42, ly - 8, ["read path, top down"], 11.5, mute)
-    cv.arrow([(L + 190, ly), (L + 224, ly)], write_c, 1.6)
-    cv.text(L + 232, ly - 8, ["write path, bottom up"], 11.5, mute)
-    cv.text(L + 1140, ly - 8, ["after spec §III.1, HLD v2"], 11.5, mute, "right")
+    CY = 1548
+    zone(L, CY, R - L, 104, "sh", "Cross-cutting planes, across every layer")
+    xs, w = slots(L + 14, R - 14, 5)
+    for i, (x, (name, *d)) in enumerate(zip(xs, [
+            ("K3 removal", "quorum: 2 + 2 + witness", "deny before top-k, at hydration", "fails closed"),
+            ("K1 evaluation", "per-slice release gates", "T2-served stratum", "recall floor 0.90"),
+            ("K2 observability", "SLOs · freshness lanes", "drills · coordination", "FROZEN mode on home loss"),
+            ("K4 cost", "price book, unit costs", "$1.41 per 1,000 requests", "one CSV derives every figure"),
+            ("control", "release + model registries", "budget ledger", "spend lease broker")])):
+        chip(x, CY + 34, w, 62, name, d, "em" if i == 0 else "box")
 
-    return cv.svg(W, H, SYSTEM_LABEL)
+    ly = H - 16
+    path([(L, ly - 4), (L + 34, ly - 4)], read=True)
+    t(L + 42, ly, "read path (a query), top down", "s")
+    path([(L + 230, ly - 4), (L + 264, ly - 4)])
+    t(L + 272, ly, "write path (a page), bottom up", "s")
+    t(L + 480, ly, "R, W, E, O: hop ids in spec §III.3", "s")
+    t(R, ly, "after spec §III.1, HLD v2 · GCP us-central1 + us-east4", "s", "end")
+
+    style = SYS_STYLE.format(font=FONT, **th)
+    defs = ('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+            'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tip"/></marker>'
+            '<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+            'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tipa"/></marker></defs>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="{esc(SYSTEM_LABEL)}"><style>{style}</style>{defs}'
+            f'<rect width="100%" height="100%" fill="{th["bg"]}"/>\n' + "\n".join(out) + "\n</svg>\n")
 
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
     stale = []
-    for name, render in (("board", render_board), ("system", render_system)):
-        for theme_name, theme in THEMES.items():
+    for name, render in (("board", lambda t: render_board(THEMES[t])), ("system", render_system)):
+        for theme_name in THEMES:
             out = HERE / f"{name}-{theme_name}.svg"
-            text = render(theme)
+            text = render(theme_name)
             if check:
                 if not out.exists() or out.read_text() != text:
                     stale.append(out.name)
