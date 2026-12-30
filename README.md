@@ -129,6 +129,24 @@ flowchart TB
   X["Cross-cutting: evaluation, observability and reliability, removal and compliance, cost"] -.- WRITE
 ```
 
+### Write and read paths
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview/overview-dark.svg">
+  <img alt="Overview of the exa-clone design. Write path: a scheduler picks due pages by value per site; an egress gate grants permits within site budgets; fetchers store immutable, revisioned observations; a work queue hands references to extraction. Extraction feeds two lanes: a document index build into keyword, vector and filter shards, and entity resolution into Knowledge Engine truth and facts. Publish moves one pointer per stack. Read path: a client calls the gateway; the request binds one read set, fans out to keyword, vector, Knowledge Engine and filter indexes over pinned segments, is fused and reranked, and is hydrated from the same observations. A separate removal quorum is checked before any cut and again at hydration. Results return with version, coverage and evidence." src="docs/overview/overview-light.svg">
+</picture>
+
+The write path runs along the top and comes back through two lanes, the web index and the Knowledge Engine. Nothing
+a reader sees changes until Publish moves a stack's pointer. Each request binds one read set and reads only the
+segments and projections it pins. Removal sits outside every version: the deny set applies before the top-k cut and
+again at hydration.
+
+The [full design board](docs/overview/board-light.svg?raw=true) ([dark](docs/overview/board-dark.svg?raw=true))
+covers nine areas, from the API contract and invariants to failure scenarios and the build ladder. Its source,
+[`systems-design.excalidraw`](docs/overview/systems-design.excalidraw), opens at [excalidraw.com](https://excalidraw.com).
+Both diagrams are orientation aids, rendered by `docs/overview/build_svgs.py`; where they differ from the spec, the
+spec wins.
+
 ## The numbers
 
 All figures come from the capacity worksheet ([Appendix H](docs/spec_src/97_appendix-H_capacity-worksheet.md);
@@ -218,6 +236,7 @@ docs/
   OUTLINE_TRACE.md             the trace from the brief's outline to the spec
   CHANGELOG.md                 revision history
   decomposition-prompt.md      the hand-off to the build pipeline
+  overview/                    the README diagrams, the design board (.excalidraw) and build_svgs.py
   README.md                    a map of docs/
 ```
 
@@ -230,6 +249,7 @@ bash docs/spec_src/BUILD.sh                      # assemble the spec and the dig
 bash docs/spec_src/BUILD.sh --check              # verify the generated files are current
 python3 docs/spec_src/tools/check_spec.py        # requirement coverage, anchors, separation lints
 python3 docs/design/capacity/capacity.py --check # re-derive the capacity worksheet
+python3 docs/overview/build_svgs.py --check      # verify the README diagrams match their sources
 ```
 
 ## Contributing

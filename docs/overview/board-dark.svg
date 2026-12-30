@@ -1,0 +1,1570 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="9668" viewBox="0 0 2400 9668" role="img" aria-label="The exa-clone design board, top to bottom: the API contract, numbers and invariants; the whole write and read path; the distributed crawl; processing and the data platform; the Knowledge Engine; indexing; serving, ranking, agentic products and the platform shell; technology choices; and failure scenarios, the build ladder and the design principles."><style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}</style><defs><marker id="h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#c9d1d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff8787" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<text x="20" y="49.0" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">0  Contract, numbers, invariants</text>
+<text x="2380" y="47.5" font-size="15" fill="#b197fc" text-anchor="end">all figures are OUR spec model or public contract, not Exa telemetry</text>
+<rect x="20" y="68" width="578" height="285" rx="32.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="95.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Product surfaces</text>
+<text x="34" y="120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• POST /search: ranked docs; tiers lite | auto | deep-lite | deep; the</text>
+<text x="48" y="141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">type fixes the tier</text>
+<text x="34" y="162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• POST /contents: text, highlights, per-URL status, maxAgeHours</text>
+<text x="34" y="183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• POST /answer: grounded text + citations, SSE</text>
+<text x="34" y="204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• POST /agent/runs: durable job, budgets, stop vs cancel, event replay</text>
+<text x="34" y="225.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Websets: discover → verify → enrich; yes | no | unclear</text>
+<text x="34" y="246.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Monitors: scheduled, deduplicated, signed webhooks</text>
+<text x="34" y="267.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Every degradation is disclosed; partial is labeled</text>
+<rect x="614" y="68" width="578" height="285" rx="32.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="95.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Design point</text>
+<text x="628" y="120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 10^11 served docs · 2×10^12 tracked URLs · 1.99×10^12 history rows:</text>
+<text x="642" y="141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">never ratio them</text>
+<text x="628" y="162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 4,000 req/s mean, 10,000 peak</text>
+<text x="628" y="183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 114,997 fetch attempts/s = 9.94×10^9/day at 1.30 attempts per success</text>
+<text x="628" y="204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Daily refresh of everything would need 1.5M attempts/s, so refresh by</text>
+<text x="642" y="225.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">value (≈ 19.5 days per sweep)</text>
+<text x="628" y="246.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Index: 46.4 TB RAM + 191.2 TB NVMe per replica × 5; each extra</text>
+<text x="642" y="267.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">byte/doc = 100 GB</text>
+<text x="628" y="288.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 45 shards: T0 15, T1 9, T2 21; 38.7 RPCs per query → 67.8% all on</text>
+<text x="642" y="309.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">time</text>
+<text x="628" y="330.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• ≈ $14.8M/month list incl. LLM; 18 GPU-ms per full query</text>
+<rect x="1208" y="68" width="578" height="285" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="95.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Invariants</text>
+<text x="1222" y="120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Observations immutable, committed once per accepted fetch</text>
+<text x="1222" y="141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• A removed doc is never served: checked on every path and copy</text>
+<text x="1222" y="162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Publish is a fenced, forward-only pointer</text>
+<text x="1222" y="183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• A request binds ONE read set and never mixes versions</text>
+<text x="1222" y="204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Late work from an old revision never becomes current</text>
+<text x="1222" y="225.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Replay converges to the same state</text>
+<text x="1222" y="246.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Copies of one source count as one witness</text>
+<text x="1222" y="267.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Retract only with proof of coverage</text>
+<text x="1222" y="288.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Fail loud: every partial is disclosed</text>
+<rect x="1802" y="68" width="578" height="285" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="95.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Read set + clocks</text>
+<text x="1816" y="120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• ReadSet = {R web release, M model set, K KE (ts, D), C content heads,</text>
+<text x="1830" y="141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">E deny epoch, S stamps}</text>
+<text x="1816" y="162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Bind after cache check, BEFORE classification (router lives in the</text>
+<text x="1830" y="183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">release)</text>
+<text x="1816" y="204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Deny epoch is not in the cache key: cache hits are filtered</text>
+<text x="1816" y="225.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Clocks kept apart: t_fetch, t_derive, t_rel_pub, t_act, t_req, valid</text>
+<text x="1830" y="246.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">time, system time</text>
+<text x="1816" y="267.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Lanes: L1i fresh index ≤ 5 min p50; release every 60 s; KE lanes</text>
+<text x="1830" y="288.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">measured end to end</text>
+<text x="1816" y="309.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Exactly-once effects: keys + idempotent sink + outbox + fencing</text>
+<text x="20" y="405.9" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">1  Whole path</text>
+<text x="2380" y="404.5" font-size="15" fill="#b197fc" text-anchor="end">write on top, read below</text>
+<rect x="20" y="425" width="2360" height="470" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="40" y="484.4" font-size="17" fill="#74c0fc" text-anchor="start">WRITE</text>
+<text x="40" y="738.4" font-size="17" fill="#8ce99a" text-anchor="start">READ</text>
+<rect x="380" y="529" width="150" height="84" rx="21.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="455" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Scheduler</text>
+<text x="455" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">due × value, by site</text>
+<text x="455" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">TiKV</text>
+<rect x="566" y="529" width="150" height="84" rx="21.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="641" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Egress gate</text>
+<text x="641" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">permit + site budget</text>
+<text x="641" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">etcd epochs</text>
+<rect x="752" y="529" width="130" height="84" rx="21.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="817" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Fetchers</text>
+<text x="817" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">render = scarce</text>
+<text x="816.95" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Playwright</text>
+<rect x="926" y="529" width="172" height="84" rx="21.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1012" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Observations</text>
+<text x="1012" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">immutable, revision</text>
+<text x="1012" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">GCS + Lance</text>
+<rect x="1142" y="529" width="130" height="84" rx="21.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1207" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Work queue</text>
+<text x="1207" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">references only</text>
+<text x="1207.05" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">PG lease queue</text>
+<rect x="1316" y="529" width="150" height="84" rx="21.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1391" y="555.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Extract</text>
+<text x="1391.05" y="575.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">key = digest of inputs</text>
+<text x="1391" y="595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Rust + vLLM</text>
+<path d="M532 571 L563 571" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M718 571 L749 571" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M884 571 L923 571" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1100 571 L1139 571" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1120.05" y="560.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">outbox</text>
+<path d="M1274 571 L1313 571" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1530" y="485" width="190" height="78" rx="19.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1625" y="508.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Doc index build</text>
+<text x="1625" y="528.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">select, embed, gate</text>
+<text x="1624.95" y="548.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">immutable segments</text>
+<rect x="1760" y="485" width="150" height="78" rx="19.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1835" y="508.4" font-size="16" fill="#c9d1d9" text-anchor="middle">KW + vec + filter</text>
+<text x="1835" y="528.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">shards BY DOC</text>
+<text x="1835" y="548.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">custom crates</text>
+<rect x="1530" y="589" width="190" height="78" rx="19.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1625" y="612.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Resolve entities</text>
+<text x="1625" y="632.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">block, score, abstain</text>
+<text x="1625" y="652.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">mergeable + undoable</text>
+<rect x="1760" y="589" width="150" height="78" rx="19.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1835" y="612.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Truth + facts</text>
+<text x="1835.05" y="632.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">KE projections</text>
+<text x="1835" y="652.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">tables + bitmaps</text>
+<path d="M1466 557 L1526 529" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1490" y="524.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">text, vec</text>
+<path d="M1466 585 L1526 625" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1486.05" y="624.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">claims</text>
+<path d="M1720 524 L1756 524" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1720 628 L1756 628" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1952" y="523" width="100" height="108" rx="25.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2002" y="551.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Publish</text>
+<text x="2002" y="571.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">per stack</text>
+<text x="2002" y="591.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">manifest CAS</text>
+<text x="2002" y="611.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">/ KE cut</text>
+<path d="M1910 524 L1950 553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1910 628 L1950 603" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="380" y="773" width="104" height="82" rx="20.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="432" y="818.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Client</text>
+<rect x="530" y="773" width="150" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="605" y="798.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Gateway</text>
+<text x="605" y="818.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">keys, GCRA, spend</text>
+<text x="605" y="838.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Rust</text>
+<rect x="732" y="773" width="160" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="812" y="808.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Cache → bind</text>
+<text x="812" y="828.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">web R, M + KE K</text>
+<rect x="944" y="773" width="184" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1036" y="798.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Classify + fan out</text>
+<text x="1036" y="818.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">KW, vec, KE, filters</text>
+<text x="1036" y="838.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">hedge, deadlines</text>
+<rect x="1182" y="773" width="164" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1264" y="808.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Fuse + rerank</text>
+<text x="1264" y="828.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">RRF, 50 → 15</text>
+<rect x="1400" y="773" width="176" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1488" y="798.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Hydrate</text>
+<text x="1488" y="818.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">same observation</text>
+<text x="1488" y="838.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">GCS records</text>
+<rect x="1676" y="773" width="200" height="82" rx="20.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1776" y="798.4" font-size="16" fill="#c9d1d9" text-anchor="middle">Removal quorum</text>
+<text x="1776" y="818.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">outside all versions</text>
+<text x="1776" y="838.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">separate etcd</text>
+<path d="M486 814 L527 814" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M682 814 L729 814" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M894 814 L941 814" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1130 814 L1179 814" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1348 814 L1397 814" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2002 633 L2002 703 L812 703 L812 769" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1350" y="696.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">pointers (one per stack)</text>
+<path d="M1835 669 L1835 731 L1036 731 L1036 769" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1520" y="724.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">pinned segments / projections</text>
+<path d="M1780 563 L1780 577 L1742 577 L1742 728" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1674 814 L1580 814" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<text x="1626" y="805.5" font-size="13.5" fill="#ff8787" text-anchor="middle">recheck</text>
+<path d="M1740 857 L1740 885 L1264 885 L1264 859" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<text x="1499.95" y="878.5" font-size="13.5" fill="#ff8787" text-anchor="middle">deny first, before any cut</text>
+<path d="M1488 857 L1488 871 L432 871 L432 859" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="860.05" y="866.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">results: version + coverage + evidence</text>
+<text x="20" y="952.0" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">2  Distributed crawl</text>
+<text x="2380" y="950.5" font-size="15" fill="#b197fc" text-anchor="end">unit of ownership = vbucket (H(domain) mod 4,096)</text>
+<rect x="20" y="971" width="578" height="327" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="998.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Discovery + frontier</text>
+<text x="34" y="1023.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• url_key = trunc128(H(normalized url)); host_key = H64(host); policy</text>
+<text x="48" y="1044.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">version stored in the row</text>
+<text x="34" y="1065.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Normalize only what is safe: scheme/host case, default port, IDNA,</text>
+<text x="48" y="1086.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">fragments</text>
+<text x="34" y="1107.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Registry row ≈ 60 B (cold, columnar): identity, discovery stats,</text>
+<text x="48" y="1128.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">outcome mirror, schedule</text>
+<text x="34" y="1149.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Seen index: 24 B/URL in KV; rebuildable</text>
+<text x="34" y="1170.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Hot due set (200 B): URLs due ≤ 7 d, ordered (vbucket, host,</text>
+<text x="48" y="1191.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">next_due, −priority)</text>
+<text x="34" y="1212.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Workbench (RAM): heap of ready hosts, ≤ 32 URLs queued each</text>
+<text x="34" y="1233.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Seen-test is a batched stream join; Bloom only says &quot;definitely new&quot;</text>
+<text x="34" y="1254.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Traps: budgets defer, never silently drop; untrusted never-fetched</text>
+<text x="48" y="1275.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">URLs expire at 180 d</text>
+<rect x="614" y="971" width="578" height="327" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="998.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Schedule + refresh</text>
+<text x="628" y="1023.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• next_due, priority, refresh_class, sched_gen, owner_epoch;</text>
+<text x="642" y="1044.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">conditional writes</text>
+<text x="628" y="1065.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Change model ≈ 32 B: 8 interval buckets × 4, decayed (half-life 90 d</text>
+<text x="642" y="1086.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">proposed)</text>
+<text x="628" y="1107.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Censored samples: &quot;unchanged since&quot; is not &quot;never changes&quot;; spend</text>
+<text x="642" y="1128.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">probes</text>
+<text x="628" y="1149.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Value ≈ 12 B: prior, posterior, freshness sensitivity</text>
+<text x="628" y="1170.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Threshold policy with class floors, ceilings, borrow order</text>
+<text x="628" y="1191.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Hygiene ceilings 3 / 21 / 120 days by class</text>
+<text x="628" y="1212.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• RecrawlRequest{reason, deadline, idempotency key}; owner removal</text>
+<text x="642" y="1233.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">check = 1 h</text>
+<rect x="1208" y="971" width="578" height="327" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="998.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Politeness + identity</text>
+<text x="1222" y="1023.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Four identities, each its own token, UA, robots chain, signing key</text>
+<text x="1222" y="1044.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Robots never more permissive than *; evaluated one token at a time</text>
+<text x="1222" y="1065.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• unknown → not ready; fresh → rules; 4xx except 429 → allow (TTL 24 h)</text>
+<text x="1222" y="1086.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 5xx/429/timeout → hold 12 h → last good copy ≤ 30 d → hold</text>
+<text x="1222" y="1107.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 200 HTML with no rules = suspect</text>
+<text x="1222" y="1128.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• HostPolicy: rate, burst, concurrency, user_reserve, AIMD, backoff</text>
+<text x="1222" y="1149.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Group budgets by ip/operator/host lease ≤ 10 s</text>
+<text x="1222" y="1170.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• One budget shared by crawler and user fetch, plus user reserve</text>
+<rect x="1802" y="971" width="578" height="327" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="998.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Fetch fleet</text>
+<text x="1816" y="1023.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Assignment row: vbucket, owner, assignment_epoch, quiet_until (etcd,</text>
+<text x="1830" y="1044.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">4,096 rows)</text>
+<text x="1816" y="1065.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Node lease 10 s, renew 1 s, self-fence 3 s; ≈ 33 s quiet on handover</text>
+<text x="1816" y="1086.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• g = (epoch:32 | seq:32); permit is single-use, epoch-fenced,</text>
+<text x="1830" y="1107.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">identity-bound</text>
+<text x="1816" y="1128.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Gateway = the ONLY HTTP client; guard: resolve, check, pin, re-check</text>
+<text x="1830" y="1149.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">every hop</text>
+<text x="1816" y="1170.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• One FetchOutcome per checkout, committed before ack; attempts go to a</text>
+<text x="1830" y="1191.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">log</text>
+<text x="1816" y="1212.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Caps: HTML 16 MiB, office 32, PDF 64, robots 512 KiB; ratio guard</text>
+<text x="1816" y="1233.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• h2 or h1.1, TLS ≥ 1.2, DNS cache 30 s–1 h, own resolvers</text>
+<rect x="20" y="1314" width="578" height="222" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="1341.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Rendering</text>
+<text x="34" y="1366.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Decision = price: expected gain vs browser-seconds; Beta posterior</text>
+<text x="48" y="1387.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">per host template</text>
+<text x="34" y="1408.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• RenderGrant: ≤ 150 requests, ≤ 8 MiB decoded, epoch-fenced</text>
+<text x="34" y="1429.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Rendered page is its own observation: render_mode in the key, own g</text>
+<text x="34" y="1450.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Chromium has no network route; every request goes through the gateway</text>
+<text x="34" y="1471.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Template predicted from URL shape with back-off; suspend if &gt; 5%</text>
+<text x="48" y="1492.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">wrong</text>
+<text x="34" y="1513.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Renders ≈ 12% of fetches, 52% of bytes</text>
+<rect x="614" y="1314" width="578" height="222" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="1341.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Live fetch</text>
+<text x="628" y="1366.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Profile = {actor, region, retention, tenant, render, class}</text>
+<text x="628" y="1387.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Flight: one per (url, profile), coalesced at the OWNER cell, never</text>
+<text x="642" y="1408.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">persisted</text>
+<text x="628" y="1429.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Recent-live entry ≤ 60 s; negatives: 404 60 s, 5xx 10 s</text>
+<text x="628" y="1450.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• maxAgeHours 0 ⇒ t_fetch ≥ t_req − 60 s</text>
+<text x="628" y="1471.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Write-back is a trust boundary: 8 predicates, home region only, ZDR</text>
+<text x="642" y="1492.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">writes nothing</text>
+<text x="628" y="1513.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Error map: 404/410/NXDOMAIN → CRAWL_NOT_FOUND</text>
+<rect x="1208" y="1314" width="578" height="222" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="1341.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Contracts (crawl)</text>
+<text x="1222" y="1366.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• GetReady: 120 s checkout TTL, at-least-once, once by g</text>
+<text x="1222" y="1387.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• UrlCandidate, RecrawlRequest in; ObservationCommitted out</text>
+<text x="1222" y="1408.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• FetchOutcome closed enum: ok_200, 304, 3xx, 4xx, 429, 5xx, dns, tls,</text>
+<text x="1236" y="1429.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">timeout(phase), guard…</text>
+<text x="1222" y="1450.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Host feedback: gateway → policy</text>
+<text x="1222" y="1471.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Permit single-use; a Retry-After reply is not retried inside the</text>
+<text x="1236" y="1492.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">checkout</text>
+<rect x="1802" y="1314" width="578" height="222" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="1341.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Crawl failures</text>
+<text x="1816" y="1366.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Split brain: epoch refuses; old view expires; residual bounded, not</text>
+<text x="1830" y="1387.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">zero</text>
+<text x="1816" y="1408.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• CDN challenges every request: back off, mark blocked, never evade</text>
+<text x="1816" y="1429.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Extraction stalls: lower admission, keep raw, replay</text>
+<text x="1816" y="1450.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Parser bug: new version, not overwrite</text>
+<text x="1816" y="1471.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 429: whole host, Retry-After, AIMD</text>
+<rect x="20" y="1552" width="1172" height="406" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="1579.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Frontier internals</text>
+<path d="M138.5 1653 L174.5 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M282 1653 L318 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M425.5 1653 L461.5 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M569 1653 L605 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M712.5 1653 L748.5 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M856 1653 L892 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M999.5 1653 L1035.5 1653" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1102.67 1703 L1102.67 1735 L647.33 1735 L647.33 1705" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="34" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="86" y="1625.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Sources:</text>
+<text x="86" y="1641.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">outlinks,</text>
+<text x="86" y="1657.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">sitemaps,</text>
+<text x="85.95" y="1673.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">feeds,</text>
+<text x="86" y="1689.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">push</text>
+<rect x="178" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="229.05" y="1649.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Normalize,</text>
+<text x="229" y="1665.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">url_key</text>
+<rect x="321" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="373" y="1633.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Owner shard:</text>
+<text x="373" y="1649.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">sort,</text>
+<text x="373" y="1665.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">exact</text>
+<text x="373" y="1681.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">seen-test</text>
+<rect x="464" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="516" y="1641.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Admit: trap</text>
+<text x="516" y="1657.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">budget,</text>
+<text x="516.05" y="1673.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">deny check</text>
+<rect x="608" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="660.05" y="1641.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Registry +</text>
+<text x="659.95" y="1657.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">change</text>
+<text x="660" y="1673.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">feed</text>
+<rect x="752" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="803" y="1657.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Hot due set</text>
+<rect x="895" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="947.05" y="1633.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Workbench:</text>
+<text x="947" y="1649.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">heap of</text>
+<text x="947" y="1665.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">ready</text>
+<text x="947" y="1681.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hosts</text>
+<rect x="1038" y="1604" width="104" height="98" rx="24.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1090.05" y="1657.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Fetch cell</text>
+<text x="875" y="1731.6" font-size="12" fill="#ff8787" text-anchor="middle">outcomes in order</text>
+<rect x="1208" y="1552" width="1172" height="406" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="1579.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Scheduler internals</text>
+<path d="M1399 1633 L1506 1671" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 1709 L1506 1747" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 1785 L1506 1823" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1686 1671 L1793 1747" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1686 1747 L1793 1747" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1686 1823 L1793 1747" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1354 1891 L1354 1923 L1840 1923 L1840 1779" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1973 1747 L2080 1747" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="1604" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="1637.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Outcome: changed or not</text>
+<rect x="1222" y="1680" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310.05" y="1713.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Demand, importance</text>
+<rect x="1222" y="1756" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="1789.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Feeds, push signals</text>
+<rect x="1509" y="1642" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1596.95" y="1667.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Change model: censored</text>
+<text x="1597" y="1683.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">rate</text>
+<rect x="1509" y="1718" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1597" y="1743.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Value model: shrunk</text>
+<text x="1597" y="1759.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">posterior</text>
+<rect x="1509" y="1794" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1597" y="1827.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Effective age</text>
+<rect x="1796" y="1718" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1884" y="1751.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Crawl value vs price</text>
+<rect x="1222" y="1832" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="1857.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Host, render, class</text>
+<text x="1310" y="1873.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">budgets</text>
+<rect x="2083" y="1718" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2171.05" y="1743.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">next_due, clamped,</text>
+<text x="2171" y="1759.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">jittered</text>
+<rect x="20" y="1974" width="1172" height="406" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="2001.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Robots state machine (per authority)</text>
+<path d="M211 2169 L413.667 2055" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M211 2169 L413.667 2131" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M211 2169 L413.667 2207" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M211 2169 L413.667 2283" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M593.667 2207 L796.333 2169" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M525.787 2237 L525.787 2345 L483.547 2345 L483.547 2087" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<path d="M908.453 2199 L908.453 2354 L483.547 2354 L483.547 2087" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="34" y="2140" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="122" y="2173.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">unknown</text>
+<rect x="417" y="2026" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="505" y="2059.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">fresh: rules</text>
+<rect x="417" y="2102" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="504.95" y="2127.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">unavailable 4xx: allow</text>
+<text x="505" y="2143.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">24 h</text>
+<rect x="417" y="2178" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="505" y="2203.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hold 12 h: 5xx, 429,</text>
+<text x="505" y="2219.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">timeout</text>
+<rect x="799" y="2140" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="887" y="2165.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">stale last good copy &lt;=</text>
+<text x="887" y="2181.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">30 d</text>
+<rect x="417" y="2254" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="505" y="2287.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">suspect: HTML, no rules</text>
+<text x="696" y="2182.6" font-size="12" fill="#c9d1d9" text-anchor="middle">12 h</text>
+<text x="505" y="2341.6" font-size="12" fill="#ff8787" text-anchor="middle">success</text>
+<text x="696" y="2350.6" font-size="12" fill="#ff8787" text-anchor="middle">success</text>
+<rect x="1208" y="1974" width="1172" height="406" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="2001.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Politeness + fenced fetch</text>
+<path d="M1310.56 2075 L1346.56 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1438.11 2075 L1474.11 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 2075 L1601.67 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1693.22 2075 L1729.22 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1820.78 2075 L1856.78 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1948.33 2075 L1984.33 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2075.89 2075 L2111.89 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2203.44 2075 L2239.44 2075" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1786.51 2125 L1786.51 2157 L1510.38 2157 L1510.38 2127" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="1222" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1266.05" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Ready host</text>
+<rect x="1350" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1392.95" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Robots</text>
+<text x="1393" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">verdict</text>
+<text x="1392.95" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">in RAM</text>
+<rect x="1477" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1521" y="2047.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Host bucket</text>
+<text x="1520.95" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">+ user</text>
+<text x="1521" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">reserve</text>
+<text x="1521" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">+ group</text>
+<text x="1520.95" y="2111.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">leases</text>
+<rect x="1605" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1648.05" y="2047.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Reserve g,</text>
+<text x="1648" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">mint</text>
+<text x="1648" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">single-</text>
+<text x="1648" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">use</text>
+<text x="1647.95" y="2111.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">permit</text>
+<rect x="1732" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1775.95" y="2047.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Egress</text>
+<text x="1776" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">gateway:</text>
+<text x="1776" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">epoch +</text>
+<text x="1776" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">view</text>
+<text x="1776" y="2111.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">check</text>
+<rect x="1860" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1904" y="2047.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Resolve,</text>
+<text x="1903.95" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">check,</text>
+<text x="1904" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">pin,</text>
+<text x="1904" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">every</text>
+<text x="1904" y="2111.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hop</text>
+<rect x="1987" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2031" y="2071.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Fetch +</text>
+<text x="2031" y="2087.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">caps</text>
+<rect x="2115" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2159" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Local spool</text>
+<rect x="2242" y="2026" width="88" height="98" rx="22.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2285.95" y="2063.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Commit</text>
+<text x="2286" y="2079.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">observation,</text>
+<text x="2286" y="2095.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">then ack</text>
+<text x="1648" y="2153.6" font-size="12" fill="#ff8787" text-anchor="middle">429/503: AIMD down</text>
+<rect x="20" y="2396" width="1172" height="330" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="2423.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Zombie worker, step by step</text>
+<path d="M211 2553 L260.6 2553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M440.6 2553 L490.2 2515" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M670.2 2515 L719.8 2477" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M899.8 2477 L949.4 2553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M440.6 2553 L490.2 2591" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M670.2 2591 L719.8 2553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M670.2 2591 L719.8 2629" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="2524" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="122" y="2557.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Owner A holds epoch 8</text>
+<rect x="264" y="2524" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="352" y="2557.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">A stalls, lease expires</text>
+<rect x="493" y="2486" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="581" y="2519.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Assignment epoch 9 to B</text>
+<rect x="723" y="2448" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="811" y="2473.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">B waits: old view + max</text>
+<text x="811" y="2489.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">fetch</text>
+<rect x="952" y="2524" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1040" y="2557.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">B fetches under 9</text>
+<rect x="493" y="2562" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="580.95" y="2587.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">A wakes: gate sees 8 &lt;</text>
+<text x="581.05" y="2603.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">9, refuses</text>
+<rect x="723" y="2524" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="811" y="2549.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">A publishes late:</text>
+<text x="811" y="2565.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">refused</text>
+<rect x="723" y="2600" width="176" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="811" y="2625.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Residual: request</text>
+<text x="811" y="2641.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">already sent, bounded</text>
+<rect x="1208" y="2396" width="1172" height="330" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="2423.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Render and live fetch</text>
+<path d="M1399 2515 L1448.6 2515" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 2515 L1678.2 2477" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 2515 L1678.2 2553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 2553 L1907.8 2515" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2087.8 2515 L2137.4 2553" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 2591 L1448.6 2591" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 2591 L1678.2 2629" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 2629 L1907.8 2591" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="2486" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310.05" y="2519.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Static observation</text>
+<rect x="1452" y="2486" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540" y="2511.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Price test: gain x value</text>
+<text x="1540" y="2527.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">vs cost</text>
+<rect x="1681" y="2448" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="2481.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Keep static</text>
+<rect x="1681" y="2524" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="2549.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Reserve browser-seconds,</text>
+<text x="1769" y="2565.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">grant</text>
+<rect x="1911" y="2486" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1999" y="2511.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Browser: no network</text>
+<text x="1999" y="2527.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">route</text>
+<rect x="2140" y="2524" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2228" y="2557.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Own rendered observation</text>
+<rect x="1222" y="2562" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310.05" y="2595.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">User fetch</text>
+<rect x="1452" y="2562" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540" y="2587.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Coalesce per url,</text>
+<text x="1540" y="2603.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">profile at owner</text>
+<rect x="1681" y="2600" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769.05" y="2625.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Head or 60 s entry</text>
+<text x="1768.95" y="2641.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">fresh?</text>
+<rect x="1911" y="2562" width="176" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1999" y="2587.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Gateway fetch, user</text>
+<text x="1999" y="2603.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">identity</text>
+<text x="1654" y="2490.6" font-size="12" fill="#c9d1d9" text-anchor="middle">no</text>
+<text x="1654" y="2528.6" font-size="12" fill="#c9d1d9" text-anchor="middle">yes</text>
+<text x="1884" y="2604.6" font-size="12" fill="#c9d1d9" text-anchor="middle">no</text>
+<text x="20" y="2778.9" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">3  Processing + data platform</text>
+<text x="2380" y="2777.5" font-size="15" fill="#b197fc" text-anchor="end">tables are truth; queues carry pointers</text>
+<rect x="20" y="2798" width="578" height="180" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="2825.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Extract + metadata</text>
+<text x="34" y="2850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• ContentDocument key = H(definition, payload digest, context digest</text>
+<text x="48" y="2871.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">incl. url_key)</text>
+<text x="34" y="2892.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Blocks: kind, section label, char spans; passages derived later</text>
+<text x="34" y="2913.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• DocEvidence → DocMetadata: date candidates with provenance; t_pub or</text>
+<text x="48" y="2934.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">unknown</text>
+<text x="34" y="2955.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Determinism classes per definition; outputs stored, replayed</text>
+<rect x="614" y="2798" width="578" height="180" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="2825.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Dedup + selection</text>
+<text x="628" y="2850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• simhash64 + exact hash; 20 permuted tables on NVMe</text>
+<text x="628" y="2871.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• dup_cluster{canonical, members, role, similarity, reason}</text>
+<text x="628" y="2892.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• selection_verdict: keep, tier, drop: deterministic fold with</text>
+<text x="642" y="2913.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">hysteresis</text>
+<text x="628" y="2934.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Gate: re-insert only on new rare term or material change</text>
+<text x="628" y="2955.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Unselected docs stay tracked; nothing is deleted by a verdict</text>
+<rect x="1208" y="2798" width="578" height="180" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="2825.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Storage</text>
+<text x="1222" y="2850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• obs 64 shards by url prefix × day; docs 64 shards by H(doc_key)</text>
+<text x="1222" y="2871.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Payload packs 180 d (30 standard, then cold); stubs 400 d</text>
+<text x="1222" y="2892.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• docs row (doc_key, obs_id), stable row id; fragments OPEN → SEALED →</text>
+<text x="1236" y="2913.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">COMPACTED</text>
+<text x="1222" y="2934.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Physical address always carries logical key</text>
+<text x="1222" y="2955.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Commit = fenced table version (etcd CAS), not a message</text>
+<rect x="1802" y="2798" width="578" height="180" rx="32.0" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="2825.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Derived columns</text>
+<text x="1816" y="2850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• binding: (doc_key, obs_id) · state · artifact_key · ref</text>
+<text x="1816" y="2871.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• artifact_key = H(definition digest, ordered input identities); never</text>
+<text x="1830" y="2892.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">obs_id</text>
+<text x="1816" y="2913.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• State beside value: missing ≠ valid null</text>
+<text x="1816" y="2934.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Commit ≠ activation; readiness from version ranges, not a watermark</text>
+<text x="1816" y="2955.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Backfill = same planner, shadow then switch</text>
+<rect x="20" y="2994" width="578" height="201" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="3021.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Change feeds</text>
+<text x="34" y="3046.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• FC-1 observations, FC-2 entity revisions</text>
+<text x="34" y="3067.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Partition manifest {seq, v, ref, emitted_through, retention 7 d}</text>
+<text x="34" y="3088.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Cursor row CAS on (position, epoch); RESYNC_REQUIRED if fallen behind</text>
+<text x="34" y="3109.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Doorbells over version logs; lost doorbell ≠ lost data</text>
+<rect x="614" y="2994" width="578" height="201" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="3021.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Model plane</text>
+<text x="628" y="3046.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• vLLM pools: read vs write; whole-GPU ownership, lending within one</text>
+<text x="642" y="3067.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">batch</text>
+<text x="628" y="3088.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Model set M named in the manifest; certificate for numerical</text>
+<text x="642" y="3109.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">equivalence</text>
+<text x="628" y="3130.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Read isolation by whole-GPU ownership; one class register and</text>
+<text x="642" y="3151.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">protection order</text>
+<text x="628" y="3172.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Correctness never depends on the GPU</text>
+<rect x="1208" y="2994" width="578" height="201" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="3021.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Migrations</text>
+<text x="1222" y="3046.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• proposed → approved → expanding → backfilling → verifying →</text>
+<text x="1236" y="3067.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">cutting_over → baking → contracting → done</text>
+<text x="1222" y="3088.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Modes: atomic, convergent, bucket-atomic, aggregate-diff</text>
+<text x="1222" y="3109.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Re-embed 181k GPU-h; dual write, per-region atomic switch, tiered</text>
+<text x="1236" y="3130.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">bake</text>
+<rect x="1802" y="2994" width="578" height="201" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="3021.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Removal copies</text>
+<text x="1816" y="3046.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Deny set (quorum, fail closed on stale heartbeat) hides at once</text>
+<text x="1816" y="3067.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 30+ registered copy classes: packs, segments, caches, KE claims,</text>
+<text x="1830" y="3088.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">entity pages, stats</text>
+<text x="1816" y="3109.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Mechanisms: read filter, rewrite per cycle, compaction, TTL; purge ≤</text>
+<text x="1830" y="3130.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">30 d</text>
+<text x="1816" y="3151.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Each class has a verification; Q-50: legal-hold copy sealed</text>
+<text x="1830" y="3172.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">separately</text>
+<rect x="20" y="3211" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="3238.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Corpus commit</text>
+<path d="M159 3330 L195 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 3330 L359 3292" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 3330 L359 3368" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 3292 L523 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 3368 L523 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M651 3330 L687 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 3330 L851 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 3330 L1015 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="96" y="3334.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Decoded body</text>
+<rect x="198" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Digest = head</text>
+<text x="260" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">digest?</text>
+<rect x="362" y="3263" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="424" y="3288.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Pointer</text>
+<text x="424" y="3304.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">observation</text>
+<rect x="362" y="3339" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="424" y="3364.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Create-only</text>
+<text x="424" y="3380.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">payload pack</text>
+<rect x="526" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="588" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Shard committer,</text>
+<text x="588" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">CAS on epoch</text>
+<rect x="690" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="752" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Table version =</text>
+<text x="752" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">commit point</text>
+<rect x="854" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Docs fragments +</text>
+<text x="916" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">content packs</text>
+<rect x="1018" y="3301" width="124" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1080" y="3334.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Hydrate: one GET</text>
+<text x="342" y="3305.6" font-size="12" fill="#c9d1d9" text-anchor="middle">same</text>
+<text x="342" y="3343.6" font-size="12" fill="#c9d1d9" text-anchor="middle">new</text>
+<rect x="1208" y="3211" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="3238.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Derived-column planner</text>
+<path d="M1374.33 3292 L1410.33 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1374.33 3368 L1410.33 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 3330 L1601.67 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 3330 L1793 3292" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 3330 L1793 3368" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1948.33 3292 L1984.33 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1948.33 3368 L1984.33 3330" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2139.67 3330 L2175.67 3292" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2139.67 3330 L2175.67 3368" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="3263" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1298" y="3296.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">New table version</text>
+<rect x="1222" y="3339" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1298" y="3372.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Definition registry</text>
+<rect x="1413" y="3301" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1489" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Planner: desired</text>
+<text x="1489" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">minus actual</text>
+<rect x="1605" y="3301" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1680" y="3326.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Work descriptors</text>
+<text x="1679.95" y="3342.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">(refs)</text>
+<rect x="1796" y="3263" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1872.05" y="3296.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">CPU groups</text>
+<rect x="1796" y="3339" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1872.05" y="3372.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">GPU groups</text>
+<rect x="1987" y="3301" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2063" y="3334.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Commit authority</text>
+<rect x="2179" y="3263" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2254" y="3296.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Bound value: active</text>
+<rect x="2179" y="3339" width="151" height="58" rx="14.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2254.05" y="3372.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Inactive candidate</text>
+<text x="2159" y="3305.6" font-size="12" fill="#c9d1d9" text-anchor="middle">binding holds</text>
+<text x="2159" y="3343.6" font-size="12" fill="#c9d1d9" text-anchor="middle">fails</text>
+<rect x="20" y="3481" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="3508.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Re-embed or migration</text>
+<path d="M159 3566 L195 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 3566 L359 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 3566 L523 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M651 3566 L687 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 3566 L851 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 3566 L1015 3566" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M930.88 3600 L930.88 3632 L737.12 3632 L737.12 3602" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="34" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="96" y="3562.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Proposed,</text>
+<text x="96" y="3578.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">approved</text>
+<rect x="198" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="3562.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Expand: dual</text>
+<text x="260" y="3578.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">write</text>
+<rect x="362" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="423.95" y="3562.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Backfill, tier</text>
+<text x="424" y="3578.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">by tier</text>
+<rect x="526" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="588" y="3562.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Verify parity +</text>
+<text x="588" y="3578.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">gates</text>
+<rect x="690" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="752" y="3554.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Cut over: home,</text>
+<text x="752" y="3570.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">then second</text>
+<text x="751.95" y="3586.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">region</text>
+<rect x="854" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="3570.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Bake 72 h</text>
+<rect x="1018" y="3533" width="124" height="66" rx="16.5" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1079.95" y="3562.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Contract: drop</text>
+<text x="1080" y="3578.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">old</text>
+<text x="834" y="3628.6" font-size="12" fill="#ff8787" text-anchor="middle">rollback = new release</text>
+<rect x="1208" y="3481" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="3508.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Removal that is proved</text>
+<path d="M1374.33 3600 L1410.33 3600" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 3600 L1601.67 3562" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 3600 L1601.67 3638" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 3638 L1793 3600" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1948.33 3600 L1984.33 3600" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2139.67 3600 L2175.67 3600" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="3571" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1298" y="3604.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Removal request</text>
+<rect x="1413" y="3571" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1489" y="3604.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Quorum deny set</text>
+<rect x="1605" y="3533" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1680" y="3558.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Hidden at fuse +</text>
+<text x="1680" y="3574.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hydrate</text>
+<rect x="1605" y="3609" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1680" y="3634.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Closure over copy</text>
+<text x="1680" y="3650.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">classes</text>
+<rect x="1796" y="3571" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1872" y="3596.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Ride compaction,</text>
+<text x="1872" y="3612.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">rewrite packs</text>
+<rect x="1987" y="3571" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2063" y="3604.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Receipt per class</text>
+<rect x="2179" y="3571" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2254" y="3596.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Purge log, replayed</text>
+<text x="2254.05" y="3612.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">on restore</text>
+<text x="20" y="3787.9" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">4  Knowledge Engine</text>
+<text x="2380" y="3786.5" font-size="15" fill="#b197fc" text-anchor="end">claims, entities, truth, queries: our design; Exa&#x27;s is UNKNOWN</text>
+<rect x="20" y="3807" width="578" height="264" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="3834.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Records</text>
+<text x="34" y="3859.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• mention_key = H128(source_key, signature, sigver)</text>
+<text x="34" y="3880.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• claim{claim_id, source_key, mention, predicate@v, value kind, valid</text>
+<text x="48" y="3901.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">interval, lifecycle}</text>
+<text x="34" y="3922.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• evidence (claim_id, obs_id) with span</text>
+<text x="34" y="3943.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• membership (mention → entity, tx interval, decision_id); redirect</text>
+<text x="48" y="3964.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">(one hop, acyclic)</text>
+<text x="34" y="3985.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• statement = claims about one entity grouped by value + truth status +</text>
+<text x="48" y="4006.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">supports</text>
+<text x="34" y="4027.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Bitemporal: valid time vs system time</text>
+<text x="34" y="4048.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Retention: MVCC 1 h, bases 7 d, history 365 d</text>
+<rect x="614" y="3807" width="578" height="264" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="3834.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Claim extraction</text>
+<text x="628" y="3859.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• AssertionSet: one run&#x27;s claims, mentions, retractions; idempotent</text>
+<text x="642" y="3880.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">artifact_key</text>
+<text x="628" y="3901.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Work item H(doc_key, generation, template@v); newer supersedes</text>
+<text x="642" y="3922.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">unstarted</text>
+<text x="628" y="3943.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Vendor delivery: snapshot | incremental | correction | retraction |</text>
+<text x="642" y="3964.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">revocation; sequence, never a time</text>
+<text x="628" y="3985.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Manifest: partitions, counts, checksums, licence; shrink guard</text>
+<text x="628" y="4006.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Retract only with declared-complete coverage</text>
+<rect x="1208" y="3807" width="578" height="264" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="3834.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Entity resolution</text>
+<text x="1222" y="3859.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Block: block_key = H64(route, normalized key) → postings; union of</text>
+<text x="1236" y="3880.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">routes; stop keys by frequency</text>
+<text x="1222" y="3901.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Score: rules → Fellegi–Sunter → LLM on the uncertain ≈ 5%</text>
+<text x="1222" y="3922.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 3×10^9 entities; all pairs of 10^9 records = 5×10^17, hence blocking</text>
+<text x="1222" y="3943.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Decision per entity: threshold, margin, vetoes</text>
+<text x="1222" y="3964.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Outcomes: mint, attach, nil, pend, merge, unmerge, split, move, lock</text>
+<text x="1222" y="3985.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• decision_id = H(kind, inputs + read versions, policy@v, evidence):</text>
+<text x="1236" y="4006.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">replay-safe</text>
+<text x="1222" y="4027.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Profile ≈ 600 B; aliases need ≥ 2 independent sources</text>
+<text x="1222" y="4048.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Unmerge = undo the redirect; effective entity = redirect*(membership)</text>
+<rect x="1802" y="3807" width="578" height="264" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="3834.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Truth discovery</text>
+<text x="1816" y="3859.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Slot state per (entity, predicate): ≤ 256 groups, margin</text>
+<text x="1816" y="3880.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Copy groups: lineage, origin, template, host family = one witness</text>
+<text x="1816" y="3901.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Trust: hierarchical Beta posterior, use 10% lower bound</text>
+<text x="1816" y="3922.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Status: value | conflicted | unknown; fragile flag; margin</text>
+<text x="1816" y="3943.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Newest ≠ right; official correction may outrank</text>
+<text x="1816" y="3964.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Explanation stored for contested slots ≈ 10%</text>
+<rect x="20" y="4087" width="578" height="201" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="4114.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">KE query engine</text>
+<text x="34" y="4139.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Typed 3-valued IR: scope, bind, valid, root, output, limits;</text>
+<text x="48" y="4160.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">operators Scan, Ids, Match, Traverse, Retrieve, Agg</text>
+<text x="34" y="4181.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• KP-1 point 5/25 ms … KP-4 multi-hop 80/400 ms (p50/p99)</text>
+<text x="34" y="4202.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Exact counts first; estimates order, exact operators verify</text>
+<text x="34" y="4223.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Partition = (type, H(entity_id) mod N); ≤ 12 RPCs, usually ≤ 4</text>
+<text x="34" y="4244.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• base@c + delta(c, w]; t_safe(scope) = common watermark</text>
+<text x="34" y="4265.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Wait ≤ 50 ms, then backend_lag / partial</text>
+<rect x="614" y="4087" width="578" height="201" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="4114.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Consistency</text>
+<text x="628" y="4139.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• K = (ts, D): D = encoder/alias definitions, never mixed</text>
+<text x="628" y="4160.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Cursor pins K; expires loudly (VERSION_EXPIRED)</text>
+<text x="628" y="4181.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Adjacency both ways; hub hop reversed or semi-joined</text>
+<text x="628" y="4202.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Entity pages reach the web index as normal docs (FC-2 → renderer),</text>
+<text x="642" y="4223.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">release records ke_cut</text>
+<rect x="1208" y="4087" width="578" height="201" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="4114.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">KE quality</text>
+<text x="1222" y="4139.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Labels immutable: (unit, item_digest, rubric@v); fixed fit/eval split</text>
+<text x="1222" y="4160.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Slices: gate | monitor with floor, tolerance</text>
+<text x="1222" y="4181.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Gate false merges, field precision, coverage per type</text>
+<text x="1222" y="4202.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Planner: true-cardinality replay, shadow regret</text>
+<rect x="1802" y="4087" width="578" height="201" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="4114.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">KE failures</text>
+<text x="1816" y="4139.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Bad page bridges two people: undo redirect, rebuild, block policy@v</text>
+<text x="1816" y="4160.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Rev 8 corrects rev 7: rev 7 output kept, refused</text>
+<text x="1816" y="4181.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Feed replayed ×2 and reordered: same state</text>
+<text x="1816" y="4202.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Stopped watermark: older consistent read, alarm</text>
+<rect x="20" y="4304" width="1172" height="354" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="4331.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Claim extraction + vendor ingest</text>
+<path d="M138.5 4397 L174.5 4397" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M282 4397 L318 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M425.5 4447 L461.5 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M569 4447 L605 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M712.5 4447 L748.5 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M542.125 4489 L542.125 4571 L777.375 4571 L777.375 4491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M138.5 4497 L174.5 4497" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M255.125 4539 L255.125 4580 L777.375 4580 L777.375 4491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M856 4447 L892 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M999.5 4447 L1035.5 4447" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="4356" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="86" y="4393.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Change feed</text>
+<text x="85.95" y="4409.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">record</text>
+<rect x="178" y="4356" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="229" y="4393.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Order, usage</text>
+<text x="229" y="4409.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">gate</text>
+<rect x="321" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="373" y="4451.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Change gate</text>
+<rect x="464" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="516" y="4427.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">CPU</text>
+<text x="516" y="4443.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">extractors:</text>
+<text x="516" y="4459.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">markup,</text>
+<text x="516" y="4475.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">wrappers</text>
+<rect x="608" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="660" y="4427.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Router: LLM</text>
+<text x="660" y="4443.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">for</text>
+<text x="660" y="4459.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">residual</text>
+<text x="660" y="4475.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">value</text>
+<rect x="752" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="803" y="4443.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Verifier with</text>
+<text x="803" y="4459.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">evidence</text>
+<rect x="34" y="4456" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="85.95" y="4493.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Vendor</text>
+<text x="86" y="4509.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">delivery</text>
+<rect x="178" y="4456" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="229" y="4485.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Accept, diff</text>
+<text x="228.95" y="4501.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">by row</text>
+<text x="229" y="4517.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hash, map</text>
+<rect x="895" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="947" y="4451.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Assertion set</text>
+<rect x="1038" y="4406" width="104" height="82" rx="20.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1090" y="4435.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Group commit</text>
+<text x="1089.95" y="4451.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">at one</text>
+<text x="1090" y="4467.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">timestamp</text>
+<rect x="1208" y="4304" width="1172" height="354" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="4331.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Entity resolution pipeline</text>
+<path d="M1347 4473 L1383 4473" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1511 4473 L1547 4473" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1675 4473 L1711 4473" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1839 4473 L1875 4473" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1807 4507 L1807 4623 L2073 4623 L2073 4551" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2003 4473 L2039 4515" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2003 4473 L2039 4431" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2167 4515 L2203 4389" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2167 4515 L2203 4473" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2167 4515 L2203 4557" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1283.95" y="4469.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">New or changed</text>
+<text x="1284" y="4485.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">mention</text>
+<rect x="1386" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1448" y="4469.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Blocking routes</text>
+<text x="1448" y="4485.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">(union)</text>
+<rect x="1550" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1612" y="4477.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rules + locks</text>
+<rect x="1714" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1775.95" y="4469.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Fellegi-Sunter</text>
+<text x="1776" y="4485.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">score</text>
+<rect x="1878" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1940" y="4461.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Uncertain band:</text>
+<text x="1940" y="4477.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">stronger</text>
+<text x="1940" y="4493.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">verifier</text>
+<rect x="2042" y="4398" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2104" y="4427.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Review or</text>
+<text x="2104" y="4443.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">pending</text>
+<rect x="2042" y="4482" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2104" y="4503.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Decision:</text>
+<text x="2104" y="4519.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">threshold +</text>
+<text x="2104" y="4535.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">margin + veto</text>
+<rect x="2206" y="4356" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2267.95" y="4385.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Attach / nil /</text>
+<text x="2268" y="4401.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">pend</text>
+<rect x="2206" y="4440" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2268" y="4469.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Mint: CAS on</text>
+<text x="2268.05" y="4485.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">strong key</text>
+<rect x="2206" y="4524" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2267.95" y="4545.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Merge / split:</text>
+<text x="2268" y="4561.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">one</text>
+<text x="2268" y="4577.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">transaction</text>
+<rect x="20" y="4674" width="1172" height="438" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="4701.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Truth for one fact slot</text>
+<path d="M186.333 4755 L222.333 4793" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M377.667 4793 L413.667 4793" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M569 4793 L605 4793" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M147.5 4861 L147.5 4893 L645.833 4893 L645.833 4825" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M760.333 4793 L796.333 4793" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M951.667 4793 L987.667 4755" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M951.667 4793 L987.667 4831" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="4726" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="109.95" y="4759.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Slot work item</text>
+<rect x="225" y="4764" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="301" y="4789.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Attribute claims via</text>
+<text x="301" y="4805.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">memberships</text>
+<rect x="417" y="4764" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="492" y="4789.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Group copies: one</text>
+<text x="492" y="4805.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">witness each</text>
+<rect x="608" y="4764" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="684" y="4789.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Typed fusion policy</text>
+<text x="684" y="4805.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">per field</text>
+<rect x="34" y="4802" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="110.05" y="4827.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Trust: Beta, lower</text>
+<text x="110" y="4843.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">bound</text>
+<rect x="799" y="4764" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="875" y="4789.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Value / conflicted /</text>
+<text x="875" y="4805.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">unknown + margin</text>
+<rect x="991" y="4726" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1066" y="4751.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Write if changed, in</text>
+<text x="1066.05" y="4767.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">one KE txn</text>
+<rect x="991" y="4802" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1066" y="4835.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Recrawl + split hints</text>
+<rect x="1208" y="4674" width="1172" height="438" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="4701.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">KE query serving</text>
+<path d="M1399 4843 L1448.6 4759" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 4843 L1448.6 4843" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 4843 L1448.6 4927" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 4759 L1678.2 4885" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1399 4927 L1448.6 5011" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1583.6 5045 L1583.6 5077 L1954.8 5077 L1954.8 4921" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1583.6 4793 L1583.6 5086 L1954.8 5086 L1954.8 4921" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 4885 L1907.8 4885" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2087.8 4885 L2137.4 4885" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="4810" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="4847.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Commit log per bucket</text>
+<rect x="1452" y="4726" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540.05" y="4747.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Entity partitions:</text>
+<text x="1540" y="4763.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">postings, adjacency,</text>
+<text x="1540" y="4779.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">vectors</text>
+<rect x="1452" y="4810" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540" y="4847.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Alias servers</text>
+<rect x="1452" y="4894" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540" y="4931.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Geo servers</text>
+<rect x="1681" y="4852" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="4889.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Watermarks -&gt; t_safe</text>
+<rect x="1222" y="4894" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="4931.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Query: typed plan</text>
+<rect x="1452" y="4978" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1540" y="5007.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Router: exact counts</text>
+<text x="1540" y="5023.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">first</text>
+<rect x="1911" y="4852" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1999" y="4881.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Read at one t, base +</text>
+<text x="1999" y="4897.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">delta</text>
+<rect x="2140" y="4852" width="176" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2228" y="4881.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Yes + unknown rows,</text>
+<text x="2228" y="4897.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">evidence, cursor</text>
+<rect x="20" y="5128" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="5155.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Late correction race</text>
+<path d="M186.333 5209 L222.333 5209" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M186.333 5285 L222.333 5285" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M377.667 5285 L413.667 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M377.667 5209 L413.667 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M569 5247 L605 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M760.333 5247 L796.333 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M951.667 5247 L987.667 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="5180" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="110.05" y="5213.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rev 8 observed: 40</text>
+<rect x="225" y="5180" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="301" y="5205.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rev 8 extracted +</text>
+<text x="301" y="5221.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">published</text>
+<rect x="34" y="5256" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="110" y="5281.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rev 7 job still</text>
+<text x="110" y="5297.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">running</text>
+<rect x="225" y="5256" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="301" y="5289.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rev 7 finishes: 300</text>
+<rect x="417" y="5218" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="491.95" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Publish check:</text>
+<text x="492" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">current rev = 8</text>
+<rect x="608" y="5218" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="684" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Refused; kept as</text>
+<text x="684" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">evidence</text>
+<rect x="799" y="5218" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="875" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Three mirrors of 300</text>
+<text x="875" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">= one witness</text>
+<rect x="991" y="5218" width="151" height="58" rx="14.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1066" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Fact: 40, or</text>
+<text x="1066.05" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">conflicted</text>
+<rect x="1208" y="5128" width="1172" height="254" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="5155.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Merge and undo</text>
+<path d="M1374.33 5247 L1410.33 5209" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1374.33 5247 L1410.33 5285" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 5209 L1601.67 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1565.67 5285 L1601.67 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 5247 L1793 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1948.33 5247 L1984.33 5247" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2139.67 5247 L2175.67 5209" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2139.67 5247 L2175.67 5285" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="5218" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1298" y="5251.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Mentions m1, m2, m3</text>
+<rect x="1413" y="5180" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1489" y="5213.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">E1: m1 + m2</text>
+<rect x="1413" y="5256" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1488.95" y="5289.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">E2: m3</text>
+<rect x="1605" y="5218" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1680" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Merge: redirect E2 -&gt;</text>
+<text x="1680" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">E1, evidence</text>
+<rect x="1796" y="5218" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1872" y="5251.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Wrong merge found</text>
+<rect x="1987" y="5218" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2063" y="5243.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Remove redirect =</text>
+<text x="2063" y="5259.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">undo</text>
+<rect x="2179" y="5180" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2254.05" y="5205.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rebuild fact views</text>
+<text x="2254.05" y="5221.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">for E1, E2</text>
+<rect x="2179" y="5256" width="151" height="58" rx="14.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2254" y="5281.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Block that policy</text>
+<text x="2254" y="5297.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">version</text>
+<rect x="20" y="5398" width="2360" height="318" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="5425.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Entity resolution on real rows</text>
+<text x="34" y="5473.5" font-size="14" fill="#c9d1d9" text-anchor="start">m1 page</text>
+<rect x="210" y="5442" width="150" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="285" y="5471.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Juniper Cafe</text>
+<rect x="364" y="5442" width="130" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="428.95" y="5471.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">12 Main St</text>
+<rect x="498" y="5442" width="110" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="553" y="5471.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">555-0101</text>
+<rect x="612" y="5442" width="120" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="672" y="5471.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">juniper.com</text>
+<text x="34" y="5535.5" font-size="14" fill="#c9d1d9" text-anchor="start">m2 vendor</text>
+<rect x="210" y="5504" width="150" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="285" y="5533.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Juniper Cafe</text>
+<rect x="364" y="5504" width="130" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="429.05" y="5533.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">12 Main Street</text>
+<rect x="498" y="5504" width="110" height="48" rx="12.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="553" y="5533.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">555-0101</text>
+<rect x="612" y="5504" width="120" height="48" rx="12.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="672" y="5533.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">-</text>
+<text x="34" y="5597.5" font-size="14" fill="#c9d1d9" text-anchor="start">m3 page</text>
+<rect x="210" y="5566" width="150" height="48" rx="12.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="285" y="5595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">Juniper Cafe</text>
+<rect x="364" y="5566" width="130" height="48" rx="12.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="429" y="5595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">9 Oak Ave</text>
+<rect x="498" y="5566" width="110" height="48" rx="12.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="553" y="5595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">555-0101</text>
+<rect x="612" y="5566" width="120" height="48" rx="12.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="672" y="5595.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">juniper.com</text>
+<text x="34" y="5643.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">→ block on phone: all three are candidates of each other</text>
+<text x="34" y="5669.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">→ m1 + m2: same name, address, phone = attach; m3: same phone and domain but another address = veto, so a separate entity (branch)</text>
+<text x="34" y="5695.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">→ if m3 had no address: uncertain, not merged</text>
+<text x="20" y="5768.9" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">5  Indexing</text>
+<text x="2380" y="5767.5" font-size="15" fill="#b197fc" text-anchor="end">all views share one ordinal space per segment</text>
+<rect x="20" y="5788" width="578" height="264" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="5815.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Keyword index</text>
+<text x="34" y="5840.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Doc-partitioned in each tier; families text (all tiers) and nav (T0)</text>
+<text x="34" y="5861.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Ordinal-ascending blocks of 128; docids Elias–Fano or bit-packed</text>
+<text x="34" y="5882.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Block header: first/last ordinal, ≤ 4 Pareto (tf′, norm) pairs for</text>
+<text x="48" y="5903.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">pruning</text>
+<text x="34" y="5924.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• BM25F: integer stream weights; k1, b, avg lengths travel with the</text>
+<text x="48" y="5945.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">QUERY</text>
+<text x="34" y="5966.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Global df/N from TermStats@gen; postings stay stats-independent</text>
+<text x="34" y="5987.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Rank-safe block-max / MaxScore; 32-term cap</text>
+<text x="34" y="6008.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Positions only in T0; phrase check there</text>
+<text x="34" y="6029.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 103 TB postings; T2 on NVMe (4 KiB pages)</text>
+<rect x="614" y="5788" width="578" height="264" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="5815.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Vector index</text>
+<text x="628" y="5840.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• IVF over 1,024-bit sign codes; no graph (HNSW would be ≈ 461 TB)</text>
+<text x="628" y="5861.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Stage A 256-bit prefix, stage B 768-bit tail, then int8 rescore; fp16</text>
+<text x="642" y="5882.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">truth kept</text>
+<text x="628" y="5903.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• nlist 2^18 (T0/T1), 2^20 (T2)</text>
+<text x="628" y="5924.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Entry = code + u32 ordinal + 4 B tag; 136 B/doc (T1/T2)</text>
+<text x="628" y="5945.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Filtered: exact per-segment count ≤ 2×10^5 → EXACT, else FILTERED-IVF</text>
+<text x="642" y="5966.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">with budget</text>
+<text x="628" y="5987.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Recall measured vs exact; T2 floor 0.90</text>
+<text x="628" y="6008.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Updates append, mask with deletion bitmap, compact</text>
+<rect x="1208" y="5788" width="578" height="264" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="5815.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Filters</text>
+<text x="1222" y="5840.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Ordinals sorted by reversed host + path, so domain filter = intervals</text>
+<text x="1222" y="5861.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Forward columns: day, language, category, safety, country</text>
+<text x="1222" y="5882.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Per-value bitmaps + sparse count tables (O(1) counts)</text>
+<text x="1222" y="5903.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Exact count &lt; 10^7 ordinals by scan ≈ 2.5 ms</text>
+<text x="1222" y="5924.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• ≤ 1,200 domains → ≤ 2,400 intervals</text>
+<rect x="1802" y="5788" width="578" height="264" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="5815.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Embeddings</text>
+<text x="1816" y="5840.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• EmbeddingSpace = digest of model, pooling, template, dims, dtype</text>
+<text x="1816" y="5861.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• 0.6B-class model default; 20,668 docs/s embedded</text>
+<text x="1816" y="5882.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Runtime needs a numerical-equivalence certificate</text>
+<text x="1816" y="5903.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Doc vector key includes input_digest; carry-forward if unchanged</text>
+<text x="1816" y="5924.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Full re-embed 181,309 GPU-h ≈ $1.0–1.3M</text>
+<text x="1816" y="5945.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Encode query 15 ms p50</text>
+<rect x="20" y="6068" width="578" height="264" rx="32.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="6095.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Build + publish</text>
+<text x="34" y="6120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Segments: base + L0 (each Δ), L1 10 min, L2 1 h; immutable</text>
+<text x="34" y="6141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Overlays per shard: deletions, doc→obs, scalars</text>
+<text x="34" y="6162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Manifest: segment ids + checksums, overlays, M, ke_cut, stats gen;</text>
+<text x="48" y="6183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">parent + diff</text>
+<text x="34" y="6204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Release every 60 s: P1 build → checks → fenced CAS → stage → self-</text>
+<text x="48" y="6225.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">test → flip</text>
+<text x="34" y="6246.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Required views must agree per doc; optional may lag, never hold older</text>
+<text x="34" y="6267.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Shard map: doc_key → 2^16 buckets → rendezvous</text>
+<text x="34" y="6288.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Rollback = another CAS; pins 7 d; GC only if unreachable</text>
+<text x="34" y="6309.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Ship segments to us-east4, not rows</text>
+<rect x="614" y="6068" width="578" height="264" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="6095.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Value tiers</text>
+<text x="628" y="6120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• T0 hot / T1 / T2 tail; selection admits a doc to exactly ONE tier</text>
+<text x="642" y="6141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">before embedding</text>
+<text x="628" y="6162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• T0 8×10^9 vectors; passages T0 only</text>
+<text x="628" y="6183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• T2 node at 90% RAM; alarm 99%</text>
+<text x="628" y="6204.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Lite queries T0+T1; T2 on underfill</text>
+<rect x="1208" y="6068" width="578" height="264" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="6095.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Index contracts</text>
+<text x="1222" y="6120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Release manifest → serving replicas; stage → check → flip</text>
+<text x="1222" y="6141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Binding needs h_min = 2 replicas per shard group</text>
+<text x="1222" y="6162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Replica stops if removal feed is stale</text>
+<text x="1222" y="6183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Entity pages: obs_id = H(entity_id, rev, render_version)</text>
+<rect x="1802" y="6068" width="578" height="264" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="6095.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Index failures</text>
+<text x="1816" y="6120.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Segment corrupt: fetch verified copy, never skip silently</text>
+<text x="1816" y="6141.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Shard missing: mark partial</text>
+<text x="1816" y="6162.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Bad encoder: roll back pair (encoder + vectors)</text>
+<text x="1816" y="6183.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Half-published release: impossible to bind (CAS)</text>
+<rect x="20" y="6348" width="1172" height="402" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="6375.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Keyword: write and query</text>
+<path d="M159 6441 L195 6441" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 6441 L359 6441" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 6441 L359 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 6441 L523 6491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M159 6541 L195 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M291 6583 L291 6615 L721 6615 L721 6535" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 6491 L851 6491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 6491 L1015 6491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M651 6491 L687 6491" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="6400" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="96" y="6445.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Document column</text>
+<rect x="198" y="6400" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="6421.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Lexical gate:</text>
+<text x="260" y="6437.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">rare term or</text>
+<text x="260" y="6453.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">material</text>
+<text x="259.95" y="6469.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">change</text>
+<rect x="362" y="6400" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="424" y="6445.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Level-0 segment</text>
+<rect x="362" y="6500" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="423.95" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Carry: overlay</text>
+<text x="424" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">only</text>
+<rect x="526" y="6450" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="588" y="6495.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Manifest</text>
+<rect x="34" y="6500" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="95.95" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Query + global</text>
+<text x="96" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">stats</text>
+<rect x="198" y="6500" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Filter set, lead</text>
+<text x="260" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">rule</text>
+<rect x="690" y="6450" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="752" y="6487.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Block-max</text>
+<text x="752" y="6503.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">MaxScore</text>
+<rect x="854" y="6450" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="6487.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Deny, then top k</text>
+<text x="916" y="6503.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">per shard</text>
+<rect x="1018" y="6450" width="124" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1080" y="6495.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Merge</text>
+<rect x="1208" y="6348" width="1172" height="402" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="6375.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Vector: filtered search</text>
+<path d="M1326.5 6541 L1362.5 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1470 6541 L1506 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1613.5 6541 L1649.5 6441" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1613.5 6541 L1649.5 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1613.5 6541 L1649.5 6641" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 6641 L1793 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1900.5 6541 L1936.5 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1730.12 6583 L1730.12 6715 L1965.38 6715 L1965.38 6585" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2044 6541 L2080 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2187.5 6541 L2223.5 6541" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1274" y="6545.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Query vector</text>
+<rect x="1366" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1417" y="6521.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Probe</text>
+<text x="1417" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">centroids</text>
+<text x="1417" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">once per</text>
+<text x="1417" y="6569.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">tier</text>
+<rect x="1509" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1561" y="6521.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Exact filter</text>
+<text x="1561" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">count m</text>
+<text x="1561" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">per</text>
+<text x="1561" y="6569.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">segment</text>
+<rect x="1652" y="6400" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1704" y="6445.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">m = 0: skip</text>
+<rect x="1652" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1704" y="6529.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">m &lt;= 2e5:</text>
+<text x="1704.05" y="6545.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">EXACT over</text>
+<text x="1704" y="6561.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">the set</text>
+<rect x="1652" y="6600" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1704" y="6621.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">else</text>
+<text x="1704" y="6637.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">FILTERED-</text>
+<text x="1704" y="6653.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">IVF,</text>
+<text x="1704" y="6669.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">budgeted</text>
+<rect x="1796" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1848" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Stage A</text>
+<text x="1848" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">256-bit</text>
+<rect x="1940" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1991" y="6537.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Stage B</text>
+<text x="1991" y="6553.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">1,024-bit</text>
+<rect x="2083" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2135" y="6545.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">int8 rescore</text>
+<rect x="2226" y="6500" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2278" y="6545.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Deny, top k</text>
+<rect x="20" y="6766" width="1172" height="330" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="6793.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Publish pipeline</text>
+<path d="M159 6909 L195 6909" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 6909 L359 6909" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 6909 L523 6909" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M651 6909 L687 6909" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 6909 L851 6859" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 6859 L1015 6909" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 6909 L851 6959" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="96" y="6905.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P1 cut: what</text>
+<text x="96" y="6921.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">goes in</text>
+<rect x="198" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="6913.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P2 pure builders</text>
+<rect x="362" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="424" y="6905.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P3 readiness:</text>
+<text x="424" y="6921.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">views agree</text>
+<rect x="526" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="588" y="6905.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P4 manifest +</text>
+<text x="588" y="6921.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">checker</text>
+<rect x="690" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="752" y="6913.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P5 fenced CAS</text>
+<rect x="854" y="6818" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="6839.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P6 stage,</text>
+<text x="916" y="6855.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">checksum,</text>
+<text x="916.05" y="6871.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">self-test,</text>
+<text x="916" y="6887.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">flip</text>
+<rect x="1018" y="6868" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1080" y="6889.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Serving</text>
+<text x="1080" y="6905.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">directory</text>
+<text x="1080" y="6921.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">binds in-sync</text>
+<text x="1080" y="6937.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">replicas</text>
+<rect x="854" y="6918" width="124" height="82" rx="20.5" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="6939.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Older release</text>
+<text x="916" y="6955.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">kept for</text>
+<text x="916" y="6971.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">binding,</text>
+<text x="916" y="6987.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">rollback</text>
+<rect x="1208" y="6766" width="1172" height="330" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="6793.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Posting lists by shard</text>
+<path d="M1399 6923 L1448.6 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 6923 L1678.2 6847" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 6923 L1678.2 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1628.6 6923 L1678.2 6999" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 6847 L1907.8 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 6923 L1907.8 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1858.2 6999 L1907.8 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2087.8 6923 L2137.4 6923" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="6894" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1310" y="6927.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">red AND boat</text>
+<rect x="1452" y="6894" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1539.95" y="6919.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Router fans out to all</text>
+<text x="1539.95" y="6935.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">shards</text>
+<rect x="1681" y="6818" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="6851.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Shard 1: red1 AND boat1</text>
+<rect x="1681" y="6894" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="6927.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Shard 2: red2 AND boat2</text>
+<rect x="1681" y="6970" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1769" y="7003.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Shard N: redN AND boatN</text>
+<rect x="1911" y="6894" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1999.05" y="6927.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Top k each</text>
+<rect x="2140" y="6894" width="176" height="58" rx="14.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2228" y="6927.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Merge, share df/N</text>
+<rect x="20" y="7112" width="2360" height="292" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="7139.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Inside a keyword segment and a vector entry</text>
+<text x="34" y="7187.5" font-size="14" fill="#c9d1d9" text-anchor="start">posting block</text>
+<rect x="210" y="7156" width="170" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="295" y="7185.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">first..last ordinal</text>
+<rect x="384" y="7156" width="230" height="48" rx="12.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="499" y="7185.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">&lt;=4 Pareto (tf, norm) pairs</text>
+<rect x="618" y="7156" width="300" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="768" y="7185.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">128 docids: Elias-Fano or bit-packed</text>
+<rect x="922" y="7156" width="140" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="992.05" y="7185.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">tf, bit-packed</text>
+<text x="34" y="7249.5" font-size="14" fill="#c9d1d9" text-anchor="start">vector entry</text>
+<rect x="210" y="7218" width="220" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="320" y="7247.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">code prefix 256 bit (A)</text>
+<rect x="434" y="7218" width="220" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="544" y="7247.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">code tail 768 bit (B)</text>
+<rect x="658" y="7218" width="110" height="48" rx="12.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="713" y="7247.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">ordinal u32</text>
+<rect x="772" y="7218" width="210" height="48" rx="12.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="877" y="7247.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">tag: day, lang, flags 4 B</text>
+<text x="34" y="7311.5" font-size="14" fill="#c9d1d9" text-anchor="start">per segment</text>
+<rect x="210" y="7280" width="170" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="295" y="7309.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">keyword view</text>
+<rect x="384" y="7280" width="170" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="469" y="7309.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">vector view</text>
+<rect x="558" y="7280" width="220" height="48" rx="12.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="668" y="7309.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">filter columns + bitmaps</text>
+<rect x="782" y="7280" width="160" height="48" rx="12.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="862" y="7309.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">deletion bitmap</text>
+<rect x="946" y="7280" width="200" height="48" rx="12.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1046.05" y="7309.5" font-size="13.5" fill="#c9d1d9" text-anchor="middle">doc -&gt; observation map</text>
+<text x="34" y="7357.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">→ one shared ordinal space per segment, so a filter or a deletion lines up with every view</text>
+<text x="34" y="7383.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">→ Pareto pairs bound a block&#x27;s best score: skip it if it cannot beat the current k-th</text>
+<text x="20" y="7456.9" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">6  Serving, ranking, agentic, shell</text>
+<rect x="20" y="7476" width="578" height="222" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="7503.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Query path</text>
+<text x="34" y="7528.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Normalize → exact-repeat cache (tenant, R, M) → bind → router</text>
+<text x="48" y="7549.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">(4-stage cascade) → plan</text>
+<text x="34" y="7570.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Type fixes tier; router may add generators, not escalate</text>
+<text x="34" y="7591.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Fan out ≈ 39 shard RPCs; sub-deadlines; p95 hedge &lt; 5% budget, off</text>
+<text x="48" y="7612.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">under overload</text>
+<text x="34" y="7633.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Memo + interest counts: shared work cancels only when unused</text>
+<text x="34" y="7654.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Cancel reaches GPU queue</text>
+<rect x="614" y="7476" width="578" height="222" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="7503.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Fuse + rerank</text>
+<text x="628" y="7528.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• fused = Σ w·⌊2^32 /(k + rank)⌋, integer so replicas agree</text>
+<text x="628" y="7549.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Baseline keyword AND vector always present</text>
+<text x="628" y="7570.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Deny filter before cut; collapse copies; band 0 pinned, 1</text>
+<text x="642" y="7591.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">containment, 2 rest</text>
+<text x="628" y="7612.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Light cross-encoder 50 → heavy 15; fallback lattice</text>
+<text x="628" y="7633.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Windows ≤ 176 tokens; scores quantized</text>
+<text x="628" y="7654.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Reranker cannot add a missed doc</text>
+<rect x="1208" y="7476" width="578" height="222" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="7503.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Passages + answers</text>
+<text x="1222" y="7528.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Hydrate = one ranged GET of the exact observation ranked</text>
+<text x="1222" y="7549.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• ContextPack: token budget, cite ids tied to the pack</text>
+<text x="1222" y="7570.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Answer: retrieve → generate → verify cited statements → repair or</text>
+<text x="1236" y="7591.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">drop</text>
+<text x="1222" y="7612.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Usage gate before generation; ZDR stores no text</text>
+<rect x="1802" y="7476" width="578" height="222" rx="32.0" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="7503.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Agentic jobs</text>
+<text x="1816" y="7528.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• jobs state: accepted, queued, running, cancelling, completed, failed,</text>
+<text x="1830" y="7549.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">cancelled, expired</text>
+<text x="1816" y="7570.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Steps fenced by lease generation; two ledgers (billable, cogs);</text>
+<text x="1830" y="7591.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">reserve before spend</text>
+<text x="1816" y="7612.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Spend lease ≤ 60 s of cost; cancel terminal ≤ 5 s</text>
+<text x="1816" y="7633.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Events gap-free via outbox, replay 60 d</text>
+<text x="1816" y="7654.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Websets: candidates → verdicts → items; criteria yes|no|unclear</text>
+<text x="1816" y="7675.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Monitors: ≥ 1 h interval, single-flight, dedup by history</text>
+<rect x="20" y="7714" width="578" height="159" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="7741.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Gateway + metering</text>
+<text x="34" y="7766.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Key lookup by hash; GCRA cells in RAM, losing them is safe</text>
+<text x="34" y="7787.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• SpendLease{scope, granted, consumed, epoch}; credit lots soonest-</text>
+<text x="48" y="7808.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">expiring first</text>
+<text x="34" y="7829.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Micro-dollar integers; MeteringEvent log 190 d, dedup 48 h</text>
+<text x="34" y="7850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Home outage: FROZEN with notice; removals continue</text>
+<rect x="614" y="7714" width="578" height="159" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="628" y="7741.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Tenancy</text>
+<text x="628" y="7766.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Every tenant row leads with team_id</text>
+<text x="628" y="7787.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Envelope keys; delete team = shred key</text>
+<text x="628" y="7808.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Private corpora: own manifest, tombstone log, optional KE; delete</text>
+<text x="642" y="7829.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">purges ≤ 24 h unless legal hold (Q-50)</text>
+<rect x="1208" y="7714" width="578" height="159" rx="32.0" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1222" y="7741.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Security</text>
+<text x="1222" y="7766.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• SSRF guard per hop; caps on bytes, time, decompression</text>
+<text x="1222" y="7787.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Page text is data, never authority</text>
+<text x="1222" y="7808.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Signed cursors, scoped admin, audit</text>
+<text x="1222" y="7829.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Tenant isolation in caches and coalescing keys</text>
+<rect x="1802" y="7714" width="578" height="159" rx="32.0" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1816" y="7741.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Evaluate + operate</text>
+<text x="1816" y="7766.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Gate on worst slice: exact-id, recall vs exact, false merges, field</text>
+<text x="1830" y="7787.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">precision</text>
+<text x="1816" y="7808.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Shadow → canary → switch → rollback (removals stay)</text>
+<text x="1816" y="7829.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• SLO: lag, p99, coverage, partial rate, deletion proof</text>
+<text x="1816" y="7850.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• OpenTelemetry + Prometheus + Jaeger; alarms on lag and stale epochs</text>
+<rect x="20" y="7889" width="1172" height="402" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="7916.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Request runtime</text>
+<path d="M109.8 7982 L145.8 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M224.6 7982 L260.6 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M339.4 7982 L375.4 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M454.2 7982 L490.2 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M569 7982 L605 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M683.8 7982 L719.8 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M798.6 7982 L834.6 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M913.4 7982 L949.4 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1028.2 7982 L1064.2 7982" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M195.176 8024 L195.176 8056 L1095.62 8056 L1095.62 8026" fill="none" stroke="#ff8787" stroke-width="1" stroke-linejoin="round" marker-end="url(#h1)"/>
+<rect x="34" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="71" y="7962.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Gateway</text>
+<text x="70.95" y="7978.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">admits</text>
+<text x="71.05" y="7994.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">by</text>
+<text x="71" y="8010.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">cost</text>
+<rect x="149" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="185.95" y="7970.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Exact-</text>
+<text x="185.95" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">repeat</text>
+<text x="186" y="8002.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">cache</text>
+<rect x="264" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="301" y="7978.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Bind read</text>
+<text x="301" y="7994.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">set</text>
+<rect x="378" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="416" y="7962.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Router:</text>
+<text x="416" y="7978.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">type</text>
+<text x="416" y="7994.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">fixes</text>
+<text x="416" y="8010.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">tier</text>
+<rect x="493" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="531" y="7962.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Executor:</text>
+<text x="531.05" y="7978.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">deadlines,</text>
+<text x="530.95" y="7994.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">hedge,</text>
+<text x="531" y="8010.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">memo</text>
+<rect x="608" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="645" y="7970.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">KW + vec</text>
+<text x="644.95" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">+ KE +</text>
+<text x="645" y="8002.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">filters</text>
+<rect x="723" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="760" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Fuse</text>
+<rect x="838" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="875" y="7978.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rerank 50</text>
+<text x="875" y="7994.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">-&gt; 15</text>
+<rect x="952" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="990" y="7970.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Hydrate,</text>
+<text x="990" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">deny</text>
+<text x="990" y="8002.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">recheck</text>
+<rect x="1067" y="7941" width="75" height="82" rx="18.8" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1105" y="7970.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Serialize</text>
+<text x="1105" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">+</text>
+<text x="1105" y="8002.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">meter</text>
+<text x="244" y="7976.6" font-size="12" fill="#c9d1d9" text-anchor="middle">miss</text>
+<text x="645" y="8052.6" font-size="12" fill="#ff8787" text-anchor="middle">hit: deny filter</text>
+<rect x="1208" y="7889" width="1172" height="402" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="7916.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Fusion and rerank</text>
+<path d="M1326.5 7982 L1362.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1326.5 8082 L1362.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1326.5 8182 L1362.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1470 8082 L1506 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1613.5 8082 L1649.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1757 8082 L1793 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1900.5 8082 L1936.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2044 8082 L2080 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2187.5 8082 L2223.5 8082" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2017.12 8124 L2017.12 8256 L2252.38 8256 L2252.38 8126" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="7941" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1274" y="7986.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Lexical lists</text>
+<rect x="1222" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1274" y="8086.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Dense lists</text>
+<rect x="1222" y="8141" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1274" y="8186.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">KE lists</text>
+<rect x="1366" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1417" y="8078.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Hard filter,</text>
+<text x="1417" y="8094.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">then deny</text>
+<rect x="1509" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1561" y="8070.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Collapse</text>
+<text x="1561" y="8086.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">copies,</text>
+<text x="1561" y="8102.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">renumber</text>
+<rect x="1652" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1704" y="8078.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Weighted RRF,</text>
+<text x="1704" y="8094.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">integer</text>
+<rect x="1796" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1848" y="8062.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Window with</text>
+<text x="1848" y="8078.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">reserved</text>
+<text x="1847.95" y="8094.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">slots,</text>
+<text x="1848" y="8110.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">site cap</text>
+<rect x="1940" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1991" y="8078.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Light encoder</text>
+<text x="1991.05" y="8094.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">50</text>
+<rect x="2083" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2135" y="8086.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Heavy 15</text>
+<rect x="2226" y="8041" width="104" height="82" rx="20.5" fill="#1a3324" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2277.95" y="8078.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Blend,</text>
+<text x="2278" y="8094.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">quantize</text>
+<text x="2135" y="8252.6" font-size="12" fill="#c9d1d9" text-anchor="middle">heavy fails</text>
+<rect x="20" y="8307" width="1172" height="270" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="34" y="8334.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Durable job: one step</text>
+<path d="M159 8392 L195 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M323 8434 L359 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M487 8434 L523 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M651 8434 L687 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M815 8434 L851 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 8434 L1015 8392" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M127 8510 L127 8542 L885 8542 L885 8470" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M979 8434 L1015 8476" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="34" y="8359" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="96" y="8396.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Create: id first</text>
+<rect x="198" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="260" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Spend lease</text>
+<rect x="362" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="424" y="8422.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P1 intent +</text>
+<text x="424" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">reservation,</text>
+<text x="423.95" y="8454.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">fenced</text>
+<rect x="526" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="588" y="8430.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P2 dispatch with</text>
+<text x="588" y="8446.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">step key</text>
+<rect x="690" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="751.95" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Result + usage</text>
+<rect x="854" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="916" y="8430.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">P3 settle +</text>
+<text x="916" y="8446.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">event, fenced</text>
+<rect x="1018" y="8359" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1080" y="8388.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Event log, SSE,</text>
+<text x="1080" y="8404.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">webhooks</text>
+<rect x="34" y="8443" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="95.95" y="8472.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Cancel: fence,</text>
+<text x="96" y="8488.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">propagate</text>
+<rect x="1018" y="8443" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1080" y="8464.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Rejected:</text>
+<text x="1080" y="8480.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">orphan,</text>
+<text x="1080" y="8496.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">unbilled</text>
+<text x="998" y="8449.6" font-size="12" fill="#c9d1d9" text-anchor="middle">lease moved</text>
+<rect x="1208" y="8307" width="1172" height="270" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="1222" y="8334.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Answer with checked citations</text>
+<path d="M1347 8434 L1383 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1511 8434 L1547 8392" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1675 8392 L1711 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1839 8434 L1875 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2003 8434 L2039 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M2167 8434 L2203 8434" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1971 8468 L1971 8542 L2237 8542 L2237 8470" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1511 8434 L1547 8476" fill="none" stroke="#c9d1d9" stroke-width="1" stroke-linejoin="round" marker-end="url(#h0)"/>
+<rect x="1222" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1284" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Query</text>
+<rect x="1386" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1448" y="8430.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Search, one read</text>
+<text x="1448" y="8446.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">set</text>
+<rect x="1550" y="8359" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1612" y="8380.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">ContextPack:</text>
+<text x="1612.05" y="8396.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">cite ids +</text>
+<text x="1611.95" y="8412.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">budget</text>
+<rect x="1714" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1776" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Generate</text>
+<rect x="1878" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1940" y="8422.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Verify each</text>
+<text x="1940" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">cited</text>
+<text x="1940" y="8454.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">statement</text>
+<rect x="2042" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2103.95" y="8438.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Repair or drop</text>
+<rect x="1550" y="8443" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1612.05" y="8464.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Not enough</text>
+<text x="1612" y="8480.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">evidence: say</text>
+<text x="1612.05" y="8496.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">so</text>
+<rect x="2206" y="8401" width="124" height="66" rx="16.5" fill="#2b2547" stroke="#c9d1d9" stroke-width="1"/>
+<text x="2268" y="8430.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">Answer +</text>
+<text x="2268" y="8446.6" font-size="12.5" fill="#c9d1d9" text-anchor="middle">citations</text>
+<text x="1530" y="8449.6" font-size="12" fill="#c9d1d9" text-anchor="middle">nothing relevant</text>
+<text x="20" y="8630.0" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">7  Technology choices</text>
+<text x="2380" y="8628.5" font-size="15" fill="#b197fc" text-anchor="end">property first; then the product</text>
+<rect x="20" y="8649" width="2360" height="436" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1"/>
+<rect x="20" y="8649" width="2360" height="66" rx="16.5" fill="#132d45" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="8676.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Our picks (spec / X3) and when to switch</text>
+<text x="32" y="8705.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Component</text>
+<text x="364.4" y="8705.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Pick</text>
+<text x="896.2" y="8705.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Runner-up</text>
+<text x="1328.3" y="8705.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Why, in short</text>
+<text x="1860.2" y="8705.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Switch when</text>
+<text x="32" y="8737.5" font-size="14" fill="#c9d1d9" text-anchor="start">Truth tables</text>
+<text x="364.4" y="8737.5" font-size="14" fill="#c9d1d9" text-anchor="start">Lance on GCS, fenced commits via etcd CAS</text>
+<text x="896.2" y="8737.5" font-size="14" fill="#c9d1d9" text-anchor="start">Iceberg with vertical partitioning</text>
+<text x="1328.3" y="8737.5" font-size="14" fill="#c9d1d9" text-anchor="start">fragment-level column backfill, stable row ids</text>
+<text x="1860.2" y="8737.5" font-size="14" fill="#c9d1d9" text-anchor="start">Lance breaks read compatibility</text>
+<text x="32" y="8767.5" font-size="14" fill="#c9d1d9" text-anchor="start">Queues + executors</text>
+<text x="364.4" y="8767.5" font-size="14" fill="#c9d1d9" text-anchor="start">Postgres SKIP LOCKED + KEDA; DataFusion</text>
+<text x="896.2" y="8767.5" font-size="14" fill="#c9d1d9" text-anchor="start">Pub/Sub; Ray actors for GPU stages</text>
+<text x="1328.3" y="8767.5" font-size="14" fill="#c9d1d9" text-anchor="start">tables are truth, queue carries refs</text>
+<text x="1860.2" y="8767.5" font-size="14" fill="#c9d1d9" text-anchor="start">&gt; 5×10³ msg/s per class</text>
+<text x="32" y="8797.5" font-size="14" fill="#c9d1d9" text-anchor="start">Coordination</text>
+<text x="364.4" y="8797.5" font-size="14" fill="#c9d1d9" text-anchor="start">etcd, 5 voters / 3 AZ; separate one for removals</text>
+<text x="896.2" y="8797.5" font-size="14" fill="#c9d1d9" text-anchor="start">FoundationDB</text>
+<text x="1328.3" y="8797.5" font-size="14" fill="#c9d1d9" text-anchor="start">leases, CAS, rising revision</text>
+<text x="1860.2" y="8797.5" font-size="14" fill="#c9d1d9" text-anchor="start">&gt; 5×10³ writes/s or &gt; 4 GiB</text>
+<text x="32" y="8827.5" font-size="14" fill="#c9d1d9" text-anchor="start">Ledgers, registries</text>
+<text x="364.4" y="8827.5" font-size="14" fill="#c9d1d9" text-anchor="start">PostgreSQL per role</text>
+<text x="896.2" y="8827.5" font-size="14" fill="#c9d1d9" text-anchor="start">Cloud SQL / AlloyDB</text>
+<text x="1328.3" y="8827.5" font-size="14" fill="#c9d1d9" text-anchor="start">transactions + outbox</text>
+<text x="1860.2" y="8827.5" font-size="14" fill="#c9d1d9" text-anchor="start">per-role scaling only</text>
+<text x="32" y="8857.5" font-size="14" fill="#c9d1d9" text-anchor="start">Crawl-state KV</text>
+<text x="364.4" y="8857.5" font-size="14" fill="#c9d1d9" text-anchor="start">TiKV ×3 behind an adapter; RocksDB at S0–S3</text>
+<text x="896.2" y="8857.5" font-size="14" fill="#c9d1d9" text-anchor="start">Bigtable</text>
+<text x="1328.3" y="8857.5" font-size="14" fill="#c9d1d9" text-anchor="start">ordered keys, conditional writes</text>
+<text x="1860.2" y="8857.5" font-size="14" fill="#c9d1d9" text-anchor="start">adapter switch conditions</text>
+<text x="32" y="8887.5" font-size="14" fill="#c9d1d9" text-anchor="start">Keyword, vector, filter, publish</text>
+<text x="364.4" y="8887.5" font-size="14" fill="#c9d1d9" text-anchor="start">custom Rust crates with oracle modes</text>
+<text x="896.2" y="8887.5" font-size="14" fill="#c9d1d9" text-anchor="start">Tantivy; FAISS via FFI</text>
+<text x="1328.3" y="8887.5" font-size="14" fill="#c9d1d9" text-anchor="start">contract is the mechanism; cost lever</text>
+<text x="1860.2" y="8887.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="32" y="8917.5" font-size="14" fill="#c9d1d9" text-anchor="start">KE query</text>
+<text x="364.4" y="8917.5" font-size="14" fill="#c9d1d9" text-anchor="start">custom partition servers on same crates</text>
+<text x="896.2" y="8917.5" font-size="14" fill="#c9d1d9" text-anchor="start">QLever as analyst projection</text>
+<text x="1328.3" y="8917.5" font-size="14" fill="#c9d1d9" text-anchor="start">one safe timestamp across projections</text>
+<text x="1860.2" y="8917.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="32" y="8947.5" font-size="14" fill="#c9d1d9" text-anchor="start">Model serving</text>
+<text x="364.4" y="8947.5" font-size="14" fill="#c9d1d9" text-anchor="start">vLLM</text>
+<text x="896.2" y="8947.5" font-size="14" fill="#c9d1d9" text-anchor="start">TEI for embeddings</text>
+<text x="1328.3" y="8947.5" font-size="14" fill="#c9d1d9" text-anchor="start">batching, prefix cache</text>
+<text x="1860.2" y="8947.5" font-size="14" fill="#c9d1d9" text-anchor="start">TEI &gt; 20% tokens/s at equal p99</text>
+<text x="32" y="8977.5" font-size="14" fill="#c9d1d9" text-anchor="start">Job runtime + LLM gateway</text>
+<text x="364.4" y="8977.5" font-size="14" fill="#c9d1d9" text-anchor="start">hand-rolled on Postgres ledgers</text>
+<text x="896.2" y="8977.5" font-size="14" fill="#c9d1d9" text-anchor="start">Temporal; LiteLLM-class</text>
+<text x="1328.3" y="8977.5" font-size="14" fill="#c9d1d9" text-anchor="start">≈ 1,500 steps/s; correctness is hard part</text>
+<text x="1860.2" y="8977.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="32" y="9007.5" font-size="14" fill="#c9d1d9" text-anchor="start">Render</text>
+<text x="364.4" y="9007.5" font-size="14" fill="#c9d1d9" text-anchor="start">Chromium via Playwright, no network route</text>
+<text x="896.2" y="9007.5" font-size="14" fill="#c9d1d9" text-anchor="start">CDP from Rust</text>
+<text x="1328.3" y="9007.5" font-size="14" fill="#c9d1d9" text-anchor="start">isolation through the gateway</text>
+<text x="1860.2" y="9007.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="32" y="9037.5" font-size="14" fill="#c9d1d9" text-anchor="start">Infra + observability</text>
+<text x="364.4" y="9037.5" font-size="14" fill="#c9d1d9" text-anchor="start">GKE + KEDA, GCP us-central1 + us-east4; OTel, Prometheus, Jaeger</text>
+<text x="896.2" y="9037.5" font-size="14" fill="#c9d1d9" text-anchor="start">Autopilot; managed</text>
+<text x="1328.3" y="9037.5" font-size="14" fill="#c9d1d9" text-anchor="start">bought commodity</text>
+<text x="1860.2" y="9037.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="32" y="9067.5" font-size="14" fill="#c9d1d9" text-anchor="start">Languages</text>
+<text x="364.4" y="9067.5" font-size="14" fill="#c9d1d9" text-anchor="start">Rust services; Python models; TS render + SDK</text>
+<text x="896.2" y="9067.5" font-size="14" fill="#c9d1d9" text-anchor="start">Go control plane</text>
+<text x="1328.3" y="9067.5" font-size="14" fill="#c9d1d9" text-anchor="start">CPU budget on index fleet</text>
+<text x="1860.2" y="9067.5" font-size="14" fill="#c9d1d9" text-anchor="start">—</text>
+<text x="20" y="9138.0" font-size="30" font-weight="700" fill="#c9d1d9" text-anchor="start">8  Failure scenarios, build ladder, principles</text>
+<rect x="20" y="9157" width="2360" height="316" rx="32.0" fill="#161b22" stroke="#c9d1d9" stroke-width="1"/>
+<rect x="20" y="9157" width="2360" height="66" rx="16.5" fill="#42201f" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="9184.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Inject → detect → recover</text>
+<text x="32" y="9213.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Inject</text>
+<text x="706.3" y="9213.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Detect</text>
+<text x="1428.7" y="9213.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">Recover</text>
+<text x="32" y="9245.5" font-size="14" fill="#c9d1d9" text-anchor="start">Worker stalls past its lease</text>
+<text x="706.3" y="9245.5" font-size="14" fill="#c9d1d9" text-anchor="start">epoch rejections at gate and publish</text>
+<text x="1428.7" y="9245.5" font-size="14" fill="#c9d1d9" text-anchor="start">gate + publish refuse; replacement waits quiet period</text>
+<text x="32" y="9275.5" font-size="14" fill="#c9d1d9" text-anchor="start">Extraction queue stops</text>
+<text x="706.3" y="9275.5" font-size="14" fill="#c9d1d9" text-anchor="start">queue age and bytes</text>
+<text x="1428.7" y="9275.5" font-size="14" fill="#c9d1d9" text-anchor="start">cut fetch admission, keep raw, replay</text>
+<text x="32" y="9305.5" font-size="14" fill="#c9d1d9" text-anchor="start">Vector build 2 h behind</text>
+<text x="706.3" y="9305.5" font-size="14" fill="#c9d1d9" text-anchor="start">view lag vs lexical</text>
+<text x="1428.7" y="9305.5" font-size="14" fill="#c9d1d9" text-anchor="start">publish with per-doc agreement; hold then degrade</text>
+<text x="32" y="9335.5" font-size="14" fill="#c9d1d9" text-anchor="start">One shard slow + reranker slow</text>
+<text x="706.3" y="9335.5" font-size="14" fill="#c9d1d9" text-anchor="start">coverage, queue age</text>
+<text x="1428.7" y="9335.5" font-size="14" fill="#c9d1d9" text-anchor="start">hedge within cap, fallback order, partial label</text>
+<text x="32" y="9365.5" font-size="14" fill="#c9d1d9" text-anchor="start">KE watermark stops</text>
+<text x="706.3" y="9365.5" font-size="14" fill="#c9d1d9" text-anchor="start">t_safe gap</text>
+<text x="1428.7" y="9365.5" font-size="14" fill="#c9d1d9" text-anchor="start">older consistent read, alarm, never mix</text>
+<text x="32" y="9395.5" font-size="14" fill="#c9d1d9" text-anchor="start">Resolver merges two people</text>
+<text x="706.3" y="9395.5" font-size="14" fill="#c9d1d9" text-anchor="start">labeled-pair alarm</text>
+<text x="1428.7" y="9395.5" font-size="14" fill="#c9d1d9" text-anchor="start">undo redirect, rebuild, block policy version</text>
+<text x="32" y="9425.5" font-size="14" fill="#c9d1d9" text-anchor="start">Removal feed stale</text>
+<text x="706.3" y="9425.5" font-size="14" fill="#c9d1d9" text-anchor="start">heartbeat age</text>
+<text x="1428.7" y="9425.5" font-size="14" fill="#c9d1d9" text-anchor="start">replica fails closed</text>
+<text x="32" y="9455.5" font-size="14" fill="#c9d1d9" text-anchor="start">Home region lost</text>
+<text x="706.3" y="9455.5" font-size="14" fill="#c9d1d9" text-anchor="start">heartbeats</text>
+<text x="1428.7" y="9455.5" font-size="14" fill="#c9d1d9" text-anchor="start">FROZEN mode, removals via quorum, spillover</text>
+<rect x="20" y="9489" width="776" height="159" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="34" y="9516.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Build ladder</text>
+<text x="34" y="9541.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• v0 on one host → S0…S3 → C1 → read region → C2, C3 → scale-out (S8)</text>
+<text x="34" y="9562.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Hooks run at N ≥ 2 in deterministic simulation</text>
+<text x="34" y="9583.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Oracle mode from day one</text>
+<rect x="812" y="9489" width="776" height="159" rx="32.0" fill="#1c2128" stroke="#c9d1d9" stroke-width="1"/>
+<text x="826" y="9516.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">At 10× scale</text>
+<text x="826" y="9541.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Fan-out RPCs become the cost: fewer, larger shards, tier routing</text>
+<text x="826" y="9562.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Render and rerank depth are levers</text>
+<text x="826" y="9583.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Do not scale: global transactions</text>
+<rect x="1604" y="9489" width="776" height="159" rx="32.0" fill="#3a3216" stroke="#c9d1d9" stroke-width="1"/>
+<text x="1618" y="9516.4" font-size="18" font-weight="600" fill="#c9d1d9" text-anchor="start">Principles</text>
+<text x="1618" y="9541.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Immutable + versioned</text>
+<text x="1618" y="9562.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Late work never becomes current</text>
+<text x="1618" y="9583.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• One read set per request</text>
+<text x="1618" y="9604.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Removal beats everything</text>
+<text x="1618" y="9625.5" font-size="14.5" fill="#c9d1d9" text-anchor="start">• Weakest: freshness needs a fetch first</text>
+</svg>

@@ -10,6 +10,7 @@
 | `research/` | Research notes, the registers (`registers/`: sources, claims, contracts, invariants, conflicts, open questions, risks, design inputs, scope, glossary) and the agents' briefs (`_meta/`). Index: `research/README.md`. |
 | `synthesis/` | Stream syntheses (Y1–Y11) and the system synthesis (Y13). Index: `synthesis/README.md`. |
 | `CHANGELOG.md` | Revision history. |
+| `overview/` | The README's diagrams: the design board (`systems-design.excalidraw`, opens at excalidraw.com), its renders and the overview, all built by `build_svgs.py`. Orientation aids, not normative. |
 | `decomposition-prompt.md` | The hand-off to the build pipeline (`decompose-spec`). |
 | `research-ledger.md` · `1_meta_plan.md` · `brief.md` · `OUTLINE_TRACE.md` | Process records of the agent program that produced the spec: the work rows, the operator's rulings (§Q) and change log, the program plan, the founding brief and the trace from the brief's outline to the spec. They are history, not reading material. |
 
