@@ -1,0 +1,493 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2682" viewBox="0 0 1200 2682" role="img" aria-label="Section 4 of the exa-clone design, The Knowledge Engine (Part VII): Records; Claim extraction; Entity resolution; Truth discovery; KE query engine; Consistency; KE quality; KE failures; Claim extraction, and vendor data beside it; Entity resolution; Truth for one fact slot; KE query serving; A stale extraction cannot win a race; A wrong merge, and its undo; Entity resolution on three rows."><style>
+text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;fill:#eef1ef}
+.z{font-weight:700;font-size:15px}
+.title{font-weight:700;font-size:17px}
+.p{fill:#b8f5d0;font-weight:600;font-size:12px}
+.pi{fill:#a4aca7;font-weight:600;font-size:12px}
+.zn{fill:#a4aca7;font-size:12px}
+.n{font-weight:600;font-size:13px}
+.num{fill:#b8f5d0;font-weight:700}
+.numi{fill:#a4aca7;font-weight:700}
+.d{fill:#a4aca7;font-size:12px}
+.k{fill:#a4aca7;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ka{fill:#b8f5d0;font-size:11px;font-weight:700;letter-spacing:.08em}
+.t{fill:#a4aca7;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.ta{fill:#b8f5d0;font-weight:600;paint-order:stroke;stroke:#0d1117;stroke-width:5px;stroke-linejoin:round}
+.tg{fill:#a4aca7;font-size:11.5px}
+.st{fill:#b8f5d0;font-size:10px;font-weight:700}
+.box{fill:#161b22;stroke:#eef1ef;stroke-width:1.1}
+.em{fill:#161b22;stroke:#b8f5d0;stroke-width:2}
+.in{fill:#0d1117;stroke:#a4aca7;stroke-width:1.1}
+.ext{fill:#0d1117;stroke:#eef1ef;stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:#11372a;stroke:#eef1ef;stroke-width:1.4}
+.wz{fill:#0f2219;stroke:#eef1ef;stroke-width:1.1}
+.sh{fill:#0f2219;stroke:#a4aca7;stroke-width:1.1;stroke-dasharray:2 3}
+.tag{fill:#161b22;stroke:#a4aca7;stroke-width:.9}
+.stg{fill:#11372a;stroke:#b8f5d0;stroke-width:.8}
+.w{stroke:#eef1ef;stroke-width:1.4;fill:none;stroke-linejoin:round}
+.a{stroke:#b8f5d0;stroke-width:2.2;fill:none;stroke-linejoin:round}
+.r{stroke:#a4aca7;stroke-width:1.1;fill:none;stroke-linejoin:round}
+.kl{stroke:#a4aca7;stroke-width:1}
+.kla{stroke:#b8f5d0;stroke-width:1}
+
+.sn{fill:#b8f5d0;font-weight:700;font-size:22px}
+.sx{font-weight:700;font-size:20px}
+.ct{font-weight:700;font-size:13px}
+.cx{fill:#f2b6a6;font-weight:700;font-size:13px}
+.b{fill:#d6dcd8;font-size:11.5px}
+.bd{fill:#a4aca7;font-size:11.5px}
+.bx{fill:#f2b6a6;font-size:11.5px}
+.fn{font-size:11px;text-anchor:middle}
+.el{fill:#a4aca7;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.elx{fill:#f2b6a6;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.th{fill:#b8f5d0;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.td{fill:#d6dcd8;font-size:11.5px}
+.tdb{font-weight:600;font-size:11.5px}
+.c0{fill:#161b22;stroke:#a4aca7;stroke-width:1}
+.cw{fill:#0f2219;stroke:#a4aca7;stroke-width:1}
+.cr{fill:#11372a;stroke:#a4aca7;stroke-width:1}
+.cq{fill:#161b22;stroke:#b8f5d0;stroke-width:1.4}
+.cf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.2}
+.pn{fill:#0d1117;stroke:#a4aca7;stroke-width:1}
+.lb{fill:#0d1117}
+.nd{fill:#161b22;stroke:#eef1ef;stroke-width:1}
+.nq{fill:#11372a;stroke:#b8f5d0;stroke-width:1.3}
+.nf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.1}
+.ni{fill:#0d1117;stroke:#eef1ef;stroke-width:1.1;stroke-dasharray:4 3}
+.rw{fill:#1c232c}
+.ru{stroke:#a4aca7;stroke-width:.8}
+.x{stroke:#f2b6a6;stroke-width:1.2;fill:none;stroke-linejoin:round}
+</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker><marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b6a6"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<text x="58" y="30.0" class="sn">4</text>
+<text x="84.9248" y="30.0" class="sx">The Knowledge Engine</text>
+<text x="328.005" y="30.0" class="p">Part VII</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">claims, entities, truth and queries are this design&#x27;s own; how Exa does it is unknown</text>
+<rect class="cw" x="58" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="70" y="71.0" class="ct">Records</text>
+<text x="70" y="90.0" class="bd">•</text>
+<text x="81" y="90.0" class="b">mention_key = 128-bit hash of (source_key, signature, signature version)</text>
+<text x="70" y="108.0" class="bd">•</text>
+<text x="81" y="108.0" class="b">Claim {claim_id, source_key, mention, predicate@v, value, valid interval, lifecycle}</text>
+<text x="70" y="126.0" class="bd">•</text>
+<text x="81" y="126.0" class="b">Claims never carry entity ids: a merge or split never rewrites a claim</text>
+<text x="70" y="144.0" class="bd">•</text>
+<text x="81" y="144.0" class="b">Evidence (claim_id, obs_id) has a grounded span; an unchanged recrawl adds a witness row</text>
+<text x="70" y="162.0" class="bd">•</text>
+<text x="81" y="162.0" class="b">Membership (mention → entity, transaction interval, decision_id); redirects: one hop, acyclic</text>
+<text x="70" y="180.0" class="bd">•</text>
+<text x="81" y="180.0" class="b">Statement: one entity&#x27;s claims grouped by value, with truth status, rank and supports</text>
+<text x="70" y="198.0" class="bd">•</text>
+<text x="81" y="198.0" class="b">Bitemporal: the stated valid time vs the KE commit time</text>
+<text x="70" y="216.0" class="bd">•</text>
+<text x="81" y="216.0" class="b">Kept: fine-grained versions 1 h, bases 7 days, history 365 days</text>
+<text x="70" y="234.0" class="bd">•</text>
+<text x="81" y="234.0" class="b">Scale: 1.2×10¹¹ mentions, 6×10¹¹ claims, 3×10¹¹ statements, 3×10⁹ entities</text>
+<rect class="cw" x="620" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="632" y="71.0" class="ct">Claim extraction</text>
+<text x="632" y="90.0" class="bd">•</text>
+<text x="643" y="90.0" class="b">Usage gate after the order check: AI use reserved → no claims, lineage retracted</text>
+<text x="632" y="108.0" class="bd">•</text>
+<text x="643" y="108.0" class="b">Cascade: markup and identifiers, then wrappers, then a grounded LLM on residual value only</text>
+<text x="632" y="126.0" class="bd">•</text>
+<text x="643" y="126.0" class="b">Precision floors: markup and identifiers 0.98, wrappers 0.95, LLM 0.90</text>
+<text x="632" y="144.0" class="bd">•</text>
+<text x="643" y="144.0" class="b">GPU cap: ≤ 7.64×10⁸ docs a day reach a model, of ≤ 1.5B parameters</text>
+<text x="632" y="162.0" class="bd">•</text>
+<text x="643" y="162.0" class="b">Assertion set: one run&#x27;s claims, evidence, retractions, completeness; idempotent on its key</text>
+<text x="632" y="180.0" class="bd">•</text>
+<text x="643" y="180.0" class="b">Work item H(doc_key, generation, template@v); a newer one supersedes it only if unstarted</text>
+<text x="632" y="198.0" class="bd">•</text>
+<text x="643" y="198.0" class="b">Vendor deliveries: snapshot, incremental, correction, retraction, revocation; in order</text>
+<text x="632" y="216.0" class="bd">•</text>
+<text x="643" y="216.0" class="b">Manifest: counts, checksums, positions, licence; &gt; 5% shrink: hold, upserts apply</text>
+<text x="632" y="234.0" class="bd">•</text>
+<text x="643" y="234.0" class="b">Retract only from a complete set with a coverage proof; absence is never NO_VALUE</text>
+<rect class="cw" x="58" y="267.5" width="550" height="225.5" rx="8"/>
+<text x="70" y="290.5" class="ct">Entity resolution</text>
+<text x="70" y="309.5" class="bd">•</text>
+<text x="81" y="309.5" class="b">3×10⁹ entities; 1.2×10¹¹ mentions make 7.2×10²¹ pairs, hence blocking</text>
+<text x="70" y="327.5" class="bd">•</text>
+<text x="81" y="327.5" class="b">Blocking: a 64-bit key per (route, normalised key); ≥ 3 routes, ≤ 50 candidates</text>
+<text x="70" y="345.5" class="bd">•</text>
+<text x="81" y="345.5" class="b">Score: rules → Fellegi–Sunter → a model verifier on the uncertain ≤ 5% → review</text>
+<text x="70" y="363.5" class="bd">•</text>
+<text x="81" y="363.5" class="b">Attach if P(match) ≥ r/(1+r): person 0.91, org 0.83, place 0.75; locks and cannot-links veto</text>
+<text x="70" y="381.5" class="bd">•</text>
+<text x="81" y="381.5" class="b">A merge needs ≥ 2 copy groups or a hard link; a lone bridge stays pending</text>
+<text x="70" y="399.5" class="bd">•</text>
+<text x="81" y="399.5" class="b">Decisions: mint, attach, nil, pend, merge, unmerge, split, move, type fix, lock, unlock</text>
+<text x="70" y="417.5" class="bd">•</text>
+<text x="81" y="417.5" class="b">decision_id = H(kind, inputs + read versions, policy@v, evidence): replay-safe</text>
+<text x="70" y="435.5" class="bd">•</text>
+<text x="81" y="435.5" class="b">Survivor = the oldest-minted id; ids are keyed, so a replay mints the same one</text>
+<text x="70" y="453.5" class="bd">•</text>
+<text x="81" y="453.5" class="b">Profile ≈ 600 B; an alias or domain needs ≥ 2 copy groups or a strong key</text>
+<text x="70" y="471.5" class="bd">•</text>
+<text x="81" y="471.5" class="b">Unmerge closes the redirect and the old id lives again; effective = redirect*(membership)</text>
+<rect class="cw" x="620" y="267.5" width="550" height="225.5" rx="8"/>
+<text x="632" y="290.5" class="ct">Truth discovery</text>
+<text x="632" y="309.5" class="bd">•</text>
+<text x="643" y="309.5" class="b">Slot = (entity, predicate@v, separator key); ≤ 256 copy-group summaries + margin</text>
+<text x="632" y="327.5" class="bd">•</text>
+<text x="643" y="327.5" class="b">Copy groups (lineage, origin, template, host family) cast one vote per value</text>
+<text x="632" y="345.5" class="bd">•</text>
+<text x="643" y="345.5" class="b">Source trust: a hierarchical Beta posterior, scored at its 10% lower bound</text>
+<text x="632" y="363.5" class="bd">•</text>
+<text x="643" y="363.5" class="b">Status: accepted, disputed or unknown; a fragile flag; the margin over the runner-up</text>
+<text x="632" y="381.5" class="bd">•</text>
+<text x="643" y="381.5" class="b">Accept at τ = r/(1+r) with a margin ≥ 0.15; hysteresis 0.05; ≤ 3 flips a day</text>
+<text x="632" y="399.5" class="bd">•</text>
+<text x="643" y="399.5" class="b">A new value needs an established group or authority; an erratum needs a signal</text>
+<text x="632" y="417.5" class="bd">•</text>
+<text x="643" y="417.5" class="b">Absence is not false: NO_VALUE only from a declared closed-world scope</text>
+<text x="632" y="435.5" class="bd">•</text>
+<text x="643" y="435.5" class="b">Explanations stored for contested slots, ≈ 10% (a placeholder until v0 measures it)</text>
+<text x="632" y="453.5" class="bd">•</text>
+<text x="643" y="453.5" class="b">Lane targets p99: claims committed 10 min (CPU), resolution 5 min, truth 60 s</text>
+<rect class="cr" x="58" y="505.0" width="550" height="207.5" rx="8"/>
+<text x="70" y="528.0" class="ct">KE query engine</text>
+<text x="70" y="547.0" class="bd">•</text>
+<text x="81" y="547.0" class="b">A typed three-valued plan: scope, bind, valid, root, output, limits</text>
+<text x="70" y="565.0" class="bd">•</text>
+<text x="81" y="565.0" class="b">Operators: Scan, Ids, Match, Traverse, Resolve, Similar, TextSearch, Near, Agg</text>
+<text x="70" y="583.0" class="bd">•</text>
+<text x="81" y="583.0" class="b">Six classes (proposed, hot): point 5 / 25 ms p50 / p99 … enumeration 150 / 1,000 ms</text>
+<text x="70" y="601.0" class="bd">•</text>
+<text x="81" y="601.0" class="b">Measure first: exact leaf counts and degree fan-out; sample only after a hop</text>
+<text x="70" y="619.0" class="bd">•</text>
+<text x="81" y="619.0" class="b">Partition = (primary type, H(entity_id) mod N); ≈ 4.4 RPCs a query, 20 for multi-hop</text>
+<text x="70" y="637.0" class="bd">•</text>
+<text x="81" y="637.0" class="b">Read base@c + delta(c, w]; t_safe = the newest time every needed partition has applied</text>
+<text x="70" y="655.0" class="bd">•</text>
+<text x="81" y="655.0" class="b">Out of declared scope, or at(K) above t_safe: wait ≤ 50 ms, then backend_lag</text>
+<text x="70" y="673.0" class="bd">•</text>
+<text x="81" y="673.0" class="b">Kleene logic: a disputed or missing fact is unknown, never yes</text>
+<text x="70" y="691.0" class="bd">•</text>
+<text x="81" y="691.0" class="b">Hot set 8.03 TB per replica on 9 RAM nodes; $0.0324 per 1,000 queries</text>
+<rect class="cr" x="620" y="505.0" width="550" height="207.5" rx="8"/>
+<text x="632" y="528.0" class="ct">Consistency</text>
+<text x="632" y="547.0" class="bd">•</text>
+<text x="643" y="547.0" class="b">K = (timestamp, D): D is the encoder, alias and closure definitions, never mixed</text>
+<text x="632" y="565.0" class="bd">•</text>
+<text x="643" y="565.0" class="b">A cursor pins one K ≤ 1 h; long traversals re-pin; expiry: CURSOR_VERSION_EXPIRED</text>
+<text x="632" y="583.0" class="bd">•</text>
+<text x="643" y="583.0" class="b">Adjacency kept both ways; a hub hop is reversed or semi-joined, else partial</text>
+<text x="632" y="601.0" class="bd">•</text>
+<text x="643" y="601.0" class="b">Entity pages enter the web index as synthetic KE observations, never re-extracted</text>
+<text x="632" y="619.0" class="bd">•</text>
+<text x="643" y="619.0" class="b">Each web release records the KE cut it was built against</text>
+<text x="632" y="637.0" class="bd">•</text>
+<text x="643" y="637.0" class="b">Commit → queryable in a region (L6): p50 ≤ 5 s, p99 ≤ 30 s</text>
+<rect class="cq" x="58" y="724.5" width="550" height="135.5" rx="8"/>
+<text x="70" y="747.5" class="ct">KE quality</text>
+<text x="70" y="766.5" class="bd">•</text>
+<text x="81" y="766.5" class="b">Labels are immutable: (unit, item digest, rubric@v), with a fixed fit / eval split</text>
+<text x="70" y="784.5" class="bd">•</text>
+<text x="81" y="784.5" class="b">Slices gate (block) or monitor (watch), each with a floor and a tolerance</text>
+<text x="70" y="802.5" class="bd">•</text>
+<text x="81" y="802.5" class="b">Gates: false merges, NIL rate, id churn, precision at the accept rate; coverage is reported</text>
+<text x="70" y="820.5" class="bd">•</text>
+<text x="81" y="820.5" class="b">Planner gate: plan-independence oracles at zero diffs, plus shadow regret</text>
+<text x="70" y="838.5" class="bd">•</text>
+<text x="81" y="838.5" class="b">Every F1–F5 activation needs a gate PASS or a waiver of ≤ 14 days</text>
+<rect class="cf" x="620" y="724.5" width="550" height="135.5" rx="8"/>
+<text x="632" y="747.5" class="cx">KE failures</text>
+<text x="632" y="766.5" class="bd">•</text>
+<text x="643" y="766.5" class="bx">A page bridges two people: unmerge in one transaction, then a cannot-link lock</text>
+<text x="632" y="784.5" class="bd">•</text>
+<text x="643" y="784.5" class="bx">A late gen-7 extraction after gen 8 is refused by the generation check</text>
+<text x="632" y="802.5" class="bd">•</text>
+<text x="643" y="802.5" class="bx">The feed is replayed twice and reordered: the same state</text>
+<text x="632" y="820.5" class="bd">•</text>
+<text x="643" y="820.5" class="bx">Every replica stalls: an older consistent read, stale bind ≤ 7 h, re-seed</text>
+<rect class="pn" x="58" y="874.0" width="1112" height="306.0" rx="8"/>
+<text x="72" y="897.0" class="ct">Claim extraction, and vendor data beside it</text>
+<path class="r" d="M170.5 964.0 L191.5 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M293.0 964.0 L314.0 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M415.5 964.0 L436.5 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M537.9 964.0 L558.9 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M660.4 964.0 L687.1 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M788.5 964.0 L809.5 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M911.0 964.0 L932.0 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M1033.5 964.0 L1054.5 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M243.7 998.0 L243.7 1011.0" marker-end="url(#mr)"/>
+<path class="r" d="M366.2 998.0 L366.2 1011.0" marker-end="url(#mr)"/>
+<path class="r" d="M170.5 1132.0 L191.5 1132.0" marker-end="url(#mr)"/>
+<path class="r" d="M293.0 1132.0 L800.5 1132.0 L800.5 964.0 L809.5 964.0" marker-end="url(#mr)"/>
+<path class="r" d="M488.7 930.0 L488.7 918.0 L861.8 918.0 L861.8 927.0" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="121.242" y="961.2" class="fn">Docs-feed</text>
+<text x="121.242" y="974.8" class="fn">record</text>
+<rect class="nd" x="194.484" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="243.727" y="961.2" class="fn">Order, then the</text>
+<text x="243.727" y="974.8" class="fn">usage gate</text>
+<rect class="nd" x="316.969" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="366.211" y="968.0" class="fn">Change gate</text>
+<rect class="nd" x="439.453" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="488.696" y="954.5" class="fn">CPU extractors:</text>
+<text x="488.696" y="968.0" class="fn">markup, ids,</text>
+<text x="488.696" y="981.5" class="fn">wrappers</text>
+<rect class="nq" x="561.938" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="611.18" y="961.2" class="fn">Router: residual</text>
+<text x="611.18" y="974.8" class="fn">value left?</text>
+<rect class="nd" x="690.062" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="739.304" y="961.2" class="fn">Grounded LLM</text>
+<text x="739.304" y="974.8" class="fn">(≤ 1.5B)</text>
+<rect class="nq" x="812.547" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="861.789" y="954.5" class="fn">CPU verifier:</text>
+<text x="861.789" y="968.0" class="fn">grounding, type,</text>
+<text x="861.789" y="981.5" class="fn">injection</text>
+<rect class="nd" x="935.031" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="984.273" y="968.0" class="fn">Assertion set</text>
+<rect class="nq" x="1057.52" y="930.0" width="98.4844" height="68.0" rx="6"/>
+<text x="1106.76" y="961.2" class="fn">Group commit at</text>
+<text x="1106.76" y="974.8" class="fn">one timestamp</text>
+<rect class="nf" x="194.484" y="1014.0" width="98.4844" height="68.0" rx="6"/>
+<text x="243.727" y="1031.8" class="fn">AI use</text>
+<text x="243.727" y="1045.2" class="fn">reserved: no</text>
+<text x="243.727" y="1058.8" class="fn">claims; lineage</text>
+<text x="243.727" y="1072.2" class="fn">retracted</text>
+<rect class="nd" x="316.969" y="1014.0" width="98.4844" height="68.0" rx="6"/>
+<text x="366.211" y="1038.5" class="fn">Unchanged:</text>
+<text x="366.211" y="1052.0" class="fn">evidence rows</text>
+<text x="366.211" y="1065.5" class="fn">only</text>
+<rect class="ni" x="72" y="1098.0" width="98.4844" height="68.0" rx="6"/>
+<text x="121.242" y="1136.0" class="fn">Vendor delivery</text>
+<rect class="nd" x="194.484" y="1098.0" width="98.4844" height="68.0" rx="6"/>
+<text x="243.727" y="1129.2" class="fn">Accept, diff by</text>
+<text x="243.727" y="1142.8" class="fn">row hash, map</text>
+<rect class="lb" x="661.422" y="947.0" width="27.64" height="16.0" rx="2"/>
+<text x="675.242" y="959.0" class="el" text-anchor="middle">yes</text>
+<rect class="pn" x="58" y="1194.0" width="1112" height="249.5" rx="8"/>
+<text x="72" y="1217.0" class="ct">Entity resolution</text>
+<path class="r" d="M186.5 1331.8 L207.5 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M325.0 1331.8 L346.0 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M463.5 1331.8 L484.5 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M602.0 1331.8 L623.0 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M740.5 1331.8 L752.5 1331.8 L752.5 1261.2 L761.5 1261.2" marker-end="url(#mr)"/>
+<path class="r" d="M740.5 1331.8 L900.0 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M879.0 1261.2 L900.0 1261.2" marker-end="url(#mr)"/>
+<path class="r" d="M879.0 1261.2 L891.0 1261.2 L891.0 1331.8 L900.0 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M960.2 1288.5 L960.2 1301.5" marker-end="url(#mr)"/>
+<path class="r" d="M1017.5 1331.8 L1029.5 1331.8 L1029.5 1261.2 L1038.5 1261.2" marker-end="url(#mr)"/>
+<path class="r" d="M1017.5 1331.8 L1038.5 1331.8" marker-end="url(#mr)"/>
+<path class="r" d="M1017.5 1331.8 L1029.5 1331.8 L1029.5 1402.2 L1038.5 1402.2" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="129.25" y="1322.2" class="fn">Trigger: new or</text>
+<text x="129.25" y="1335.8" class="fn">changed mention,</text>
+<text x="129.25" y="1349.2" class="fn">lock, type fix</text>
+<rect class="nd" x="210.5" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="267.75" y="1322.2" class="fn">Route by role:</text>
+<text x="267.75" y="1335.8" class="fn">subject or</text>
+<text x="267.75" y="1349.2" class="fn">reference</text>
+<rect class="nd" x="349" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="406.25" y="1329.0" class="fn">Blocking routes</text>
+<text x="406.25" y="1342.5" class="fn">(union, ≤ 50)</text>
+<rect class="nd" x="487.5" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="544.75" y="1335.8" class="fn">Rules + locks</text>
+<rect class="nd" x="626" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="683.25" y="1329.0" class="fn">Fellegi–Sunter</text>
+<text x="683.25" y="1342.5" class="fn">score</text>
+<rect class="nd" x="764.5" y="1234.0" width="114.5" height="54.5" rx="6"/>
+<text x="821.75" y="1258.5" class="fn">Uncertain band (≤</text>
+<text x="821.75" y="1272.0" class="fn">5%): model verifier</text>
+<rect class="nd" x="903" y="1234.0" width="114.5" height="54.5" rx="6"/>
+<text x="960.25" y="1265.2" class="fn">Review, or pending</text>
+<rect class="nq" x="903" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="960.25" y="1322.2" class="fn">Decision: P ≥ τ,</text>
+<text x="960.25" y="1335.8" class="fn">merge rule, locks</text>
+<text x="960.25" y="1349.2" class="fn">veto</text>
+<rect class="nd" x="1041.5" y="1234.0" width="114.5" height="54.5" rx="6"/>
+<text x="1098.75" y="1265.2" class="fn">Attach / nil / pend</text>
+<rect class="nd" x="1041.5" y="1304.5" width="114.5" height="54.5" rx="6"/>
+<text x="1098.75" y="1329.0" class="fn">Mint: CAS on a</text>
+<text x="1098.75" y="1342.5" class="fn">strong key</text>
+<rect class="nd" x="1041.5" y="1375.0" width="114.5" height="54.5" rx="6"/>
+<text x="1098.75" y="1392.8" class="fn">Merge / split /</text>
+<text x="1098.75" y="1406.2" class="fn">move: one KE</text>
+<text x="1098.75" y="1419.8" class="fn">transaction</text>
+<rect class="pn" x="58" y="1457.5" width="1112" height="179.0" rx="8"/>
+<text x="72" y="1480.5" class="ct">Truth for one fact slot</text>
+<path class="r" d="M222.0 1524.8 L255.8 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M408.8 1524.8 L442.6 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M595.6 1524.8 L629.4 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M782.4 1524.8 L816.2 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M969.2 1524.8 L1003.0 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M222.0 1595.2 L620.4 1595.2 L620.4 1524.8 L629.4 1524.8" marker-end="url(#mr)"/>
+<path class="r" d="M707.4 1568.0 L707.4 1555.0" marker-end="url(#mr)"/>
+<path class="r" d="M969.2 1524.8 L981.2 1524.8 L981.2 1595.2 L1003.0 1595.2" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="147" y="1528.8" class="fn">Slot work item</text>
+<rect class="ni" x="72" y="1568.0" width="150" height="54.5" rx="6"/>
+<text x="147" y="1592.5" class="fn">Source trust: Beta, lower</text>
+<text x="147" y="1606.0" class="fn">bound</text>
+<rect class="nd" x="258.8" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="333.8" y="1522.0" class="fn">Attribute claims via</text>
+<text x="333.8" y="1535.5" class="fn">memberships + redirects</text>
+<rect class="nd" x="445.6" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="520.6" y="1522.0" class="fn">Group copies: one vote</text>
+<text x="520.6" y="1535.5" class="fn">each</text>
+<rect class="nq" x="632.4" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="707.4" y="1522.0" class="fn">Typed fusion policy per</text>
+<text x="707.4" y="1535.5" class="fn">predicate family</text>
+<rect class="ni" x="632.4" y="1568.0" width="150" height="54.5" rx="6"/>
+<text x="707.4" y="1599.2" class="fn">Dependence discount (C1)</text>
+<rect class="nd" x="819.2" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="894.2" y="1522.0" class="fn">Accepted / disputed /</text>
+<text x="894.2" y="1535.5" class="fn">unknown; rank, P, fragile</text>
+<rect class="nq" x="1006" y="1497.5" width="150" height="54.5" rx="6"/>
+<text x="1081" y="1515.2" class="fn">Write if changed, in one</text>
+<text x="1081" y="1528.8" class="fn">KE txn; feed to the page</text>
+<text x="1081" y="1542.2" class="fn">renderer</text>
+<rect class="nd" x="1006" y="1568.0" width="150" height="54.5" rx="6"/>
+<text x="1081" y="1599.2" class="fn">Recrawl + split hints</text>
+<rect class="pn" x="58" y="1650.5" width="1112" height="290.0" rx="8"/>
+<text x="72" y="1673.5" class="ct">KE query serving</text>
+<path class="r" d="M238.7 1766.5 L250.7 1766.5 L250.7 1724.5 L305.7 1724.5" marker-end="url(#mr)"/>
+<path class="r" d="M238.7 1766.5 L250.7 1766.5 L250.7 1808.5 L305.7 1808.5" marker-end="url(#mr)"/>
+<path class="r" d="M458.7 1724.5 L546.3 1724.5" marker-end="url(#mr)"/>
+<path class="r" d="M624.3 1758.5 L624.3 1771.5" marker-end="url(#mr)"/>
+<path class="r" d="M238.7 1892.5 L537.3 1892.5 L537.3 1808.5 L546.3 1808.5" marker-end="url(#mr)"/>
+<path class="r" d="M458.7 1808.5 L546.3 1808.5" marker-end="url(#mr)"/>
+<path class="r" d="M699.3 1808.5 L766.3 1808.5" marker-end="url(#mr)"/>
+<path class="r" d="M919.3 1808.5 L986.3 1808.5" marker-end="url(#mr)"/>
+<rect class="nd" x="88.725" y="1732.5" width="150" height="68.0" rx="6"/>
+<text x="163.725" y="1763.8" class="fn">Commit service → log per</text>
+<text x="163.725" y="1777.2" class="fn">bucket</text>
+<rect class="ni" x="88.725" y="1858.5" width="150" height="68.0" rx="6"/>
+<text x="163.725" y="1896.5" class="fn">Query: a typed plan</text>
+<rect class="nd" x="308.725" y="1690.5" width="150" height="68.0" rx="6"/>
+<text x="383.725" y="1708.2" class="fn">Entity partitions:</text>
+<text x="383.725" y="1721.8" class="fn">statements, postings,</text>
+<text x="383.725" y="1735.2" class="fn">adjacency, series,</text>
+<text x="383.725" y="1748.8" class="fn">vectors</text>
+<rect class="nd" x="308.725" y="1774.5" width="150" height="68.0" rx="6"/>
+<text x="383.725" y="1812.5" class="fn">Alias + geo servers</text>
+<rect class="nq" x="549.275" y="1774.5" width="150" height="68.0" rx="6"/>
+<text x="624.275" y="1805.8" class="fn">Router: type-check,</text>
+<text x="624.275" y="1819.2" class="fn">measure, bind one K</text>
+<rect class="nd" x="549.275" y="1690.5" width="150" height="68.0" rx="6"/>
+<text x="624.275" y="1728.5" class="fn">Watermarks → t_safe</text>
+<rect class="nd" x="769.275" y="1774.5" width="150" height="68.0" rx="6"/>
+<text x="844.275" y="1805.8" class="fn">Read at one t: base +</text>
+<text x="844.275" y="1819.2" class="fn">delta</text>
+<rect class="nq" x="989.275" y="1774.5" width="150" height="68.0" rx="6"/>
+<text x="1064.28" y="1799.0" class="fn">Yes + unknown rows,</text>
+<text x="1064.28" y="1812.5" class="fn">counts, coverage,</text>
+<text x="1064.28" y="1826.0" class="fn">citations, K</text>
+<text x="630.275" y="1769.0" class="el">K = t_safe</text>
+<rect class="lb" x="482.725" y="1791.5" width="42.55" height="16.0" rx="2"/>
+<text x="504" y="1803.5" class="el" text-anchor="middle">names</text>
+<rect class="pn" x="58" y="1954.5" width="1112" height="249.5" rx="8"/>
+<text x="72" y="1977.5" class="ct">A stale extraction cannot win a race</text>
+<path class="r" d="M223.0 2021.8 L290.0 2021.8" marker-end="url(#mr)"/>
+<path class="r" d="M223.0 2092.2 L290.0 2092.2" marker-end="url(#mr)"/>
+<path class="r" d="M443.0 2092.2 L562.0 2092.2" marker-end="url(#mr)"/>
+<path class="r" d="M443.0 2021.8 L455.0 2021.8 L455.0 2092.2 L562.0 2092.2" marker-end="url(#mr)"/>
+<path class="r" d="M715.0 2092.2 L782.0 2092.2" marker-end="url(#mr)"/>
+<path class="r" d="M443.0 2021.8 L1002.0 2021.8" marker-end="url(#mr)"/>
+<path class="r" d="M223.0 2162.8 L290.0 2162.8" marker-end="url(#mr)"/>
+<path class="r" d="M443.0 2162.8 L993.0 2162.8 L993.0 2021.8 L1002.0 2021.8" marker-end="url(#mr)"/>
+<rect class="nd" x="72.96" y="1994.5" width="150" height="54.5" rx="6"/>
+<text x="147.96" y="2025.8" class="fn">Page gen 8 observed: 40</text>
+<rect class="nd" x="292.96" y="1994.5" width="150" height="54.5" rx="6"/>
+<text x="367.96" y="2019.0" class="fn">Gen 8 extracted; assertion</text>
+<text x="367.96" y="2032.5" class="fn">set committed</text>
+<rect class="nd" x="72.96" y="2065.0" width="150" height="54.5" rx="6"/>
+<text x="147.96" y="2089.5" class="fn">Gen 7 extraction already</text>
+<text x="147.96" y="2103.0" class="fn">running</text>
+<rect class="nd" x="292.96" y="2065.0" width="150" height="54.5" rx="6"/>
+<text x="367.96" y="2096.2" class="fn">Gen 7 finishes: 300</text>
+<rect class="nq" x="565.04" y="2065.0" width="150" height="54.5" rx="6"/>
+<text x="640.04" y="2089.5" class="fn">Commit check: gen</text>
+<text x="640.04" y="2103.0" class="fn">7 ≤ last applied gen 8</text>
+<rect class="nf" x="785.04" y="2065.0" width="150" height="54.5" rx="6"/>
+<text x="860.04" y="2089.5" class="fn">Refused: never applied,</text>
+<text x="860.04" y="2103.0" class="fn">adds no claim or witness</text>
+<rect class="ni" x="72.96" y="2135.5" width="150" height="54.5" rx="6"/>
+<text x="147.96" y="2160.0" class="fn">Three mirrors of an old</text>
+<text x="147.96" y="2173.5" class="fn">copy (300)</text>
+<rect class="nd" x="292.96" y="2135.5" width="150" height="54.5" rx="6"/>
+<text x="367.96" y="2160.0" class="fn">One copy group = one</text>
+<text x="367.96" y="2173.5" class="fn">vote</text>
+<rect class="nq" x="1005.04" y="1994.5" width="150" height="54.5" rx="6"/>
+<text x="1080.04" y="2012.2" class="fn">40 accepted only if its</text>
+<text x="1080.04" y="2025.8" class="fn">group is established or an</text>
+<text x="1080.04" y="2039.2" class="fn">authority</text>
+<text x="458.96" y="2087.2" class="el">sets gen 8</text>
+<rect class="pn" x="58" y="2218.0" width="1112" height="206.0" rx="8"/>
+<text x="72" y="2241.0" class="ct">A wrong merge, and its undo</text>
+<path class="r" d="M222.0 2334.0 L234.0 2334.0 L234.0 2292.0 L255.8 2292.0" marker-end="url(#mr)"/>
+<path class="r" d="M222.0 2334.0 L234.0 2334.0 L234.0 2376.0 L255.8 2376.0" marker-end="url(#mr)"/>
+<path class="r" d="M408.8 2292.0 L420.8 2292.0 L420.8 2334.0 L442.6 2334.0" marker-end="url(#mr)"/>
+<path class="r" d="M408.8 2376.0 L420.8 2376.0 L420.8 2334.0 L442.6 2334.0" marker-end="url(#mr)"/>
+<path class="r" d="M595.6 2334.0 L629.4 2334.0" marker-end="url(#mr)"/>
+<path class="r" d="M782.4 2334.0 L816.2 2334.0" marker-end="url(#mr)"/>
+<path class="r" d="M969.2 2334.0 L1003.0 2334.0" marker-end="url(#mr)"/>
+<rect class="nd" x="72" y="2300.0" width="150" height="68.0" rx="6"/>
+<text x="147" y="2338.0" class="fn">Mentions m1, m2, m3</text>
+<rect class="nd" x="258.8" y="2258.0" width="150" height="68.0" rx="6"/>
+<text x="333.8" y="2296.0" class="fn">E1: m1 + m2</text>
+<rect class="nd" x="258.8" y="2342.0" width="150" height="68.0" rx="6"/>
+<text x="333.8" y="2380.0" class="fn">E2: m3</text>
+<rect class="nd" x="445.6" y="2300.0" width="150" height="68.0" rx="6"/>
+<text x="520.6" y="2324.5" class="fn">Merge (≥ 2 copy groups or</text>
+<text x="520.6" y="2338.0" class="fn">a hard link): redirect E2 →</text>
+<text x="520.6" y="2351.5" class="fn">E1</text>
+<rect class="nf" x="632.4" y="2300.0" width="150" height="68.0" rx="6"/>
+<text x="707.4" y="2331.2" class="fn">Wrong merge found: size</text>
+<text x="707.4" y="2344.8" class="fn">jump, conflict or audit</text>
+<rect class="nd" x="819.2" y="2300.0" width="150" height="68.0" rx="6"/>
+<text x="894.2" y="2317.8" class="fn">Unmerge: close the</text>
+<text x="894.2" y="2331.2" class="fn">redirect, E2 lives again;</text>
+<text x="894.2" y="2344.8" class="fn">rebuild both in the same</text>
+<text x="894.2" y="2358.2" class="fn">txn</text>
+<rect class="nq" x="1006" y="2300.0" width="150" height="68.0" rx="6"/>
+<text x="1081" y="2331.2" class="fn">Cannot-link lock after</text>
+<text x="1081" y="2344.8" class="fn">review; 30-day cooldown</text>
+<rect class="c0" x="58" y="2438.0" width="1112" height="224.0" rx="8"/>
+<text x="70" y="2461.0" class="ct">Entity resolution on three rows</text>
+<text x="1158" y="2461.0" class="zn" text-anchor="end">a worked example; the names and the domain are fictional</text>
+<text x="70" y="2496.0" class="tdb">m1 page</text>
+<rect class="nd" x="180" y="2478.0" width="204.429" height="28.0" rx="5"/>
+<text x="282.214" y="2496.0" class="fn">Juniper Cafe</text>
+<rect class="nd" x="390.429" y="2478.0" width="204.429" height="28.0" rx="5"/>
+<text x="492.643" y="2496.0" class="fn">12 Main St</text>
+<rect class="nd" x="600.857" y="2478.0" width="136.286" height="28.0" rx="5"/>
+<text x="669" y="2496.0" class="fn">555-0101</text>
+<rect class="nd" x="743.143" y="2478.0" width="204.429" height="28.0" rx="5"/>
+<text x="845.357" y="2496.0" class="fn">juniper.example</text>
+<rect class="nq" x="953.571" y="2478.0" width="204.429" height="28.0" rx="5"/>
+<text x="1055.79" y="2496.0" class="fn">attach to E1</text>
+<text x="70" y="2532.0" class="tdb">m2 vendor</text>
+<rect class="nd" x="180" y="2514.0" width="204.429" height="28.0" rx="5"/>
+<text x="282.214" y="2532.0" class="fn">Juniper Cafe</text>
+<rect class="nd" x="390.429" y="2514.0" width="204.429" height="28.0" rx="5"/>
+<text x="492.643" y="2532.0" class="fn">12 Main Street</text>
+<rect class="nd" x="600.857" y="2514.0" width="136.286" height="28.0" rx="5"/>
+<text x="669" y="2532.0" class="fn">555-0101</text>
+<rect class="nd" x="743.143" y="2514.0" width="204.429" height="28.0" rx="5"/>
+<text x="845.357" y="2532.0" class="fn">—</text>
+<rect class="nq" x="953.571" y="2514.0" width="204.429" height="28.0" rx="5"/>
+<text x="1055.79" y="2532.0" class="fn">attach to E1</text>
+<text x="70" y="2568.0" class="tdb">m3 page</text>
+<rect class="nd" x="180" y="2550.0" width="204.429" height="28.0" rx="5"/>
+<text x="282.214" y="2568.0" class="fn">Juniper Cafe</text>
+<rect class="nf" x="390.429" y="2550.0" width="204.429" height="28.0" rx="5"/>
+<text x="492.643" y="2568.0" class="fn">9 Oak Ave</text>
+<rect class="nd" x="600.857" y="2550.0" width="136.286" height="28.0" rx="5"/>
+<text x="669" y="2568.0" class="fn">555-0101</text>
+<rect class="nd" x="743.143" y="2550.0" width="204.429" height="28.0" rx="5"/>
+<text x="845.357" y="2568.0" class="fn">juniper.example</text>
+<rect class="nf" x="953.571" y="2550.0" width="204.429" height="28.0" rx="5"/>
+<text x="1055.79" y="2568.0" class="fn">pending, or review</text>
+<text x="70" y="2598.0" class="bd">→</text>
+<text x="84" y="2598.0" class="b">Name and phone routes bring all three together (≥ 3 unioned routes, ≤ 50 candidates)</text>
+<text x="70" y="2613.5" class="bd">→</text>
+<text x="84" y="2613.5" class="b">m1 + m2: same name and phone, and the addresses normalise equal; Fellegi–Sunter P ≥ τ (place 0.75), so attach</text>
+<text x="70" y="2629.0" class="bd">→</text>
+<text x="84" y="2629.0" class="b">m3: a phone or a domain is a reusable identifier, evidence and not a hard link; with another address it lands in the uncertain band → verifier → review or pending, and pending adds no claims</text>
+<text x="70" y="2644.5" class="bd">→</text>
+<text x="84" y="2644.5" class="b">If m3 is a move, attach, and truth closes the old address as an inferred transition; if it is a second branch, mint</text>
+<path class="kl" d="M40 48 L40 1215.84 M40 1494.16 L40 2662"/><text class="k" text-anchor="middle" transform="translate(44 1355) rotate(-90)">INDEXING PATH · KNOWLEDGE ENGINE</text>
+</svg>

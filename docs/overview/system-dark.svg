@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2058" viewBox="0 0 1200 2058" role="img" aria-label="The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer."><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2754.5" viewBox="0 0 1200 2754.5" role="img" aria-label="The exa-clone contract and system map. Contract: the product surfaces, the design point, the invariants, the read set and clocks, the proposed service levels, and the regions. The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, an exact result cache, bind one read set (index release, Knowledge Engine version, models), classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, evaluation, observability, regions and cost span every layer."><style>
 text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;fill:#eef1ef}
 .z{font-weight:700;font-size:15px}
 .title{font-weight:700;font-size:17px}
@@ -29,9 +29,149 @@ text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Ari
 .r{stroke:#a4aca7;stroke-width:1.1;fill:none;stroke-linejoin:round}
 .kl{stroke:#a4aca7;stroke-width:1}
 .kla{stroke:#b8f5d0;stroke-width:1}
-</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
-<text x="58" y="30" class="title">exa-clone: the system at a glance</text>
-<text x="1170" y="30" class="zn" text-anchor="end">a design spec for a search engine and agent runtime; every zone names its Part of the spec</text>
+
+.sn{fill:#b8f5d0;font-weight:700;font-size:22px}
+.sx{font-weight:700;font-size:20px}
+.ct{font-weight:700;font-size:13px}
+.cx{fill:#f2b6a6;font-weight:700;font-size:13px}
+.b{fill:#d6dcd8;font-size:11.5px}
+.bd{fill:#a4aca7;font-size:11.5px}
+.bx{fill:#f2b6a6;font-size:11.5px}
+.fn{font-size:11px;text-anchor:middle}
+.el{fill:#a4aca7;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.elx{fill:#f2b6a6;font-size:10.5px;paint-order:stroke;stroke:#0d1117;stroke-width:4px;stroke-linejoin:round}
+.th{fill:#b8f5d0;font-size:10.5px;font-weight:700;letter-spacing:.06em}
+.td{fill:#d6dcd8;font-size:11.5px}
+.tdb{font-weight:600;font-size:11.5px}
+.c0{fill:#161b22;stroke:#a4aca7;stroke-width:1}
+.cw{fill:#0f2219;stroke:#a4aca7;stroke-width:1}
+.cr{fill:#11372a;stroke:#a4aca7;stroke-width:1}
+.cq{fill:#161b22;stroke:#b8f5d0;stroke-width:1.4}
+.cf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.2}
+.pn{fill:#0d1117;stroke:#a4aca7;stroke-width:1}
+.lb{fill:#0d1117}
+.nd{fill:#161b22;stroke:#eef1ef;stroke-width:1}
+.nq{fill:#11372a;stroke:#b8f5d0;stroke-width:1.3}
+.nf{fill:#2a1714;stroke:#f2b6a6;stroke-width:1.1}
+.ni{fill:#0d1117;stroke:#eef1ef;stroke-width:1.1;stroke-dasharray:4 3}
+.rw{fill:#1c232c}
+.ru{stroke:#a4aca7;stroke-width:.8}
+.x{stroke:#f2b6a6;stroke-width:1.2;fill:none;stroke-linejoin:round}
+</style><defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef1ef"/></marker><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b8f5d0"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a4aca7"/></marker><marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b6a6"/></marker></defs><rect width="100%" height="100%" fill="#0d1117"/>
+<g transform="translate(0 0)">
+<text x="58" y="30.0" class="sn">0</text>
+<text x="84.9248" y="30.0" class="sx">Contract, numbers, invariants</text>
+<text x="389.061" y="30.0" class="p">Parts I–III</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">every figure is this spec&#x27;s design point or public contract, not Exa telemetry</text>
+<rect class="c0" x="58" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="70" y="71.0" class="ct">Product surfaces</text>
+<text x="70" y="90.0" class="bd">•</text>
+<text x="81" y="90.0" class="b">POST /search: ranked docs; tiers lite, auto, deep-lite, deep; the type fixes the tier</text>
+<text x="70" y="108.0" class="bd">•</text>
+<text x="81" y="108.0" class="b">POST /contents: text, highlights, per-URL status, maxAgeHours</text>
+<text x="70" y="126.0" class="bd">•</text>
+<text x="81" y="126.0" class="b">POST /answer: grounded text with citations; optional SSE streaming</text>
+<text x="70" y="144.0" class="bd">•</text>
+<text x="81" y="144.0" class="b">POST /agent/runs: a durable job with budgets, stop vs cancel, event replay</text>
+<text x="70" y="162.0" class="bd">•</text>
+<text x="81" y="162.0" class="b">Websets: discover → verify → enrich; criteria yes, no or unclear; only all-yes become items</text>
+<text x="70" y="180.0" class="bd">•</text>
+<text x="81" y="180.0" class="b">Monitors (C1): scheduled, single-flight, deduplicated, signed webhooks</text>
+<text x="70" y="198.0" class="bd">•</text>
+<text x="81" y="198.0" class="b">Every degradation is disclosed; a partial Search result carries PARTIAL_RESULTS</text>
+<rect class="c0" x="620" y="48.0" width="550" height="207.5" rx="8"/>
+<text x="632" y="71.0" class="ct">Design point</text>
+<text x="632" y="90.0" class="bd">•</text>
+<text x="643" y="90.0" class="b">10¹¹ served docs · 2×10¹² tracked URLs · 1.99×10¹² history rows: never ratio them</text>
+<text x="632" y="108.0" class="bd">•</text>
+<text x="643" y="108.0" class="b">4,000 requests/s mean, 10,000 peak; sized on executions: 4,460/s mean, 11,151 peak</text>
+<text x="632" y="126.0" class="bd">•</text>
+<text x="643" y="126.0" class="b">114,997 fetch attempts/s mean = 9.94×10⁹ a day, at 1.30 attempts per success</text>
+<text x="632" y="144.0" class="bd">•</text>
+<text x="643" y="144.0" class="b">Refreshing every served doc daily needs 1.50M attempts/s (≈ 13× the mean): refresh by value</text>
+<text x="632" y="162.0" class="bd">•</text>
+<text x="643" y="162.0" class="b">Index: 46.4 TB RAM + 191.2 TB NVMe per replica × 5 (3 home + 2 us-east4)</text>
+<text x="632" y="180.0" class="bd">•</text>
+<text x="643" y="180.0" class="b">45 shards a replica (T0 15, T1 9, T2 21); 38.7 shard RPCs per execution</text>
+<text x="632" y="198.0" class="bd">•</text>
+<text x="643" y="198.0" class="b">≈ $14.8M a month at list price incl. LLM ($9.18M committed); $1.41 per 1,000 requests</text>
+<text x="632" y="216.0" class="bd">•</text>
+<text x="643" y="216.0" class="b">828 GPUs at C0: 448 write + 335 read + 45 Websets; H100 list $11.06 per GPU-hour</text>
+<text x="632" y="234.0" class="bd">•</text>
+<text x="643" y="234.0" class="b">Crawl history 60.8 PB, kept 180 days, cold after 30</text>
+<rect class="cq" x="58" y="267.5" width="550" height="207.5" rx="8"/>
+<text x="70" y="290.5" class="ct">Invariants</text>
+<text x="70" y="309.5" class="bd">•</text>
+<text x="81" y="309.5" class="b">Observations are immutable (only a purge or expiry leaves a stub); one per fetch outcome</text>
+<text x="70" y="327.5" class="bd">•</text>
+<text x="81" y="327.5" class="b">A removed doc is never served: checked on every path and every copy</text>
+<text x="70" y="345.5" class="bd">•</text>
+<text x="81" y="345.5" class="b">Publish is a fenced, forward-only pointer</text>
+<text x="70" y="363.5" class="bd">•</text>
+<text x="81" y="363.5" class="b">A request binds one read set and never mixes versions</text>
+<text x="70" y="381.5" class="bd">•</text>
+<text x="81" y="381.5" class="b">Late work from an old version may be stored but never becomes current</text>
+<text x="70" y="399.5" class="bd">•</text>
+<text x="81" y="399.5" class="b">Replay converges to the same logical state (entity resolution and truth: at each promotion)</text>
+<text x="70" y="417.5" class="bd">•</text>
+<text x="81" y="417.5" class="b">Copies of one source count as one witness</text>
+<text x="70" y="435.5" class="bd">•</text>
+<text x="81" y="435.5" class="b">Retract only with proof of coverage</text>
+<text x="70" y="453.5" class="bd">•</text>
+<text x="81" y="453.5" class="b">Fail loud: every partial is disclosed</text>
+<rect class="c0" x="620" y="267.5" width="550" height="207.5" rx="8"/>
+<text x="632" y="290.5" class="ct">Read set + clocks</text>
+<text x="632" y="309.5" class="bd">•</text>
+<text x="643" y="309.5" class="b">Read set = {region, R release, M model set, K KE (ts, D), C content head, TC corpora, E deny</text>
+<text x="643" y="325.0" class="b">epoch, S live-store versions}</text>
+<text x="632" y="343.0" class="bd">•</text>
+<text x="643" y="343.0" class="b">E is a floor and never pinned; live stores read their latest version</text>
+<text x="632" y="361.0" class="bd">•</text>
+<text x="643" y="361.0" class="b">Bind after the cache check, before classification: the router lives in the release</text>
+<text x="632" y="379.0" class="bd">•</text>
+<text x="643" y="379.0" class="b">The deny epoch is not in the cache key, so cache hits are filtered</text>
+<text x="632" y="397.0" class="bd">•</text>
+<text x="643" y="397.0" class="b">Clocks kept apart: t_pub (untrusted), t_fetch, t_derive, t_rel_pub, t_act, t_req</text>
+<text x="632" y="415.0" class="bd">•</text>
+<text x="643" y="415.0" class="b">Facts are bitemporal: when a fact holds vs when the KE recorded it</text>
+<text x="632" y="433.0" class="bd">•</text>
+<text x="643" y="433.0" class="b">Exactly-once effects: keys + an idempotent sink + an outbox + fencing</text>
+<rect class="cr" x="58" y="487.0" width="550" height="153.5" rx="8"/>
+<text x="70" y="510.0" class="ct">Service levels (proposed)</text>
+<text x="70" y="529.0" class="bd">•</text>
+<text x="81" y="529.0" class="b">Latency, server side: lite p50 200 / p99 600 ms; auto p50 1,000 / p99 2,500 ms</text>
+<text x="70" y="547.0" class="bd">•</text>
+<text x="81" y="547.0" class="b">30-day availability: 99.9% lite, auto, cached Contents, jobs; 99.5% deep and Answer</text>
+<text x="70" y="565.0" class="bd">•</text>
+<text x="81" y="565.0" class="b">Crawl → retrievable: p50 ≤ 300 s (fresh class 120 s), p99 ≤ 1,800 s</text>
+<text x="70" y="583.0" class="bd">•</text>
+<text x="81" y="583.0" class="b">A web release every ≈ 60 s; KE commit → queryable: p50 ≤ 5 s, p99 ≤ 30 s</text>
+<text x="70" y="601.0" class="bd">•</text>
+<text x="81" y="601.0" class="b">Removal: hidden ≤ 15 min p99; purged in ≤ 30 days when its basis needs a purge</text>
+<text x="70" y="619.0" class="bd">•</text>
+<text x="81" y="619.0" class="b">Hot binding window 900 s; h_min = 2 in-sync replicas per shard group in each region</text>
+<rect class="c0" x="620" y="487.0" width="550" height="153.5" rx="8"/>
+<text x="632" y="510.0" class="ct">Regions + resilience</text>
+<text x="632" y="529.0" class="bd">•</text>
+<text x="643" y="529.0" class="b">us-central1 is home and takes every write; us-east4 is a read region</text>
+<text x="632" y="547.0" class="bd">•</text>
+<text x="643" y="547.0" class="b">us-west1 holds disaster recovery and the removal quorum&#x27;s witness</text>
+<text x="632" y="565.0" class="bd">•</text>
+<text x="643" y="565.0" class="b">Home lost: us-east4 serves the last release FROZEN; removals go on through the quorum</text>
+<text x="632" y="583.0" class="bd">•</text>
+<text x="643" y="583.0" class="b">us-east4 spillover covers ≈ 12% of home peak, degraded</text>
+<text x="632" y="601.0" class="bd">•</text>
+<text x="643" y="601.0" class="b">Write-plane recovery ≤ 24 h</text>
+<text x="632" y="619.0" class="bd">•</text>
+<text x="643" y="619.0" class="b">Drills: shard N−1 weekly, AZ evacuation monthly, a home-loss game day quarterly</text>
+<path class="kl" d="M40 48 L40 284.229 M40 404.271 L40 640.5"/><text class="k" text-anchor="middle" transform="translate(44 344.25) rotate(-90)">THE CONTRACT</text>
+</g>
+<path class="kl" d="M58 670.5 L1170 670.5"/>
+<g transform="translate(0 696.5)">
+<text x="58" y="30.0" class="sn">1</text>
+<text x="77.4624" y="30.0" class="sx">The system at a glance</text>
+<text x="323.934" y="30.0" class="p">Part III</text>
+<text x="1170" y="30.0" class="zn" text-anchor="end">the layers of HLD v2; every zone names its Part of the spec</text>
 <rect class="ext" x="58" y="48" width="1112" height="40" rx="20"/>
 <text x="614" y="73" class="n" text-anchor="middle">Clients: AI agents and apps · Python and TypeScript SDKs · MCP adapter · webhook receivers (C1)</text>
 <path class="a" d="M600 88 L600 127" marker-end="url(#ma)"/>
@@ -473,4 +613,5 @@ text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Ari
 <text x="598.52" y="2017" class="st" text-anchor="middle">C2</text>
 <text x="619.52" y="2018" class="d">added after the C0 core (C1–C3)</text>
 <text x="58" y="2040" class="d">Layers after spec §III.1. Figures are the full-scale design point (Appendix H, worksheet v4); latencies are targets.</text>
+</g>
 </svg>
