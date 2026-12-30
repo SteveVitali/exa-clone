@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="618" viewBox="0 0 1200 618" role="img" aria-label="Overview of the exa-clone design. Write path: a scheduler picks due pages by value per site; an egress gate grants permits within site budgets; fetchers store immutable, revisioned observations; a work queue hands references to extraction. Extraction feeds two lanes: a document index build into keyword, vector and filter shards, and entity resolution into Knowledge Engine truth and facts. Publish moves one pointer per stack. Read path: a client calls the gateway; the request binds one read set, fans out to keyword, vector, Knowledge Engine and filter indexes over pinned segments, is fused and reranked, and is hydrated from the same observations. A separate removal quorum is checked before any cut and again at hydration. Results return with version, coverage and evidence."><style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}</style><defs><marker id="h0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#1e1e1e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#c92a2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="16" width="1176" height="306" rx="14.0" fill="none" stroke="#5c636a" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="28" y="33.6" font-size="12" font-weight="700" fill="#1864ab" text-anchor="start">WRITE</text>
+<rect x="12" y="348" width="1176" height="256" rx="14.0" fill="none" stroke="#5c636a" stroke-width="1" stroke-dasharray="8 6"/>
+<text x="28" y="365.6" font-size="12" font-weight="700" fill="#2b8a3e" text-anchor="start">READ</text>
+<rect x="30" y="48" width="160" height="64" rx="8.0" fill="#d0ebff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="110" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Scheduler</text>
+<text x="110" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">due × value, by site</text>
+<text x="110" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">TiKV</text>
+<rect x="226" y="48" width="160" height="64" rx="8.0" fill="#ffe3e3" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="306" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Egress gate</text>
+<text x="306" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">permit + site budget</text>
+<text x="306" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">etcd epochs</text>
+<rect x="422" y="48" width="160" height="64" rx="8.0" fill="#d0ebff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="502" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Fetchers</text>
+<text x="502" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">render is scarce</text>
+<text x="502" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">Playwright</text>
+<rect x="618" y="48" width="160" height="64" rx="8.0" fill="#d0ebff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="698" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Observations</text>
+<text x="698" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">immutable, revisioned</text>
+<text x="698" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">GCS + Lance</text>
+<rect x="814" y="48" width="160" height="64" rx="8.0" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="894" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Work queue</text>
+<text x="894" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">outbox, references only</text>
+<text x="894" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">Postgres lease queue</text>
+<rect x="1010" y="48" width="160" height="64" rx="8.0" fill="#d0ebff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="1090" y="69.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Extract</text>
+<text x="1090" y="85.9" font-size="12" fill="#5c636a" text-anchor="middle">key = digest of inputs</text>
+<text x="1090" y="101.5" font-size="12" fill="#5c636a" text-anchor="middle">Rust + vLLM</text>
+<rect x="814" y="150" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="894" y="171.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Doc index build</text>
+<text x="894" y="187.9" font-size="12" fill="#5c636a" text-anchor="middle">select, embed, gate</text>
+<text x="894" y="203.5" font-size="12" fill="#5c636a" text-anchor="middle">immutable segments</text>
+<rect x="618" y="150" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="698" y="171.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">KW + vec + filter</text>
+<text x="698" y="187.9" font-size="12" fill="#5c636a" text-anchor="middle">shards by document</text>
+<text x="698" y="203.5" font-size="12" fill="#5c636a" text-anchor="middle">custom Rust crates</text>
+<rect x="814" y="232" width="160" height="64" rx="8.0" fill="#e5dbff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="894" y="253.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Resolve entities</text>
+<text x="894" y="269.9" font-size="12" fill="#5c636a" text-anchor="middle">block, score, abstain</text>
+<text x="894" y="285.5" font-size="12" fill="#5c636a" text-anchor="middle">mergeable + undoable</text>
+<rect x="618" y="232" width="160" height="64" rx="8.0" fill="#e5dbff" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="698" y="253.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Truth + facts</text>
+<text x="698" y="269.9" font-size="12" fill="#5c636a" text-anchor="middle">KE projections</text>
+<text x="698" y="285.5" font-size="12" fill="#5c636a" text-anchor="middle">tables + bitmaps</text>
+<rect x="422" y="174" width="160" height="98" rx="8.0" fill="#fff3bf" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="502" y="212.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Publish</text>
+<text x="502" y="228.9" font-size="12" fill="#5c636a" text-anchor="middle">manifest CAS</text>
+<text x="502" y="244.5" font-size="12" fill="#5c636a" text-anchor="middle">one pointer per stack</text>
+<rect x="30" y="380" width="160" height="64" rx="8.0" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="110" y="416.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Client</text>
+<rect x="226" y="380" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="306" y="401.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Gateway</text>
+<text x="306" y="417.9" font-size="12" fill="#5c636a" text-anchor="middle">keys, GCRA, spend</text>
+<text x="306" y="433.5" font-size="12" fill="#5c636a" text-anchor="middle">Rust</text>
+<rect x="422" y="380" width="160" height="64" rx="8.0" fill="#fff3bf" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="502" y="401.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Cache → bind</text>
+<text x="502" y="417.9" font-size="12" fill="#5c636a" text-anchor="middle">one read set per request</text>
+<text x="502" y="433.5" font-size="12" fill="#5c636a" text-anchor="middle">web R, M + KE K</text>
+<rect x="618" y="380" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="698" y="401.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Classify + fan out</text>
+<text x="698" y="417.9" font-size="12" fill="#5c636a" text-anchor="middle">KW, vec, KE, filters</text>
+<text x="698" y="433.5" font-size="12" fill="#5c636a" text-anchor="middle">hedge, deadlines</text>
+<rect x="814" y="380" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="894" y="409.1" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Fuse + rerank</text>
+<text x="894" y="425.4" font-size="12" fill="#5c636a" text-anchor="middle">RRF, 50 → 15</text>
+<rect x="1010" y="380" width="160" height="64" rx="8.0" fill="#d3f9d8" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="1090" y="401.6" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Hydrate</text>
+<text x="1090" y="417.9" font-size="12" fill="#5c636a" text-anchor="middle">same observation</text>
+<text x="1090" y="433.5" font-size="12" fill="#5c636a" text-anchor="middle">GCS records</text>
+<rect x="858" y="496" width="268" height="52" rx="8.0" fill="#ffe3e3" stroke="#1e1e1e" stroke-width="1.2"/>
+<text x="992" y="519.1" font-size="14" font-weight="600" fill="#1e1e1e" text-anchor="middle">Removal quorum</text>
+<text x="992" y="535.4" font-size="12" fill="#5c636a" text-anchor="middle">outside all versions, separate etcd</text>
+<path d="M190 80 L223 80" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M386 80 L419 80" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M582 80 L615 80" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M778 80 L811 80" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M974 80 L1007 80" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M190 412 L223 412" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M386 412 L419 412" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M582 412 L615 412" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M778 412 L811 412" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M974 412 L1007 412" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M1090 112 L1090 182 L977 182" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1032" y="175" font-size="12" fill="#5c636a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">text, vec</text>
+<path d="M1090 112 L1090 264 L977 264" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="1032" y="257" font-size="12" fill="#5c636a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">claims</text>
+<path d="M814 182 L781 182" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M814 264 L781 264" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M618 182 L585 182" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<path d="M618 264 L585 264" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="40" y="208.8" font-size="12" fill="#5c636a" text-anchor="start">Observations are immutable and derived data is versioned.</text>
+<text x="40" y="226.2" font-size="12" fill="#5c636a" text-anchor="start">Nothing goes live until Publish moves a stack&#x27;s pointer.</text>
+<path d="M502 272 L502 377" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="510" y="340" font-size="12" fill="#5c636a" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">current pointers</text>
+<path d="M698 296 L698 377" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="706" y="340" font-size="12" fill="#5c636a" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">pinned segments, projections</text>
+<path d="M894 496 L894 447" fill="none" stroke="#c92a2a" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h1)"/>
+<text x="886" y="478" font-size="12" fill="#c92a2a" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">deny first, before any cut</text>
+<path d="M1090 496 L1090 447" fill="none" stroke="#c92a2a" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h1)"/>
+<text x="1098" y="478" font-size="12" fill="#c92a2a" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">recheck</text>
+<path d="M1170 412 L1178 412 L1178 578 L110 578 L110 447" fill="none" stroke="#1e1e1e" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#h0)"/>
+<text x="640" y="571" font-size="12" fill="#5c636a" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">results: version + coverage + evidence</text>
+</svg>

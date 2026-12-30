@@ -22,9 +22,11 @@ source code yet. The project is not affiliated with Exa (see `README.md`).
 bash docs/spec_src/BUILD.sh           # regenerate the spec and the digest
 bash docs/spec_src/BUILD.sh --check   # exit 1 if either generated file is stale
 bash docs/spec_src/BUILD.sh --lint    # build, then run tools/check_spec.py (REQ ids, anchors)
+python3 docs/overview/build_svgs.py --check   # exit 1 if the README diagrams are stale
 ```
 
-Run `--check` and `--lint` before you commit a change to `docs/spec_src/`.
+Run `--check` and `--lint` before you commit a change to `docs/spec_src/`. After editing the board
+(`docs/overview/systems-design.excalidraw`) or the overview layout in `build_svgs.py`, run the script and commit its SVGs.
 
 ## Working with the spec
 
