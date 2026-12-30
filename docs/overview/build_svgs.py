@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Render the README's diagrams as standalone SVGs, one light and one dark copy of each.
+"""Render the README's diagrams as standalone SVGs.
 
 Sources, next to this script:
   systems-design.excalidraw   the full design board; open it at https://excalidraw.com to edit it
   render_system()             the README's system diagram, after spec §III.1 (HLD v2)
 
 Outputs, next to this script:
-  system-light.svg, system-dark.svg       the whole system, readable inline
+  system-dark.svg                         the whole system, readable inline; dark only, by design
   board-light.svg, board-dark.svg         the whole board, for opening full size
 
 The board is drawn in a clean style rather than Excalidraw's hand-drawn one. Only the element
 kinds the board uses are supported (rectangles, straight or bent arrows, free text); anything
 else stops the build. Each SVG carries its own colours, because an image cannot read the
-page's CSS. Run with --check to fail when a committed SVG differs from what the sources give.
+page's CSS. The system diagram checks its own text widths and stops the build when a label
+would overflow its box. Run with --check to fail when a committed SVG differs from what the
+sources give.
 """
 import html
 import json
@@ -168,346 +170,484 @@ def render_board(theme: dict) -> str:
 
 # ---------------------------------------------------------------- the system diagram
 
-# The README's one diagram: the HLD v2 layers of spec §III.1, read top down for a query and
-# bottom up for a page, in the style of the episteme-search README: one accent colour for the
-# read path, mint zones for the read side, pale zones for the write side, dashed boxes outside
-# the system. Every figure and hop id is the spec's.
-SYS_THEMES = {
-    "light": dict(ink="#101211", mute="#585f5b", card="#ffffff", field="#b8f5d0", pale="#ecfbf2",
-                  acc="#08774c", bg="#ffffff"),
-    "dark": dict(ink="#eef1ef", mute="#a4aca7", card="#161b22", field="#11372a", pale="#0f2219",
-                 acc="#b8f5d0", bg="#0d1117"),
-}
+# The README's one diagram: the layers of spec §III.1 (HLD v2), drawn dark in the style of the
+# episteme-search README. Mint zones serve a query (read them top down), dark-green zones index
+# the web (read them bottom up), dashed boxes sit outside the system, and mint wires carry the
+# query path. Labels are plain English and each zone names the Part of the spec that owns it.
+# Figures are the spec's design point (Appendix H, worksheet v4); latencies are targets.
+SYS = dict(ink="#eef1ef", mute="#a4aca7", card="#161b22", field="#11372a", pale="#0f2219",
+           acc="#b8f5d0", bg="#0d1117")
 
 SYS_STYLE = """
 text{{font-family:{font};font-size:12px;fill:{ink}}}
-.h{{font-weight:700;font-size:14px}}
-.n{{font-weight:600;font-size:12px}}
-.m{{fill:{mute};font-size:11.5px}}
-.s{{fill:{mute};font-size:11px}}
-.k{{fill:{mute};font-size:10.5px;font-weight:700;letter-spacing:.06em}}
-.t{{fill:{mute};font-size:11px;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
-.ta{{fill:{acc};font-size:11px;font-weight:600;paint-order:stroke;stroke:{bg};stroke-width:4px;stroke-linejoin:round}}
-.tz{{fill:{mute};font-size:11px;paint-order:stroke;stroke:{field};stroke-width:4px;stroke-linejoin:round}}
+.z{{font-weight:700;font-size:15px}}
+.title{{font-weight:700;font-size:17px}}
+.p{{fill:{acc};font-weight:600;font-size:12px}}
+.pi{{fill:{mute};font-weight:600;font-size:12px}}
+.zn{{fill:{mute};font-size:12px}}
+.n{{font-weight:600;font-size:13px}}
+.num{{fill:{acc};font-weight:700}}
+.numi{{fill:{mute};font-weight:700}}
+.d{{fill:{mute};font-size:12px}}
+.k{{fill:{mute};font-size:11px;font-weight:700;letter-spacing:.08em}}
+.ka{{fill:{acc};font-size:11px;font-weight:700;letter-spacing:.08em}}
+.t{{fill:{mute};paint-order:stroke;stroke:{bg};stroke-width:5px;stroke-linejoin:round}}
+.ta{{fill:{acc};font-weight:600;paint-order:stroke;stroke:{bg};stroke-width:5px;stroke-linejoin:round}}
+.tg{{fill:{mute};font-size:11.5px}}
+.st{{fill:{acc};font-size:10px;font-weight:700}}
 .box{{fill:{card};stroke:{ink};stroke-width:1.1}}
-.em{{fill:{card};stroke:{ink};stroke-width:2}}
-.tag{{fill:{card};stroke:{mute};stroke-width:.9}}
+.em{{fill:{card};stroke:{acc};stroke-width:2}}
+.in{{fill:{bg};stroke:{mute};stroke-width:1.1}}
 .ext{{fill:{bg};stroke:{ink};stroke-width:1.2;stroke-dasharray:5 4}}
-.zone{{fill:{field};stroke:{ink};stroke-width:1.5}}
-.wz{{fill:{pale};stroke:{ink};stroke-width:1.2}}
-.sh{{fill:{pale};stroke:{ink};stroke-width:1;stroke-dasharray:2 3}}
-.w{{stroke:{ink};stroke-width:1.3;fill:none}}
-.a{{stroke:{acc};stroke-width:2.2;fill:none}}
-.tip{{fill:{ink}}}
-.tipa{{fill:{acc}}}
+.zone{{fill:{field};stroke:{ink};stroke-width:1.4}}
+.wz{{fill:{pale};stroke:{ink};stroke-width:1.1}}
+.sh{{fill:{pale};stroke:{mute};stroke-width:1.1;stroke-dasharray:2 3}}
+.tag{{fill:{card};stroke:{mute};stroke-width:.9}}
+.stg{{fill:{field};stroke:{acc};stroke-width:.8}}
+.w{{stroke:{ink};stroke-width:1.4;fill:none;stroke-linejoin:round}}
+.a{{stroke:{acc};stroke-width:2.2;fill:none;stroke-linejoin:round}}
+.r{{stroke:{mute};stroke-width:1.1;fill:none;stroke-linejoin:round}}
+.kl{{stroke:{mute};stroke-width:1}}
+.kla{{stroke:{acc};stroke-width:1}}
 """
 
-W, H = 1200, 1686
-L, R = 30, 1170
+W = 1200
+L, R = 58, 1170      # zone edges; the left margin holds the path labels
+XR2 = 1100           # right edge of acquisition and the substrate, leaving a channel
+CX = 1135            # the channel: vendor data and live feeds skip the crawler and the substrate
+
 SYSTEM_LABEL = (
-    "The exa-clone system, after spec Part III, HLD v2. Read path, top down: clients call the gateway, "
-    "whose edge stages assign a request id, check the key and deny channel, admit under GCRA cells, "
-    "lease spend and meter. The search surface admits, normalises, checks a result cache, binds one read "
-    "set, classifies and routes, plans the tier, fans out to about 39 shards, generates lexical, dense, "
-    "entity, geo and live candidates, applies the deny set before any cut, fuses, reranks 50 to 15, "
-    "hydrates one record, gates usage and responds. The agentic products (Answer, Agent runs, Websets, "
-    "Monitors, code search) own no index and call search as a tool on a durable job runtime with an LLM "
-    "gateway. The read-side stores are web-index serving in three value tiers, the content store, tenant "
-    "corpora, the Knowledge Engine query engine and live stores. Write path, bottom up: sources feed "
-    "acquisition (frontier, refresh, politeness, fetch, render, live fetch), which writes an immutable "
-    "observation layer; the table and dataflow substrate parses, extracts, classifies, selects and embeds; "
-    "the web-index build selects, plans tiers, builds views and publishes a release about every 60 "
-    "seconds; Knowledge Engine construction extracts claims, resolves entities, discovers truth, commits "
-    "and promotes. A shared GPU model plane of 828 GPUs serves both paths, and cross-cutting planes for "
-    "removal, evaluation, observability, cost and control span every layer."
+    "The exa-clone system, after spec Part III. Query path, top down: clients (agents, apps, Python and "
+    "TypeScript SDKs, the MCP adapter) call the gateway, which assigns a request id, geo-blocks and "
+    "routes, sheds overload, checks the API key, checks team standing and content policy, applies GCRA "
+    "rate limits and a spend lease, dispatches and meters. Serving runs sixteen steps: admit, normalise, "
+    "an exact result cache, bind one read set (index release, Knowledge Engine version, models), "
+    "classify and route, plan, fan out to about 39 shards, merge keyword, vector, entity, geo and live "
+    "candidates, apply removals and filters before any top-k, collapse and fuse, light and heavy "
+    "rerank, hydrate the text that was ranked, add highlights, apply the usage gate and respond with the "
+    "release id. The agentic products (Answer, Agent runs, Websets and Monitors, Code context) own no "
+    "index; jobs run on a durable runtime with an LLM gateway and call search as a tool. Reads go to "
+    "five stores: the web index (100 billion documents, 232 TB of RAM), the content store, tenant "
+    "corpora, the Knowledge Engine and live stores. Indexing path, bottom up: the web, sitemaps and RSS "
+    "feed acquisition (frontier, scheduling, politeness, fetch, render, and live fetch for missing or "
+    "stale copies); every crawl fetch and render becomes an immutable observation; vendor data and live "
+    "feeds go straight to the Knowledge Engine; the table substrate parses, extracts, classifies, "
+    "selects (dedup, eligibility, value, tier target) and embeds; the web-index build makes keyword, "
+    "embedding, vector and filter views and publishes a release every 60 seconds; Knowledge Engine "
+    "construction extracts claims, resolves entities, reconciles sources, commits, gates and promotes. "
+    "A shared plane of 828 GPUs on vLLM serves both paths, and cross-cutting planes for removal, "
+    "evaluation, observability, regions and cost span every layer."
 )
 
-# Text-width guard: a rough average glyph width per font size, so the build fails before a
-# label overflows its box instead of after someone notices on GitHub.
-_EM = {"h": 0.60, "n": 0.60, "m": 0.55, "s": 0.55}
+_NARROW = set("iljtfr.,:;'|!·()[]1 /-")
+_WIDE = set("mwMW%@")
 
 
-def _check_fit(text, cls, size, room, where):
-    if len(text) * size * _EM[cls] > room:
-        raise SystemExit(f"text overflows {where}: {text!r} ({len(text) * size * _EM[cls]:.0f} > {room:.0f} px)")
+def text_w(s: str, size: float, bold: bool = False) -> float:
+    """A rough Inter width, so the build fails before a label overflows its box."""
+    em = 0.0
+    for ch in s:
+        if ch in _NARROW:
+            em += 0.32
+        elif ch in _WIDE:
+            em += 0.86
+        elif ch.isupper() or ch in "→←↑↓≈≤≥×∪":
+            em += 0.68
+        elif ch.isdigit():
+            em += 0.64
+        else:
+            em += 0.56
+    return em * size * (1.06 if bold else 1.0)
 
 
-def render_system(theme_name: str) -> str:
-    th = SYS_THEMES[theme_name]
+def S(name, *details, stage=None, kind="step"):
+    """One box: a numbered step, an input (dashed) or a plain box."""
+    return dict(name=name, details=details, stage=stage, kind=kind)
+
+
+def render_system() -> str:
+    c = SYS
     out: list[str] = []
-    g = 3
+    over: list[str] = []
+    g = 3  # clearance so an arrowhead stops short of its target
 
-    def t(x, y, s, cls="", anchor="start"):
+    def fit(s, size, room, where, bold=False):
+        need = text_w(s, size, bold)
+        if need > room:
+            over.append(f"{where}: {s!r} needs {need:.0f} px, has {room:.0f}")
+
+    def t(x, y, s, cls, anchor="start"):
         a = "" if anchor == "start" else f' text-anchor="{anchor}"'
-        c = f' class="{cls}"' if cls else ""
-        out.append(f'<text x="{x:g}" y="{y:g}"{c}{a}>{esc(s)}</text>')
+        out.append(f'<text x="{x:g}" y="{y:g}" class="{cls}"{a}>{esc(s)}</text>')
 
     def rect(x, y, w, h, cls, rx=6):
         out.append(f'<rect class="{cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}"/>')
 
-    def path(pts, read=False):
+    def wire(pts, kind="w", head=True):
         d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts)
-        out.append(f'<path class="{"a" if read else "w"}" d="{d}" marker-end="url(#{"aa" if read else "ar"})"/>')
+        m = f' marker-end="url(#m{kind})"' if head else ""
+        out.append(f'<path class="{kind}" d="{d}"{m}/>')
 
-    def line(pts, read=False):
-        d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts)
-        out.append(f'<path class="{"a" if read else "w"}" d="{d}"/>')
-
-    def zone(x, y, w, h, cls, title, note=None):
+    def zone(x, y, w, h, cls, title, part=None, note=None):
         rect(x, y, w, h, cls, 10)
-        _check_fit(title, "h", 14, w - 28 - (len(note) * 11.5 * 0.55 + 16 if note else 0), title)
-        t(x + 14, y + 23, title, "h")
+        t(x + 16, y + 26, title, "z")
+        used = 16 + text_w(title, 15, True)
+        if part:
+            t(x + used + 10, y + 26, part, "p" if cls == "zone" else "pi")
+            used += 10 + text_w(part, 12, True)
         if note:
-            t(x + w - 14, y + 23, note, "m", "end")
+            fit(note, 12, w - used - 40, f"{title} (note)")
+            t(x + w - 16, y + 26, note, "zn", "end")
 
-    def chip(x, y, w, h, name, details=(), cls="box"):
+    def chip(x, y, w, h, item, num=None):
+        cls = {"step": "box", "in": "in", "plain": "box", "em": "em"}[item["kind"]]
         rect(x, y, w, h, cls)
+        name, details, stage = item["name"], item["details"], item["stage"]
         n = 1 + len(details)
-        top = y + (h - (13 + 14.5 * (n - 1))) / 2 + 10.5
-        _check_fit(name, "n", 12, w - 16, name)
-        t(x + 8, top, name, "n")
+        top = y + (h - (13 + 15 * (n - 1))) / 2 + 10.5
+        room = w - 20 - (32 if stage else 0)
+        if num is not None:
+            ns = str(num)
+            out.append(f'<text x="{x + 10:g}" y="{top:g}" class="n"><tspan class="num">{ns}</tspan>'
+                       f'<tspan dx="6">{esc(name)}</tspan></text>')
+            room -= text_w(ns, 13, True) + 6
+        else:
+            t(x + 10, top, name, "n")
+        fit(name, 13, room, name, True)
         for i, d in enumerate(details):
-            _check_fit(d, "s", 11, w - 16, name)
-            t(x + 8, top + 14.5 * (i + 1), d, "s")
+            t(x + 10, top + 15 * (i + 1), d, "d")
+            fit(d, 12, w - 20, name)
+        if stage:
+            rect(x + w - 34, y + 7, 26, 15, "stg", 7.5)
+            t(x + w - 21, y + 18, stage, "st", "middle")
 
-    def slots(x0, x1, n, gap=12):
-        w = (x1 - x0 - gap * (n - 1)) / n
-        return [x0 + i * (w + gap) for i in range(n)], w
+    def height(items):
+        lines = max(1 + len(i["details"]) for i in items if i)
+        return 13 + 15 * (lines - 1) + 20
 
-    def flow(xs, w, y, h, order, items):
-        """Draw chips in the slots given by `order`, with arrows between consecutive ones."""
-        for slot, (name, *details) in zip(order, items):
-            chip(xs[slot], y, w, h, name, details)
-        for a, b in zip(order, order[1:]):
-            if b > a:
-                path([(xs[a] + w, y + h / 2), (xs[b] - g, y + h / 2)])
+    def grid(x0, x1, y0, cols, items, gx=12, gy=18, start=1, h=None):
+        """Lay items out row by row; consecutive steps are joined, rows by a wrap wire."""
+        h = h or height(items)
+        w = (x1 - x0 - gx * (cols - 1)) / cols
+        steps, num = [], start
+        for i, item in enumerate(items):
+            if item is None:
+                continue
+            r, col = divmod(i, cols)
+            x, y = x0 + col * (w + gx), y0 + r * (h + gy)
+            if item["kind"] == "step":
+                chip(x, y, w, h, item, num)
+                steps.append((x, y))
+                num += 1
             else:
-                path([(xs[a], y + h / 2), (xs[b] + w + g, y + h / 2)])
+                chip(x, y, w, h, item)
+        for (xa, ya), (xb, yb) in zip(steps, steps[1:]):
+            if ya == yb:
+                wire([(xa + w, ya + h / 2), (xb - g, yb + h / 2)], "r")
+            else:
+                mid = ya + h + gy / 2
+                wire([(xa + w / 2, ya + h), (xa + w / 2, mid), (xb + w / 2, mid), (xb + w / 2, yb - g)], "r")
+        rows = (len(items) + cols - 1) // cols
+        return w, h, y0 + rows * h + (rows - 1) * gy
 
-    def label(x, y, s, cls="t", anchor="start"):
+    def label(x, y, s, cls="t", anchor="start", room=None):
         t(x, y, s, cls, anchor)
+        if room is not None:
+            fit(s, 12, room, "label", cls == "ta")
 
-    # ---- clients and the gateway
-    rect(L, 16, R - L, 40, "ext", 20)
-    t(600, 41, "Clients: agents · SDKs · MCP adapter · webhook receivers", "n", "middle")
-    path([(600, 56), (600, 96 - g)], read=True)
-    label(608, 80, "R1  /search · /contents · /findSimilar · /answer · /agent/runs · /websets", "ta")
+    def vlabel(x, y0, y1, s, cls):
+        """A path label running up the left margin, with a rule above and below it."""
+        mid = (y0 + y1) / 2
+        half = text_w(s, 11, True) * 1.1 / 2 + 10
+        line = "kla" if cls == "ka" else "kl"
+        out.append(f'<path class="{line}" d="M{x:g} {y0:g} L{x:g} {mid - half:g} M{x:g} {mid + half:g} L{x:g} {y1:g}"/>')
+        out.append(f'<text class="{cls}" text-anchor="middle" transform="translate({x + 4:g} {mid:g}) rotate(-90)">'
+                   f'{esc(s)}</text>')
 
-    GY, GH = 96, 96
-    zone(L, GY, R - L, GH, "zone", "Gateway + platform shell, kept thin",
-         "Rust · 4,000 requests/s average, 10,000 peak · one TenantContext per request")
-    xs, w = slots(L + 14, R - 14, 9)
-    flow(xs, w, GY + 38, 44, list(range(9)), [
-        ("request id", "S0, ingress time"), ("geo-block", "S0a"), ("route", "S1, 410 if gone"),
-        ("overload gate", "S2, sheds once"), ("key + deny", "S3a / S3"), ("team standing", "S4"),
-        ("parse", "S5 · data class"), ("admission", "S6–S11 · GCRA"),
-        ("spend leases", "metering events")])
+    def rlabel(x, y0, y1, s):
+        mid = (y0 + y1) / 2
+        out.append(f'<text class="t" text-anchor="middle" transform="translate({x:g} {mid:g}) rotate(-90)">'
+                   f'{esc(s)}</text>')
+        fit(s, 12, y1 - y0 - 16, "channel label")
+
+    # ---- title and clients
+    t(L, 30, "exa-clone: the system at a glance", "title")
+    t(R, 30, "a design spec for a search engine and agent runtime; every zone names its Part of the spec", "zn", "end")
+    y = 48
+    rect(L, y, R - L, 40, "ext", 20)
+    s = "Clients: AI agents and apps · Python and TypeScript SDKs · MCP adapter · webhook receivers (C1)"
+    t((L + R) / 2, y + 25, s, "n", "middle")
+    fit(s, 13, R - L - 40, "clients", True)
+    GY = y + 40 + 42
+    wire([(600, y + 40), (600, GY - g)], "a")
+    label(612, y + 40 + 27, "/search · /contents · /answer · /agent/runs · /websets · C1: /findSimilar, /monitors",
+          "ta", room=R - 612)
+
+    # ---- gateway
+    gw_items = [
+        S("request id", "assigned first, with", "the ingress time"),
+        S("geo-block, route", "403 if blocked;", "retired paths 410"),
+        S("overload gate", "sheds load once, on", "serving's signal"),
+        S("API key check", "hashed-key lookup,", "local; revoked keys"),
+        S("standing, parse", "team standing; parse,", "content policy"),
+        S("rate limits", "GCRA token buckets;", "queue, else 429"),
+        S("spend, dispatch", "local spend lease;", "dispatch, then meter")]
+    gh = height(gw_items)
+    GH = 40 + gh + 14
+    zone(L, GY, R - L, GH, "zone", "Gateway + platform shell", "Part XI",
+         "Rust (axum) · 4,000 requests/s mean, 10,000 peak")
+    grid(L + 14, R - 14, GY + 40, 7, gw_items)
 
     # ---- serving and agentic
-    SY, SH = 230, 280
-    SX1, AX0 = 790, 846
-    path([(410, GY + GH), (410, SY - g)], read=True)
-    label(418, GY + GH + 22, "R2", "ta")
-    path([(1008, GY + GH), (1008, SY - g)], read=True)
-    label(1000, GY + GH + 22, "O3  jobs: one charge per idempotency key", "ta", "end")
+    SX1, AX0 = 800, 846
+    SY = GY + GH + 40
+    sv_items = [
+        S("admit", "adaptive per-region limit;", "sheds batch before deep"),
+        S("normalise", "model-free, deterministic"),
+        S("result cache", "exact repeats, ≈ 5% hits;", "hits re-checked, returned"),
+        S("bind a read set", "pins index release R,", "KE version K_R, model M"),
+        S("classify + route", "rules + exemplar kNN", "on the query embedding"),
+        S("plan", "the search type fixes", "stages and deadline"),
+        S("fan out", "≈ 39 shard RPCs, hedged", "late shards: partial flag"),
+        S("merge lists", "keyword ∪ vector ∪ entity", "∪ geo ∪ live (C2)"),
+        S("eligibility", "removals and filters apply", "before any top-k"),
+        S("collapse + fuse", "duplicates collapse;", "one reciprocal-rank order"),
+        S("light rerank", "50 candidates", "(20 on lite)"),
+        S("heavy rerank", "top 15, a 0.6B model;", "not on lite; may skip"),
+        S("hydrate", "one GET per result: the", "same text the ranker saw"),
+        S("highlights", "BM25 prefilter, then", "a light cross-encoder"),
+        S("usage gate", "page AI-use rules, before", "any LLM or agent input"),
+        S("respond", "names the release it read;", "metered")]
+    sh_ = height(sv_items)
+    sv_bottom = SY + 40 + 4 * sh_ + 3 * 18
+    ag_items = [
+        S("Answer", "in-request synthesis + grounding verifier"),
+        S("Agent runs", "a step loop, spend ledgers; deep search tools"),
+        S("Websets + Monitors", "one find-and-verify engine; Monitors at C1", "candidates from the KE and from search"),
+        S("Code context", "a query class over Search", stage="C1"),
+        S("durable job runtime", "one job model; cancel lands within 5 s;", "event replay, signed webhooks (C1)"),
+        S("LLM gateway", "reserve, then settle; external or self-hosted")]
+    SH = max(sv_bottom + 34, SY + 40 + sum(height([i]) for i in ag_items) + 8 * 5 + 14) - SY
+    zone(L, SY, SX1 - L, SH, "zone", "Serving: one search surface", "Part IX",
+         "Rust (tokio) · p50 targets: lite 200 ms, auto 1 s")
+    grid(L + 14, SX1 - 14, SY + 40, 4, sv_items, h=sh_, gy=max(18, (SH - 40 - 38 - 4 * sh_) / 3))
+    s = "Contents serves the stored copy, or fetches live if none or older than maxAgeHours · deep: expand, pool, rerank"
+    t(L + 16, SY + SH - 14, s, "d")
+    fit(s, 12, SX1 - L - 32, "serving note")
+    zone(AX0, SY, R - AX0, SH, "zone", "Agentic products", "Part X", "own no index")
+    ay = SY + 40
+    for item in ag_items:
+        h = height([item])
+        chip(AX0 + 14, ay, R - AX0 - 28, h, item)
+        ay += h + 8
+    # gateway → serving and agentic, agentic → serving
+    wire([(330, GY + GH), (330, SY - g)], "a")
+    label(342, GY + GH + 26, "admitted, with one tenant context", "ta")
+    wire([(1008, GY + GH), (1008, SY - g)], "a")
+    label(996, GY + GH + 26, "jobs: one per idempotency key", "ta", "end")
+    wire([(AX0, SY + 74), (SX1 + g, SY + 74)], "a")
+    label((SX1 + AX0) / 2, SY + 62, "tools", "ta", "middle")
 
-    zone(L, SY, SX1 - L, SH, "zone", "Serving: one search surface", "targets: lite p50 200 ms · auto p50 1 s")
-    xs, w = slots(L + 14, SX1 - 14, 5)
-    rows = (SY + 40, SY + 110, SY + 180)
-    ch = 56
-    flow(xs, w, rows[0], ch, [0, 1, 2, 3, 4], [
-        ("admit", "R1, overload signal"), ("normalise", "model-free"), ("result cache", "5% hits", "deny-filtered"),
-        ("bind read set", "R, K_R, E_min, M", "+ region · R3a"), ("classify + route", "4-stage cascade", "R3b")])
-    path([(xs[4] + w / 2, rows[0] + ch), (xs[4] + w / 2, rows[1] - g)])
-    flow(xs, w, rows[1], ch, [4, 3, 2, 1, 0], [
-        ("plan", "type fixes the tier", "R3c"), ("fan out", "≈ 39 shard RPCs", "hedged · R4"),
-        ("generate", "lexical ∪ dense ∪", "entity ∪ geo ∪ live"), ("eligibility", "deny set first · R6", "then collapse"),
-        ("fuse", "one RRF order", "elect · bands")])
-    path([(xs[0] + w / 2, rows[1] + ch), (xs[0] + w / 2, rows[2] - g)])
-    flow(xs, w, rows[2], ch, [0, 1, 2, 3, 4], [
-        ("light rerank", "50 kept · R7"), ("heavy rerank", "50 → 15 → k", "deep: pool, rerank"),
-        ("hydrate", "one-GET record · R8", "deny set again"), ("usage gate", "→ ContextPack", "highlights"),
-        ("respond", "release token", "metering · R9")])
-    t(L + 14, SY + SH - 12, "Contents: the content head, or a live fetch through C6 when maxAgeHours is 0 "
-      "(fetched within 60 s); deep tiers loop inside serving", "s")
+    # ---- the read-side stores
+    TY = SY + SH + 56
+    bus = SY + SH + 26
+    st_items = [
+        S("Web index", "3 value tiers, never overlapping", "keyword · vector · filter shards",
+          "100 B docs, 1.5 B entity pages", "232 TB of RAM across replicas"),
+        S("Content store", "parsed text records,", "written by the substrate",
+          "GCS + NVMe; 1 GET per result", "version index: Snapshot (C2)"),
+        S("Tenant corpora", "a segment set per corpus", "beside the public shards",
+          "uploads via the gateway", "deletes via a tombstone log", stage="C3"),
+        S("Knowledge Engine (KE)", "graph · entity vectors · full text", "time series · geo",
+          "reads at one commit time", "hot tier: 9 nodes per replica"),
+        S("Live stores", "fast-changing facts (flights)", "updates in per-key order",
+          "template render, no LLM", "not pinned: read latest", stage="C2")]
+    sw, th, _ = grid(L, R, TY, 5, [dict(i, kind="plain") for i in st_items], gx=14)
+    TH = th
+    centers = [L + i * (sw + 14) + sw / 2 for i in range(5)]
+    wire([(330, SY + SH), (330, bus)], "a", head=False)
+    wire([(centers[0], bus), (centers[4], bus)], "a", head=False)
+    for cx in centers:
+        wire([(cx, bus), (cx, TY - g)], "a")
+    label(centers[2] + 12, bus - 8, "one read set per request; live stores read latest", "ta")
 
-    zone(AX0, SY, R - AX0, SH, "zone", "Agentic: owns no index")
-    xs2, w2 = slots(AX0 + 14, R - 14, 2, 10)
-    for i, (name, *d) in enumerate([("Answer", "one synthesis engine", "grounding verifier"),
-                                    ("Agent runs", "controller, ledgers", "deep tiers as tools"),
-                                    ("Websets, Monitors", "one shared engine", "pin a KE base · O6"),
-                                    ("code search", "a query class", "+ a code corpus")]):
-        chip(xs2[i % 2], SY + 40 + (i // 2) * 64, w2, 54, name, d)
-    chip(AX0 + 14, SY + 168, R - AX0 - 28, 50, "durable job runtime (I4)",
-         ["one job model, two ledgers, cancel fence", "terminal ≤ cancel + 5 s · replay, webhooks"])
-    chip(AX0 + 14, SY + 226, R - AX0 - 28, 42, "LLM gateway", ["reserve, then settle · external or self-hosted"])
-    path([(AX0, SY + 70), (SX1 + g, SY + 70)], read=True)
-    label((SX1 + AX0) / 2, SY + 48, "O4", "ta", "middle")
-    label((SX1 + AX0) / 2, SY + 62, "tool", "ta", "middle")
+    # ---- build and Knowledge Engine construction
+    BY = TY + TH + 44
+    BX1, KX0 = 603, 623
+    ke_items = [
+        S("extract claims", "rules first, LLM last"), S("resolve entities", "reversible merges"),
+        S("truth discovery", "reconcile sources"), S("statements", "bitemporal revisions"),
+        S("commit", "one timestamp per txn"), S("quality gates", "KE evaluation"),
+        S("promote", "validated base, 12-hourly"), None,
+        S("vendor + live feeds", "enter here directly", kind="in")]
+    kh = height(ke_items)
+    kgrid = 3 * kh + 2 * 18
+    bh = (kgrid - 18) / 2
+    bd_items = [
+        S("build views", "keyword: custom crate", "embeddings → vectors", "filters: roaring bitmaps"),
+        S("release", "every ≈ 60 s, a cut", "applies select's verdicts;", "one manifest per release"),
+        S("replicate, activate", "segments to each region;", "a fenced, forward-only", "registry"),
+        S("tier plan", "daily: T0 · T1 · T2 by", "value; each served doc", "in exactly one", kind="plain"),
+        S("segment store", "compaction, pin replay;", "pins kept 7 days", kind="plain"),
+        S("entity pages", "rendered from KE facts;", "join the next release", kind="in")]
+    BH = 40 + kgrid + 14
+    zone(L, BY, BX1 - L, BH, "wz", "Web-index build", "Part VIII", "Rust · manifests on GCS")
+    grid(L + 14, BX1 - 14, BY + 40, 3, bd_items, h=bh)
+    zone(KX0, BY, R - KX0, BH, "wz", "Knowledge Engine construction", "Part VII", "Rust on DataFusion")
+    grid(KX0 + 14, R - 14, BY + 40, 3, ke_items, h=kh)
+    ey = BY + 40 + bh + 18 + bh / 2
+    wire([(KX0, ey), (BX1 - 14 + g, ey)])
+    up_y = BY - 18
+    wire([(centers[0], BY), (centers[0], TY + TH + g)])
+    label(centers[0] + 12, up_y, "publish each release")
+    wire([(centers[3], BY), (centers[3], TY + TH + g)])
+    label(centers[3] + 12, up_y, "commit, promote")
+    wire([(centers[4], BY), (centers[4], TY + TH + g)])
+    label(centers[4] + 12, up_y, "ordered updates")
 
-    # ---- read-side stores on one bus
-    TY, TH = 560, 104
-    sx, sw = slots(L, R, 5, 14)
-    bus = (SY + SH + TY) / 2
-    line([(410, SY + SH), (410, bus)], read=True)
-    line([(sx[0] + sw / 2, bus), (sx[4] + sw / 2, bus)], read=True)
-    for x in sx:
-        path([(x + sw / 2, bus), (x + sw / 2, TY - g)], read=True)
-    label(sx[2] + sw / 2 + 8, bus - 7, "R4–R8  every read pinned to the bound read set", "ta")
-    for x, (name, *d) in zip(sx, [
-            ("Web-index serving", "value tiers T0 · T1 · T2", "lexical · vector · filter", "fresh segments · entity pages",
-             "10¹¹ docs · 232 TB RAM"),
-            ("Content store", "object store (GCS) + NVMe", "content head per document", "IR record by one GET",
-             "version index (Snapshot)"),
-            ("Tenant corpora", "a segment set per corpus", "beside the public shards", "bound as TC in the read set",
-             "deletes by tombstone log"),
-            ("KE query engine", "graph · entity vectors · FTS", "time series · geo", "K = (ts, D) · t_safe(scope)",
-             "hot and warm tiers"),
-            ("Live stores", "live feeds, e.g. flights", "per-key sequence order", "template render, no LLM",
-             "applied version recorded")]):
-        rect(x, TY, sw, TH, "box")
-        _check_fit(name, "n", 12, sw - 20, name)
-        t(x + 10, TY + 21, name, "n")
-        for i, line_ in enumerate(d):
-            _check_fit(line_, "m", 11.5, sw - 20, name)
-            t(x + 10, TY + 40 + i * 15, line_, "m")
+    # ---- the substrate
+    DY = BY + BH + 40
+    db_items = [
+        S("parse", "70.6 k docs/s;", "HTML, PDF, OCR tiers"), S("extract", "main text,", "change class"),
+        S("classify", "metadata, language,", "page type"), S("select", "dedup, eligibility,", "value, tier target"),
+        S("embed", "admitted rows only,", "GPU write pool"), S("derive", "passages, features,", "derived columns")]
+    dh = height(db_items)
+    DH = 40 + dh + 14
+    zone(L, DY, XR2 - L, DH, "wz", "Table + dataflow substrate", "Parts V–VI",
+         "versioned tables are truth; queues carry pointers · Lance on GCS · Postgres queues")
+    grid(L + 14, XR2 - 14, DY + 40, 6, db_items)
+    wire([(330, DY), (330, BY + BH + g)])
+    label(342, DY - 18, "select's verdicts, versioned doc table")
+    wire([(900, DY), (900, BY + BH + g)])
+    label(888, DY - 18, "every processed doc, before selection", anchor="end")
 
-    # ---- build and construction
-    BY, BH = 712, 186
-    BX1, KX0 = 590, 610
-    zone(L, BY, BX1 - L, BH, "wz", "Web-index build + publication", "custom Rust crates")
-    xs, w = slots(L + 14, BX1 - 14, 4)
-    r1, r2 = BY + 40, BY + 116
-    flow(xs, w, r1, 58, [0, 1, 2, 3], [
-        ("select", "D3, on the stream", "+ dedup"), ("tier plan", "T0 · T1 · T2", "exclusive"),
-        ("views G1–G4", "lexical · embed", "vector · filter"), ("release", "G5, every ≈ 60 s",
-                                                                          "one manifest")])
-    path([(xs[3] + w / 2, r1 + 58), (xs[3] + w / 2, r2 - g)])
-    flow(xs, w, r2, 52, [3, 2, 1], [("fenced registry", "forward-only"), ("replicate", "to each region"),
-                                     ("activate", "per region · W6")])
-    t(xs[0], r2 + 22, "entity pages enter", "s")
-    t(xs[0], r2 + 36, "from the KE (E4)", "s")
+    # ---- observations
+    OY = DY + DH + 40
+    ob_items = [
+        S("crawl history", "≈ 2 T rows, kept 180 days"), S("write once", "payload pack, then metadata"),
+        S("unchanged page", "a pointer, by SHA-256 digest"), S("vendor deliveries", "manifests, with corrections"),
+        S("live-feed logs", "events in per-key order")]
+    oh = height(ob_items)
+    OH = 40 + oh + 14
+    zone(L, OY, R - L, OH, "wz", "Observation layer", "Part VI", "immutable · one clock per source · Lance on GCS")
+    grid(L + 14, R - 14, OY + 40, 5, [dict(i, kind="plain") for i in ob_items])
+    wire([(600, OY), (600, DY + DH + g)])
+    label(612, OY - 18, "commit notices: pointers + keys · 128 k rows/s")
+    wire([(CX, OY), (CX, BY + BH + g)])
+    rlabel(CX - 9, BY + BH, OY, "straight to the KE")
 
-    zone(KX0, BY, R - KX0, BH, "wz", "Knowledge Engine construction", "lanes L8 → (L9) → L10 → L6")
-    xs, w = slots(KX0 + 14, R - 14, 4)
-    flow(xs, w, r1, 58, [0, 1, 2, 3], [
-        ("claims", "F2, selective", "+ vendor ingest"), ("resolve", "F3, reversible", "verifier"),
-        ("truth", "F4 discovery"), ("statements", "F1, bitemporal")])
-    path([(xs[3] + w / 2, r1 + 58), (xs[3] + w / 2, r2 - g)])
-    flow(xs, w, r2, 52, [3, 2, 1], [("commit", "F5, one watermark"), ("promote", "snapshots, live"),
-                                     ("quality", "F6 → K1 gates")])
+    # ---- acquisition and sources
+    QY = OY + OH + 40
+    aq_items = [
+        S("frontier", "2 T URLs; TiKV index"), S("schedule", "value vs price, per host"),
+        S("politeness", "robots.txt, site budgets"), S("fetch", "9.9 B attempts/day"),
+        S("render", "12% of good fetches"), S("live fetch", "missing or stale copy", kind="plain")]
+    qh = height(aq_items)
+    QH = 40 + qh + 12 + 16 + 12
+    zone(L, QY, XR2 - L, QH, "wz", "Acquisition", "Part IV", "shared by every consumer · Rust (hyper) · Playwright")
+    grid(L + 14, XR2 - 14, QY + 40, 6, aq_items)
+    s = ("Crawler conduct: the page sees our real user agent; no stealth, proxy rotation, CAPTCHA solving, "
+         "form submission or consent clicking")
+    t(L + 16, QY + QH - 14, s, "d")
+    fit(s, 12, XR2 - L - 32, "crawler note")
+    wire([(600, QY), (600, OY + OH + g)])
+    label(612, QY - 18, "every crawl fetch and render is an observation")
 
-    up_l = (BY + TY + TH) / 2 + 4
-    path([(sx[0] + 40, BY), (sx[0] + 40, TY + TH + g)])
-    label(sx[0] + 48, up_l, "W6  publish P1–P7")
-    path([(sx[3] + 60, BY), (sx[3] + 60, TY + TH + g)])
-    label(sx[3] + 68, up_l, "E3  commit, promote")
-    path([(sx[4] + 60, BY), (sx[4] + 60, TY + TH + g)])
-    label(sx[4] + 68, up_l, "ordered updates")
-
-    # ---- substrate, observations, acquisition, sources
-    DY, DH = 944, 120
-    zone(L, DY, R - L, DH, "wz", "Table + dataflow substrate: versioned tables are truth, queues carry pointers",
-         "Lance on GCS · Postgres queues · DataFusion")
-    xs, w = slots(L + 14, R - 14, 6)
-    flow(xs, w, DY + 38, 40, list(range(6)), [
-        ("parse", "70,602 docs/s"), ("extract", "metadata, text"), ("classify", "change class"),
-        ("select", "H3b, before embedding"), ("embed", "admitted rows only"), ("passages + features", "derived columns")])
-    xt, wt = slots(L + 14, R - 14, 8, 8)
-    for x, s_ in zip(xt, ["doorbells", "keyed feeds", "outbox", "outlinks → frontier", "link graph",
-                          "robots directives", "migrations (E5)", "purges"]):
-        rect(x, DY + 88, wt, 22, "tag", 11)
-        t(x + wt / 2, DY + 103, s_, "s", "middle")
-    path([(300, DY), (300, BY + BH + g)])
-    label(308, (DY + BY + BH) / 2 + 4, "W5  document-table cut V_n")
-    path([(890, DY), (890, BY + BH + g)])
-    label(898, (DY + BY + BH) / 2 + 4, "E1  every processed doc, before selection")
-
-    OY, OH = 1104, 90
-    zone(L, OY, R - L, OH, "wz", "Observation layer: immutable, one clock per source")
-    xs, w = slots(L + 14, R - 14, 5)
-    for x, (name, *d) in zip(xs, [("crawl history", "1.99×10¹² rows · 180 days"),
-                                  ("vendor deliveries", "manifests, enter the KE · E2"),
-                                  ("live-feed logs", "events, enter the KE"),
-                                  ("P-OBS commit", "create-only pack → outbox"),
-                                  ("digest", "SHA-256 of the decoded body")]):
-        chip(x, OY + 38, w, 40, name, d)
-    path([(600, OY), (600, DY + DH + g)])
-    label(608, (OY + DY + DH) / 2 + 4, "W3b  1.28×10⁵ observation rows/s committed")
-
-    QY, QH = 1234, 92
-    zone(L, QY, R - L, QH, "wz", "Acquisition, shared by every consumer")
-    xs, w = slots(L + 14, R - 14, 6)
-    flow(xs, w, QY + 38, 42, [0, 1, 2, 3, 4], [
-        ("C1 frontier", "2×10¹² URLs · TiKV"), ("C2 refresh", "per-page intervals"),
-        ("C3 politeness", "robots never looser than *"), ("C4 fetch fleet", "9.94×10⁹ attempts/day"),
-        ("C5 render fleet", "12% of fetches, Playwright")])
-    chip(xs[5], QY + 38, w, 42, "C6 live fetch", ["/contents, home write-back"])
-    path([(600, QY), (600, OY + OH + g)])
-    label(608, (QY + OY + OH) / 2 + 4, "W3  a render is its own observation")
-
-    SRY = 1362
-    rect(L, SRY, R - L, 36, "ext", 18)
-    t(600, SRY + 23, "Sources: the web · sitemaps + feeds · vendor datasets + APIs · live feeds · "
-      "partner DBs (agent tools only)", "n", "middle")
-    path([(600, SRY), (600, QY + QH + g)])
+    SRY = QY + QH + 36
+    rect(L, SRY, R - L, 40, "ext", 20)
+    s = "Sources: the web · sitemaps and RSS · vendor datasets and APIs · live feeds · partner DBs (C2, agent tools only)"
+    t((L + R) / 2, SRY + 25, s, "n", "middle")
+    fit(s, 13, R - L - 40, "sources", True)
+    wire([(600, SRY), (600, QY + QH + g)])
+    label(612, SRY - 16, "pages, sitemaps, RSS")
+    wire([(CX, SRY), (CX, OY + OH + g)])
+    rlabel(CX - 9, OY + OH, SRY, "vendor data, live feeds")
 
     # ---- shared planes
-    PY = 1436
-    t(L, PY - 10, "SHARED BY BOTH PATHS", "k")
-    zone(L, PY, R - L, 98, "sh", "Model-serving plane: GPU · vLLM · off-the-shelf models · 828 GPUs",
-         "read pools isolated from write work")
-    xs, w = slots(L + 14, R - 14, 4)
-    for x, (name, *d) in zip(xs, [("read pool · 335", "Q 6 · H 180 · L 111 · V 36 · archive 2",
-                                   "classify, rerank, highlights, Answer"),
-                                  ("write pool · 448", "EMB 222 · EXT 195 · CLS 17 · resolve 14",
-                                   "processing, KE, embeddings"),
-                                  ("LLM lane · 45", "self-hosted small model", "for Websets"),
-                                  ("class register", "origin × stage priority",
-                                   "fresh > refresh > … > shadow")]):
-        chip(x, PY + 38, w, 50, name, d)
+    PY = SRY + 40 + 26
+    gp_items = [
+        S("read pool · 335 GPUs", "heavy rerank 180 · light + highlights 111", "verifier 36 · query encode 6 · old models 2",
+          "us-central1 280 · us-east4 55"),
+        S("write pool · 448 GPUs", "embedding 222 · claim extraction 195", "classify 17 · entity resolution 14",
+          "home region only"),
+        S("Websets lane · 45 GPUs", "a self-hosted ≈ 8B model", "behind the LLM gateway"),
+        S("scheduling", "priority: fresh > refresh > discovery", "> dual-write > repair > backfill > shadow",
+          "idle read GPUs lent, back in ≤ 2 s")]
+    ph = height(gp_items)
+    PH = 40 + ph + 14
+    zone(L, PY, R - L, PH, "sh", "Model-serving plane: 828 GPUs", "Part VI",
+         "vLLM · off-the-shelf models only · read pools isolated from write work")
+    grid(L + 14, R - 14, PY + 40, 4, [dict(i, kind="plain") for i in gp_items])
 
-    CY = 1548
-    zone(L, CY, R - L, 104, "sh", "Cross-cutting planes, across every layer")
-    xs, w = slots(L + 14, R - 14, 5)
-    for i, (x, (name, *d)) in enumerate(zip(xs, [
-            ("K3 removal", "quorum: 2 + 2 + witness", "deny before top-k, at hydration", "fails closed"),
-            ("K1 evaluation", "per-slice release gates", "T2-served stratum", "recall floor 0.90"),
-            ("K2 observability", "SLOs · freshness lanes", "drills · coordination", "FROZEN mode on home loss"),
-            ("K4 cost", "price book, unit costs", "$1.41 per 1,000 requests", "one CSV derives every figure"),
-            ("control", "release + model registries", "budget ledger", "spend lease broker")])):
-        chip(x, CY + 34, w, 62, name, d, "em" if i == 0 else "box")
+    CY = PY + PH + 14
+    xc_items = [
+        S("Removal", "takedowns, opt-outs, noindex", "cross-region quorum (etcd)", "applied before top-k and at",
+          "hydration; fails closed", kind="plain"),
+        S("Evaluation", "every release gated per slice", "T2 vector recall ≥ 0.90", "KE quality feeds the gates",
+          kind="plain"),
+        S("Observability", "SLOs, freshness lanes, drills", "OpenTelemetry · Prometheus", "Jaeger", kind="plain"),
+        S("Regions", "us-central1: home, all writes", "us-east4: a read region",
+          "home lost: serve the last release", "write recovery ≤ 24 h", kind="plain"),
+        S("Cost", "$1.41 per 1,000 requests", "COGS incl. LLM, list prices", "all figures from one worksheet",
+          kind="plain")]
+    ch = height(xc_items)
+    CH = 40 + ch + 14
+    zone(L, CY, R - L, CH, "sh", "Cross-cutting planes", "Part XII", "span every layer")
+    grid(L + 14, R - 14, CY + 40, 5, xc_items)
 
-    ly = H - 16
-    path([(L, ly - 4), (L + 34, ly - 4)], read=True)
-    t(L + 42, ly, "read path (a query), top down", "s")
-    path([(L + 230, ly - 4), (L + 264, ly - 4)])
-    t(L + 272, ly, "write path (a page), bottom up", "s")
-    t(L + 480, ly, "R, W, E, O: hop ids in spec §III.3", "s")
-    t(R, ly, "after spec §III.1, HLD v2 · GCP us-central1 + us-east4", "s", "end")
+    # ---- path labels and legend
+    vlabel(40, GY, TY + TH, "QUERY PATH · READ TOP DOWN", "ka")
+    vlabel(40, BY, SRY + 40, "INDEXING PATH · READ BOTTOM UP", "k")
+    vlabel(40, PY, CY + CH, "SHARED", "k")
 
-    style = SYS_STYLE.format(font=FONT, **th)
-    defs = ('<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-            'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tip"/></marker>'
-            '<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-            'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="tipa"/></marker></defs>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-            f'aria-label="{esc(SYSTEM_LABEL)}"><style>{style}</style>{defs}'
-            f'<rect width="100%" height="100%" fill="{th["bg"]}"/>\n' + "\n".join(out) + "\n</svg>\n")
+    ly = CY + CH + 30
+    x = L
+    wire([(x, ly - 4), (x + 30, ly - 4)], "a")
+    t(x + 38, ly, "query path", "d")
+    x += 38 + text_w("query path", 12) + 22
+    wire([(x, ly - 4), (x + 30, ly - 4)])
+    t(x + 38, ly, "indexing path", "d")
+    x += 38 + text_w("indexing path", 12) + 22
+    wire([(x, ly - 4), (x + 24, ly - 4)], "r")
+    t(x + 32, ly, "next step", "d")
+    x += 32 + text_w("next step", 12) + 22
+    rect(x, ly - 12, 30, 16, "ext", 8)
+    t(x + 38, ly, "outside the system", "d")
+    x += 38 + text_w("outside the system", 12) + 22
+    rect(x, ly - 12, 26, 15, "stg", 7.5)
+    t(x + 13, ly - 1, "C2", "st", "middle")
+    t(x + 34, ly, "added after the C0 core (C1–C3)", "d")
+    fit("added after the C0 core (C1–C3)", 12, R - x - 34, "legend")
+    s = ("Layers after spec §III.1. Figures are the full-scale design point (Appendix H, worksheet v4); "
+         "latencies are targets.")
+    t(L, ly + 22, s, "d")
+    fit(s, 12, R - L, "legend note")
+    H = ly + 40
+
+    if over:
+        raise SystemExit("text overflows:\n  " + "\n  ".join(over))
+    style = SYS_STYLE.format(font=FONT, **c)
+    marker = ('<marker id="m{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{s}" markerHeight="{s}" '
+              'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{f}"/></marker>')
+    defs = "<defs>" + "".join(marker.format(k=k, s=s, f=f) for k, s, f in
+                              (("w", 7, c["ink"]), ("a", 7, c["acc"]), ("r", 6, c["mute"]))) + "</defs>"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H:g}" viewBox="0 0 {W} {H:g}" '
+            f'role="img" aria-label="{esc(SYSTEM_LABEL)}"><style>{style}</style>{defs}'
+            f'<rect width="100%" height="100%" fill="{c["bg"]}"/>\n' + "\n".join(out) + "\n</svg>\n")
 
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
+    outputs = {f"board-{t}.svg": (lambda t=t: render_board(THEMES[t])) for t in THEMES}
+    outputs["system-dark.svg"] = render_system
     stale = []
-    for name, render in (("board", lambda t: render_board(THEMES[t])), ("system", render_system)):
-        for theme_name in THEMES:
-            out = HERE / f"{name}-{theme_name}.svg"
-            text = render(theme_name)
-            if check:
-                if not out.exists() or out.read_text() != text:
-                    stale.append(out.name)
-            else:
-                out.write_text(text)
+    for name, render in outputs.items():
+        out, text = HERE / name, render()
+        if check:
+            if not out.exists() or out.read_text() != text:
+                stale.append(name)
+        else:
+            out.write_text(text)
     if stale:
         print("stale:", ", ".join(stale), "- run docs/overview/build_svgs.py")
         return 1
